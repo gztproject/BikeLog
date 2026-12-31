@@ -1,0 +1,26 @@
+{#- When one due item is due, in words. Expects item (App\Due\DueItem) and today. -#}
+{%- set facts = [] -%}
+{%- if item.remainingDistance is not null -%}
+    {%- set fact -%}
+        {%- if item.remainingDistance >= 0 -%}
+            {{ 'label.dueIn'|trans }} {{ item.remainingDistance|format_number }} km
+        {%- else -%}
+            {{ 'label.overdueBy'|trans }} {{ (0 - item.remainingDistance)|format_number }} km
+        {%- endif %} ({{ 'label.dueAt'|trans|lower }} {{ item.dueOdometer|format_number }} km)
+    {%- endset -%}
+    {%- set facts = facts|merge([fact]) -%}
+{%- endif -%}
+{%- if item.remainingDays is not null -%}
+    {%- set fact -%}
+        {%- if item.remainingDays >= 0 -%}
+            {{ 'label.dueIn'|trans }} {{ item.remainingDays|format_number }} {{ 'label.days'|trans }}
+        {%- else -%}
+            {{ 'label.overdueBy'|trans }} {{ (0 - item.remainingDays)|format_number }} {{ 'label.days'|trans }}
+        {%- endif %} ({{ 'label.dueOn'|trans|lower }} {{ item.dueDate|format_date('long') }})
+    {%- endset -%}
+    {%- set facts = facts|merge([fact]) -%}
+{%- elseif item.estimatedDays is not null and item.estimatedDays >= 0 -%}
+    {%- set fact -%}{{ 'label.expectedAround'|trans }} {{ item.estimatedDate(today)|format_date('long') }}{%- endset -%}
+    {%- set facts = facts|merge([fact]) -%}
+{%- endif -%}
+{{- facts|join(' · ')|raw -}}

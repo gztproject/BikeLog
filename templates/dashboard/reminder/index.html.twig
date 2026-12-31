@@ -9,6 +9,11 @@
             <span class="dashboard-page__eyebrow">{{ bike ? bike.name : 'label.allVehicles'|trans }}</span>
             <h1 class="page-shell__title">{{ 'title.reminders'|trans }}</h1>
             <p class="dashboard-page__intro">{{ 'body.reminder.summary'|trans }}</p>
+            {% if not app.user.wantsEmailReminders %}
+                <p class="reminder-page__email-hint">
+                    <a href="{{ path('user_notifications') }}"><i class="fa fa-envelope" aria-hidden="true"></i> {{ 'body.reminder.emailHint'|trans }}</a>
+                </p>
+            {% endif %}
         </div>
         <div class="dashboard-page__header-actions">
             <a href="{{ path('reminder_new', bike ? {bike: bike.id} : {}) }}" class="btn btn-success dashboard-page__primary-action">

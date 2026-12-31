@@ -42,6 +42,7 @@ title:
   remindersActive: Open reminders
   remindersFinished: Finished
   reminderDone: Done
+  notifications: Email notifications
   
 
 label:
@@ -231,6 +232,10 @@ label:
     insurance: Insurance
     vignette: Vignette
   costEur: Cost (EUR)
+  emailReminders: Reminders
+  emailMonthlyOverview: Monthly overview
+  emailYearlyOverview: Yearly overview
+  emailLanguage: Language of the emails
 
 
 action:
@@ -404,6 +409,14 @@ body:
     finishedEdit: This reminder is finished. Saving it makes it due again.
     doneRepeating: Record when it was done and what it cost. The next date comes from how often it repeats; change it if it differs.
     doneOnce: Record when it was done and what it cost. Without a next date the reminder is finished.
+    emailHint: Get these by email
+  notifications:
+    intro: Choose what BikeLog sends you by email. Everything is off until you switch it on.
+    address: Emails go to
+    changeAddress: Change the address in your profile
+    notConfigured: This server is not set up to send email yet, so nothing is sent whatever you choose here.
+    notConfiguredAdmin: Set MAILER_DSN in .env.local and add the daily cron job; the README describes both.
+    daily: Email is sent once a day. What is due by distance is as fresh as your last odometer entry.
 
 flash:
   servicePlan:
@@ -443,6 +456,8 @@ flash:
     doneAndFinished: Recorded. The reminder is finished.
     alreadyFinished: This reminder is already finished.
     vehicleFirst: Add a vehicle first; a reminder belongs to one.
+  notifications:
+    saved: Your email settings are saved.
 
 status:
   ok: On schedule
@@ -463,6 +478,7 @@ menu:
   catalogue: Parts and tasks
   servicePlans: Service plans
   reminders: Reminders
+  notifications: Email notifications
 
 help:
  login: Login
@@ -505,5 +521,43 @@ help:
    warnDays: From then on it shows as due soon.
    cost: Counts towards the costs of the vehicle.
    next: Leave both empty and the reminder is finished.
+ emailReminders: "One email when something becomes due soon and one when it becomes overdue: the tasks of your service plans and your reminders."
+ emailMonthlyOverview: "In the first days of a month: distance, fuel and costs of the month before, and what is coming up."
+ emailYearlyOverview: "In January: the same for the whole year before."
 
 Save: Save
+
+mail:
+  open: Open BikeLog
+  footer:
+    why: You get this email because you switched it on in BikeLog.
+    settings: Change what you get
+  due:
+    subjectOne: "BikeLog: %title% (%vehicle%) – %status%"
+    subjectMany: "one: BikeLog: %count% thing needs attention|other: BikeLog: %count% things need attention"
+    heading: Due soon or overdue
+    intro: This came up on your vehicles since the last email.
+    once: You are told once when something becomes due soon and once when it becomes overdue.
+  overview:
+    subjectMonth: "BikeLog: %period% in figures"
+    subjectYear: "BikeLog: %period% in figures"
+    intro: What you recorded in this period.
+    allVehicles: All vehicles
+    distance: Distance
+    refuelings: Refuelings
+    fuel: Fuel
+    consumption: Consumption
+    fuelCost: Fuel cost
+    maintenances: Maintenance entries
+    maintenanceCost: Maintenance cost
+    otherCost: Other costs
+    totalCost: Total cost
+    previousMonth: The month before
+    previousYear: The year before
+    attention: Needs attention
+    comingUp: Coming up
+    distanceNote: Distance is counted from the odometer readings entered in the period.
+  test:
+    subject: "BikeLog: test email"
+    heading: Email from BikeLog works
+    body: This is the address your reminders and overviews are sent to.

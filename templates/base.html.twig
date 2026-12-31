@@ -159,6 +159,10 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 									href="{{ path('user_show', {'id': app.user.id}) }}"> <i
 										class="fa fa-edit" aria-hidden="true"></i> {{ 'menu.user'|trans }}
 								</a></li>
+								<li><a class="dropdown-item"
+									href="{{ path('user_notifications') }}"> <i
+										class="fa fa-envelope" aria-hidden="true"></i> {{ 'menu.notifications'|trans }}
+								</a></li>
 								<li class="divider"></li>
 								<li><a class="dropdown-item"
 									href="{{ path('app_logout') }}"> <i

@@ -1630,3 +1630,30 @@ nav.dev {
     background: var(--theme-warning, #ffc107);
     border-radius: 50%;
 }
+
+// Email settings: each choice with what it means underneath.
+.notifications-form__choice {
+    margin-bottom: 1rem;
+
+    .form-check-label {
+        font-weight: 600;
+    }
+
+    .form-text {
+        margin-top: 0.15rem;
+    }
+}
+
+.notifications-page__address {
+    margin-bottom: 1.25rem;
+}
+
+.notifications-page__note {
+    margin: 0.5rem 0 1rem;
+    font-size: 0.9rem;
+}
+
+.reminder-page__email-hint {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+}

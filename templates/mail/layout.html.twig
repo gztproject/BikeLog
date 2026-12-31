@@ -1,0 +1,28 @@
+{# The frame of every email. Styles are inline: mail programs drop style sheets. #}
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}BikeLog{% endblock %}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f5f7;color:#1c2733;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f5f7;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #dde3ea;border-radius:8px;">
+<tr><td style="padding:20px 24px 0 24px;font-size:14px;font-weight:bold;color:#5a6978;letter-spacing:0.04em;">BIKELOG</td></tr>
+<tr><td style="padding:8px 24px 24px 24px;">
+{% block content %}{% endblock %}
+<p style="margin:24px 0 0 0;">
+<a href="{{ url('dashboard_index') }}" style="display:inline-block;background:#1f6feb;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:6px;">{{ 'mail.open'|trans }}</a>
+</p>
+</td></tr>
+<tr><td style="padding:16px 24px;border-top:1px solid #dde3ea;font-size:13px;color:#5a6978;">
+{% block footer %}{{ 'mail.footer.why'|trans }}
+<a href="{{ url('user_notifications') }}" style="color:#1f6feb;">{{ 'mail.footer.settings'|trans }}</a>.{% endblock %}
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{{ 'mail.due.heading'|trans }}
+
+{{ 'mail.due.intro'|trans }}
+{% for status in ['overdue', 'warning'] %}
+{% set group = items|filter(item => item.status == status) %}
+{% if group is not empty %}
+
+{{ ('status.' ~ status)|trans|upper }}
+{{ include('mail/_items.txt.twig', {items: group, today: today}, with_context = false) }}
+{%- endif %}
+{% endfor %}
+
+{{ 'mail.open'|trans }}: {{ url('dashboard_index') }}
+
+--
+{{ 'mail.due.once'|trans }} {{ 'mail.footer.why'|trans }}
+{{ 'mail.footer.settings'|trans }}: {{ url('user_notifications') }}

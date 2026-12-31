@@ -1,0 +1,52 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'user_notifications' %}
+
+{% block main %}
+<section class="page-shell notifications-page">
+    <div class="dashboard-page__header">
+        <div>
+            <span class="dashboard-page__eyebrow">{{ app.user.fullname }}</span>
+            <h1 class="page-shell__title">{{ 'title.notifications'|trans }}</h1>
+            <p class="dashboard-page__intro">{{ 'body.notifications.intro'|trans }}</p>
+        </div>
+    </div>
+
+    <section class="inventory-panel">
+        <div class="form-section">
+            {% if not mailConfigured %}
+                <p class="alert alert-warning notifications-page__not-configured">
+                    {{ 'body.notifications.notConfigured'|trans }}
+                    {% if is_granted('ROLE_ADMIN') %}{{ 'body.notifications.notConfiguredAdmin'|trans }}{% endif %}
+                </p>
+            {% endif %}
+
+            <p class="notifications-page__address">
+                {{ 'body.notifications.address'|trans }} <strong>{{ app.user.email }}</strong>.
+                <a href="{{ path('user_edit', {id: app.user.id}) }}">{{ 'body.notifications.changeAddress'|trans }}</a>
+            </p>
+
+            {{ form_start(form, {'attr': {'class': 'notifications-form'}}) }}
+            {{ form_errors(form) }}
+            {% for name in ['emailReminders', 'emailMonthlyOverview', 'emailYearlyOverview'] %}
+                {% set field = form[name] %}
+                <div class="form-check notifications-form__choice">
+                    <input type="checkbox" class="form-check-input" id="{{ field.vars.id }}" name="{{ field.vars.full_name }}" value="1"
+                        aria-describedby="{{ field.vars.id }}_help"{% if field.vars.checked %} checked{% endif %}>
+                    <label class="form-check-label" for="{{ field.vars.id }}">{{ ('label.' ~ name)|trans }}</label>
+                    <small id="{{ field.vars.id }}_help" class="form-text text-muted">{{ ('help.' ~ name)|trans }}</small>
+                </div>
+                {% do field.setRendered %}
+            {% endfor %}
+            <div class="form-row">
+                <div class="col-md-4">{{ form_row(form.locale) }}</div>
+            </div>
+            <p class="text-muted notifications-page__note">{{ 'body.notifications.daily'|trans }}</p>
+            <button type="submit" class="btn btn-primary">
+                <i class="fa fa-save" aria-hidden="true"></i> {{ 'action.save'|trans }}
+            </button>
+            {{ form_end(form) }}
+        </div>
+    </section>
+</section>
+{% endblock %}

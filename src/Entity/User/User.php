@@ -114,6 +114,36 @@ class User extends AggregateBase implements UserInterface, PasswordAuthenticated
 	
 	
 
+	public const LOCALES = ['en', 'sl'];
+
+	/**
+	 * Email when something on a vehicle becomes due soon or overdue.
+	 *
+	 * @ORM\Column(type="boolean", options={"default": false})
+	 */
+	private $emailReminders = false;
+
+	/**
+	 * Email at the start of a month about the month before.
+	 *
+	 * @ORM\Column(type="boolean", options={"default": false})
+	 */
+	private $emailMonthlyOverview = false;
+
+	/**
+	 * Email in January about the year before.
+	 *
+	 * @ORM\Column(type="boolean", options={"default": false})
+	 */
+	private $emailYearlyOverview = false;
+
+	/**
+	 * The language emails are written in; the application's default when not chosen.
+	 *
+	 * @ORM\Column(type="string", length=5, nullable=true)
+	 */
+	private $locale;
+
 	/**
 	 *
 	 * @param CreateUserCommand $c
@@ -309,6 +339,40 @@ class User extends AggregateBase implements UserInterface, PasswordAuthenticated
 	}
 	public function getEmail(): ?string {
 		return $this->email;
+	}
+	/**
+	 * What the user wants to get by email, and in which language.
+	 *
+	 * @param bool $reminders
+	 * @param bool $monthlyOverview
+	 * @param bool $yearlyOverview
+	 * @param string|null $locale one of LOCALES, or null for the application's default
+	 * @param User $user who changes it
+	 */
+	public function changeEmailSettings(bool $reminders, bool $monthlyOverview, bool $yearlyOverview, ?string $locale, User $user): void {
+		if ($locale !== null && ! in_array ( $locale, self::LOCALES, true ))
+			throw new \InvalidArgumentException ( 'Emails are written in English or Slovenian.' );
+
+		parent::updateBase ( $user );
+		$this->emailReminders = $reminders;
+		$this->emailMonthlyOverview = $monthlyOverview;
+		$this->emailYearlyOverview = $yearlyOverview;
+		$this->locale = $locale;
+	}
+	public function wantsEmailReminders(): bool {
+		return ( bool ) $this->emailReminders;
+	}
+	public function wantsMonthlyOverview(): bool {
+		return ( bool ) $this->emailMonthlyOverview;
+	}
+	public function wantsYearlyOverview(): bool {
+		return ( bool ) $this->emailYearlyOverview;
+	}
+	public function wantsAnyEmail(): bool {
+		return $this->wantsEmailReminders () || $this->wantsMonthlyOverview () || $this->wantsYearlyOverview ();
+	}
+	public function getLocale(): ?string {
+		return $this->locale;
 	}
 	public function getMobile(): ?string {
 		return $this->mobile;

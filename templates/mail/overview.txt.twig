@@ -1,0 +1,31 @@
+{{ period|capitalize }}
+
+{{ 'mail.overview.intro'|trans }}
+{% for figures in overview.vehicles %}
+
+{{ include('mail/_figures.txt.twig', {figures: figures, heading: figures.bike.name}, with_context = false) }}
+{%- endfor %}
+{% if overview.vehicles|length > 1 %}
+
+{{ include('mail/_figures.txt.twig', {figures: overview.total, heading: 'mail.overview.allVehicles'|trans}, with_context = false) }}
+{%- endif %}
+{% if overview.previousTotal.hasActivity %}
+
+{{ (yearly ? 'mail.overview.previousYear' : 'mail.overview.previousMonth')|trans }}: {{ overview.previousTotal.distance|format_number }} km, {{ overview.previousTotal.totalCost|format_currency('EUR') }}.
+{% endif %}
+{% if attention is not empty %}
+
+{{ 'mail.overview.attention'|trans|upper }}
+{{ include('mail/_items.txt.twig', {items: attention, today: today, showStatus: true}, with_context = false) }}
+{%- endif %}
+{% if comingUp is not empty %}
+
+{{ 'mail.overview.comingUp'|trans|upper }}
+{{ include('mail/_items.txt.twig', {items: comingUp, today: today}, with_context = false) }}
+{%- endif %}
+
+{{ 'mail.open'|trans }}: {{ url('dashboard_index') }}
+
+--
+{{ 'mail.overview.distanceNote'|trans }} {{ 'mail.footer.why'|trans }}
+{{ 'mail.footer.settings'|trans }}: {{ url('user_notifications') }}

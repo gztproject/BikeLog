@@ -1,0 +1,6 @@
+{#- The same list as _items.html.twig, in plain text. -#}
+{% for item in items %}
+- {% if item.isReminder %}{{ item.reminder.title }}{% else %}{{ item.task|localized }}{% endif %} ({{ item.bike.name }}){% if showStatus|default(false) and item.needsAttention %} - {{ ('status.' ~ item.status)|trans }}{% endif %}
+
+  {{ include('mail/_facts.html.twig', {item: item, today: today}, with_context = false) }}
+{% endfor %}

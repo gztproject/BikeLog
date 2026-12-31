@@ -42,6 +42,7 @@ title:
   remindersActive: Aktivni opomniki
   remindersFinished: Zaključeni
   reminderDone: Opravljeno
+  notifications: E-poštna obvestila
   
 
 label:
@@ -240,6 +241,10 @@ label:
     insurance: Zavarovanje
     vignette: Vinjeta
   costEur: Strošek (EUR)
+  emailReminders: Opomniki
+  emailMonthlyOverview: Mesečni pregled
+  emailYearlyOverview: Letni pregled
+  emailLanguage: Jezik sporočil
 
 
 action:
@@ -414,6 +419,14 @@ body:
     finishedEdit: Ta opomnik je zaključen. Če ga shranite, bo spet aktiven.
     doneRepeating: Vpišite, kdaj je bilo opravljeno in koliko je stalo. Naslednji rok je izračunan iz ponavljanja; po potrebi ga popravite.
     doneOnce: Vpišite, kdaj je bilo opravljeno in koliko je stalo. Brez naslednjega roka bo opomnik zaključen.
+    emailHint: Prejemajte jih po e-pošti
+  notifications:
+    intro: Izberite, kaj vam BikeLog pošlje po e-pošti. Vse je izklopljeno, dokler tega ne vklopite.
+    address: Sporočila se pošiljajo na
+    changeAddress: Naslov spremenite v profilu
+    notConfigured: Ta strežnik še ni nastavljen za pošiljanje e-pošte, zato se ne pošlje nič, ne glede na vašo izbiro.
+    notConfiguredAdmin: Nastavite MAILER_DSN v .env.local in dodajte dnevno opravilo cron; oboje je opisano v README.
+    daily: E-pošta se pošilja enkrat na dan. Kar zapade po razdalji, je tako sveže kot vaš zadnji vnos števca.
 
 flash:
   servicePlan:
@@ -453,6 +466,8 @@ flash:
     doneAndFinished: Zabeleženo. Opomnik je zaključen.
     alreadyFinished: Ta opomnik je že zaključen.
     vehicleFirst: Najprej dodajte vozilo; opomnik pripada vozilu.
+  notifications:
+    saved: Nastavitve e-pošte so shranjene.
 
 status:
   ok: V planu
@@ -474,6 +489,7 @@ menu:
   catalogue: Deli in opravila
   servicePlans: Servisni plani
   reminders: Opomniki
+  notifications: E-poštna obvestila
 
 help:
  login: Prijava
@@ -516,5 +532,43 @@ help:
    warnDays: Od takrat naprej je prikazan kot kmalu na vrsti.
    cost: Šteje se med stroške vozila.
    next: Če oboje pustite prazno, bo opomnik zaključen.
+ emailReminders: "Eno sporočilo, ko nekaj kmalu zapade, in eno, ko zapade: opravila vaših servisnih načrtov in vaši opomniki."
+ emailMonthlyOverview: "V prvih dneh meseca: razdalja, gorivo in stroški prejšnjega meseca ter kaj prihaja."
+ emailYearlyOverview: "Januarja: enako za celo prejšnje leto."
 
 Save: Shrani
+
+mail:
+  open: Odpri BikeLog
+  footer:
+    why: To sporočilo prejemate, ker ste ga vklopili v BikeLogu.
+    settings: Spremenite, kaj prejemate
+  due:
+    subjectOne: "BikeLog: %title% (%vehicle%) – %status%"
+    subjectMany: "one: BikeLog: %count% zadeva potrebuje pozornost|two: BikeLog: %count% zadevi potrebujeta pozornost|few: BikeLog: %count% zadeve potrebujejo pozornost|other: BikeLog: %count% zadev potrebuje pozornost"
+    heading: Kmalu zapade ali je zapadlo
+    intro: To se je na vaših vozilih pojavilo od zadnjega sporočila.
+    once: Obveščeni ste enkrat, ko nekaj kmalu zapade, in enkrat, ko zapade.
+  overview:
+    subjectMonth: "BikeLog: %period% v številkah"
+    subjectYear: "BikeLog: leto %period% v številkah"
+    intro: Kaj ste zabeležili v tem obdobju.
+    allVehicles: Vsa vozila
+    distance: Razdalja
+    refuelings: Polnjenja
+    fuel: Gorivo
+    consumption: Poraba
+    fuelCost: Strošek goriva
+    maintenances: Vnosi vzdrževanja
+    maintenanceCost: Strošek vzdrževanja
+    otherCost: Drugi stroški
+    totalCost: Skupni strošek
+    previousMonth: Mesec prej
+    previousYear: Leto prej
+    attention: Potrebuje pozornost
+    comingUp: Prihaja
+    distanceNote: Razdalja je izračunana iz stanj števca, vnesenih v tem obdobju.
+  test:
+    subject: "BikeLog: preizkusno sporočilo"
+    heading: Pošta iz BikeLoga deluje
+    body: Na ta naslov se pošiljajo vaši opomniki in pregledi.

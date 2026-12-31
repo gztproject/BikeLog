@@ -1,0 +1,19 @@
+{#- The same figures as _figures.html.twig, in plain text. -#}
+{{ heading }}
+  {{ 'mail.overview.distance'|trans }}: {{ figures.distance|format_number }} km
+{% if figures.refuelings > 0 %}
+  {{ 'mail.overview.refuelings'|trans }}: {{ figures.refuelings|format_number }}
+  {{ 'mail.overview.fuel'|trans }}: {{ figures.fuel|format_number({fraction_digit: 2}) }} l
+{% if figures.consumption is not null %}
+  {{ 'mail.overview.consumption'|trans }}: {{ figures.consumption|format_number({fraction_digit: 2}) }} l/100 km
+{% endif %}
+  {{ 'mail.overview.fuelCost'|trans }}: {{ figures.fuelCost|format_currency('EUR') }}
+{% endif %}
+{% if figures.maintenances > 0 %}
+  {{ 'mail.overview.maintenances'|trans }}: {{ figures.maintenances|format_number }}
+  {{ 'mail.overview.maintenanceCost'|trans }}: {{ figures.maintenanceCost|format_currency('EUR') }}
+{% endif %}
+{% if figures.otherCost > 0 %}
+  {{ 'mail.overview.otherCost'|trans }}: {{ figures.otherCost|format_currency('EUR') }}
+{% endif %}
+  {{ 'mail.overview.totalCost'|trans }}: {{ figures.totalCost|format_currency('EUR') }}

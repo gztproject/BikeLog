@@ -10,6 +10,8 @@ parameters:
     bike_pictures_directory: '%kernel.project_dir%/public/uploads/bikes'
     user_pictures_directory: '%kernel.project_dir%/public/uploads/users'
     model_pictures_directory: '%kernel.project_dir%/public/uploads/models'
+    # Who the emails come from, unless MAILER_FROM says otherwise.
+    env(MAILER_FROM): 'BikeLog <bikelog@localhost>'
 
 services:
     # default configuration for services in *this* file
@@ -35,5 +37,20 @@ services:
 
     App\Version\VersionSource: '@App\Version\AppVersion'
 
+    App\Notification\MailSetup:
+        arguments:
+            $dsn: '%env(MAILER_DSN)%'
+            $from: '%env(MAILER_FROM)%'
+
     annotation_reader:
         class: Doctrine\Common\Annotations\AnnotationReader
+
+when@test:
+    services:
+        # Tests send through the transport that delivers nothing and look at
+        # what was handed to it, so here email counts as set up.
+        App\Notification\MailSetup:
+            public: true
+            arguments:
+                $dsn: 'smtp://recorded.invalid'
+                $from: 'BikeLog <bikelog@example.test>'

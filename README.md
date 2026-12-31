@@ -38,6 +38,39 @@ Marking a reminder done records the day and the cost, which counts towards the c
 
 The home page and each vehicle's page show one list of what is due: the tasks of the service plan and the reminders together, the most urgent first. For a task that is due by distance only, the date is estimated from the distance the vehicle covered in the past year; a vehicle with less than 30 days of history gets no estimate. Odometer readings come from fuel and maintenance entries, so distance-based items are only as current as the last entry.
 
+## Email reminders and overviews
+
+Each user chooses what to get under their name, **Email notifications**. Everything is off until the user switches it on.
+
+- **Reminders:** one email when something becomes due soon and one when it becomes overdue, for the tasks of a service plan and for reminders alike. Once the item is done, its next cycle is announced the same way.
+- **Monthly overview:** in the first seven days of a month, about the month before: distance, fuel, consumption and costs per vehicle, what needs attention and what comes next.
+- **Yearly overview:** in January, the same for the year before.
+
+A month or year in which nothing was recorded gets no overview. Each email is written in the language its reader chose on that page.
+
+The server needs three settings in `.env.local` and one cron line:
+
+```
+MAILER_DSN=smtp://user:password@mail.example.com:587
+MAILER_FROM="BikeLog <bikelog@example.com>"
+DEFAULT_URI=https://bikelog.example.com
+```
+
+```
+15 6 * * * cd /var/www/bikelog && php bin/console app:notifications:send --env=prod
+```
+
+`DEFAULT_URI` is the address of this BikeLog; the links in the emails start with it. If the install keeps its settings in `.env.local.php`, run `composer dump-env prod` after changing `.env.local`. Until `MAILER_DSN` is set, the command sends nothing and says so, and the settings page tells users that email is not set up.
+
+To check the setup, send one test message, or see what today's run would send:
+
+```
+php bin/console app:notifications:send --env=prod --test=<username>
+php bin/console app:notifications:send --env=prod --dry-run
+```
+
+What was sent is recorded, so running the command more than once a day sends nothing twice, and a message that could not be sent is tried again on the next run. What is due by distance is only as fresh as the last odometer entry.
+
 ## Updates
 
 Production installs should be git clones with `origin` reaching GitHub. Tagging a SemVer release (`X.Y.Z` or `X.Y.Z-rc.N`) runs CI and creates a GitHub Release. Admins can check and apply updates from **Administrator → Updates**, which force-checkouts the selected tag, reinstalls PHP/JS dependencies, runs migrations, and clears the cache via `Update.sh`. The web user needs `git`, `php`, `composer`, `npm`, and `node` on `PATH`.

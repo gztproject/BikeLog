@@ -115,6 +115,16 @@ abstract class MigrationTestCase extends KernelTestCase
     }
 
     /**
+     * Starts the application again on an empty database.
+     */
+    protected function startOver(): void
+    {
+        self::ensureKernelShutdown();
+        $this->removeDatabase();
+        self::bootKernel();
+    }
+
+    /**
      * @return list<string>
      */
     protected function applicationTables(): array
