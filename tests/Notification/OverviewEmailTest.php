@@ -166,6 +166,24 @@ class OverviewEmailTest extends NotificationTestCase
         self::assertEqualsWithDelta(5.0, (float) $figures->consumption, 0.001, '20 l over the 400 km the two fill-ups measure.');
     }
 
+    public function testAPartlyFilledTankCountsInTheMonthOfTheNextFullOne(): void
+    {
+        $bike = $this->vehicle('rider', 'Berlingo');
+        $this->refuel($bike, $this->last->modify('-9 days')->format('Y-m-d'), 10100, 10, 15);
+        $this->refuel($bike, $this->last->modify('-2 days')->format('Y-m-d'), 10300, 5, 8, false);
+        $this->refuel($bike, $this->last->modify('+2 days')->format('Y-m-d'), 10500, 19, 28);
+        $this->refuel($bike, $this->last->modify('+9 days')->format('Y-m-d'), 10700, 6, 9, false);
+
+        $builder = new OverviewBuilder();
+        $before = $builder->month($this->user('rider'), $this->last->modify('-12 days'))->vehicles[0];
+        self::assertNull($before->consumption, 'Its only full tank has nothing before it to measure from.');
+        self::assertEqualsWithDelta(15.0, $before->fuel, 0.001, 'What was bought stays in the month it was bought in.');
+
+        $figures = $builder->month($this->user('rider'), $this->last->modify('+12 days'))->vehicles[0];
+        self::assertEqualsWithDelta(25.0, $figures->fuel, 0.001);
+        self::assertEqualsWithDelta(6.0, (float) $figures->consumption, 0.001, '5 + 19 litres over the 400 km between the two full tanks.');
+    }
+
     public function testTheYearlyOverviewGoesOutInJanuaryForTheYearBefore(): void
     {
         $this->settings('rider', false, false, true);

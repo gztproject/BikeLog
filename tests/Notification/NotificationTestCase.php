@@ -40,14 +40,14 @@ abstract class NotificationTestCase extends CatalogueWebTestCase
         return $this->save($this->user($owner)->createBike($command));
     }
 
-    protected function refuel(Bike $bike, string $date, int $odometer, float $litres, float $price): void
+    protected function refuel(Bike $bike, string $date, int $odometer, float $litres, float $price, bool $full = true): void
     {
         $command = new CreateRefuelingCommand();
         $command->datetime = new \DateTime($date.' 12:00');
         $command->odometer = $odometer;
         $command->fuelQuantity = $litres;
         $command->price = $price;
-        $command->isTankFull = true;
+        $command->isTankFull = $full;
         $command->isNotBreakingContinuum = true;
         $command->comment = '';
 

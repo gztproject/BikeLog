@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 
 class BikeStatisticsTest extends TestCase
 {
-    public function testAverageConsumptionIgnoresSmallOrPartialRefuelings(): void
+    public function testAverageConsumptionIsLitresOverKilometresOfFullTanks(): void
     {
         $bike = $this->createBike();
 
@@ -34,10 +34,10 @@ class BikeStatisticsTest extends TestCase
         $stats = $bike->getRefuelingStatistics();
 
         self::assertSame(4.0, $bike->getNumberOfRefuelings());
-        self::assertSame(1, $stats['qualifiedRefuelings']);
-        self::assertSame(2, $stats['excludedRefuelings']);
-        self::assertSame(5.0, $stats['averageConsumption']);
-        self::assertSame(280.0, round($stats['averageRange'], 2));
+        // 10 + 1.5 litres over 220 km; the last one was not filled to the top and waits for the next full tank.
+        self::assertSame(2, $stats['qualifiedRefuelings']);
+        self::assertSame(5.23, round($stats['averageConsumption'], 2));
+        self::assertSame(267.83, round($stats['averageRange'], 2));
         self::assertSame(3.0, $stats['minimumFuelQuantity']);
     }
 

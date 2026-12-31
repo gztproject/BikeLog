@@ -257,13 +257,34 @@ class Refueling extends AggregateBaseWithComment {
 	}
 
 	/**
+	 * Litres that went in since the tank was last full, this refuelling
+	 * included; null when it measures nothing.
+	 *
+	 * @return float|NULL
+	 */
+	public function getMeasuredFuel(): ?float {
+		return $this->measure () ['fuel'] ?? null;
+	}
+
+	/**
+	 * Kilometres since the tank was last full; null when it measures nothing.
+	 *
+	 * @return int|NULL
+	 */
+	public function getMeasuredDistance(): ?int {
+		return $this->measure () ['distance'] ?? null;
+	}
+
+	/**
+	 * Litres per 100 km since the tank was last full.
 	 *
 	 * @return float|NULL
 	 */
 	public function getConsumption(): ?float {
-		if (! $this->isValid ())
+		$measured = $this->measure ();
+		if ($measured === null)
 			return null;
-		return $this->getFuelQuantity () / ($this->getDistance () / 100.00);
+		return $measured ['fuel'] / ($measured ['distance'] / 100.00);
 	}
 	
 	/**
@@ -271,9 +292,39 @@ class Refueling extends AggregateBaseWithComment {
 	 * @return float|NULL
 	 */
 	public function getRange(): ?float {
-		if (! $this->isValid ())
+		$consumption = $this->getConsumption ();
+		if ($consumption === null || $consumption <= 0)
 			return null;
-		return ($this->getBike()->getFuelTankSize() / $this->getConsumption()) * 100.00;
+		return ($this->getBike()->getFuelTankSize() / $consumption) * 100.00;
+	}
+
+	/**
+	 * What was used since the tank was last full.
+	 *
+	 * Only filling the tank to the top tells that: it puts back exactly what
+	 * was used since the previous full tank. A partial refuelling measures
+	 * nothing by itself, its litres count with the next full one. When a
+	 * refuelling in between was not recorded, the litres are not known, and
+	 * measuring starts again from the next full tank.
+	 *
+	 * @return array{fuel: float, distance: int}|null
+	 */
+	private function measure(): ?array {
+		if (! $this->isTankFull)
+			return null;
+
+		$fuel = 0.0;
+		$at = $this;
+		do {
+			$fuel += $at->getFuelQuantity ();
+			$at = $at->getPreviousRefueling ();
+			if ($at === null)
+				return null;
+		} while ( ! $at->isTankFull () );
+
+		$distance = $this->getOdometer () - $at->getOdometer ();
+
+		return $distance > 0 ? [ 'fuel' => $fuel, 'distance' => $distance ] : null;
 	}
 	
 	public function getLatitude(): ?float{
@@ -293,20 +344,16 @@ class Refueling extends AggregateBaseWithComment {
 	}
 
 	/**
-	 *
-	 * @return bool
-	 */
-	public function isValid(): bool {
-		return $this->getPreviousRefueling () != null && ($this->getDistance () ?? 0) > 0;
-	}
-
-	/**
+	 * Whether its consumption says something by itself, to compare it with the
+	 * average. How full "full" is differs by a little each time; on a few
+	 * litres that little is most of the result.
 	 *
 	 * @param float $minimumFuelQuantity
 	 * @return bool
 	 */
 	public function isStatisticallyRelevant(float $minimumFuelQuantity = 0.0): bool {
-	    return $this->isValid() && $this->isTankFull() && $this->getFuelQuantity() >= $minimumFuelQuantity;
+		$fuel = $this->getMeasuredFuel ();
+		return $fuel !== null && $fuel >= $minimumFuelQuantity;
 	}
 
 	/**

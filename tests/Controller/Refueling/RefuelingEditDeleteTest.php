@@ -108,6 +108,49 @@ class RefuelingEditDeleteTest extends CatalogueWebTestCase
         self::assertSame(10900, $bike->getOdometer());
     }
 
+    public function testSayingThatTheTankWasNotFilledMovesItsLitresToTheNextFullOne(): void
+    {
+        $rider = $this->browserInEnglish('rider');
+        $this->correct($rider, $this->second, ['refueling[fuelQuantity]' => '16'], ['refueling[isTankFull]']);
+
+        $second = $this->reload(Refueling::class, $this->second);
+        self::assertFalse($second->isTankFull());
+        self::assertNull($second->getConsumption());
+
+        $third = $this->entityManager()->find(Refueling::class, $this->third->getId());
+        self::assertSame($third->getFuelQuantity() + 16.0, $third->getMeasuredFuel());
+        self::assertSame(700, $third->getMeasuredDistance());
+
+        // Only the last one is listed: the full tank it is measured from is outside the period.
+        $from = \DateTimeImmutable::createFromInterface($third->getDate())->modify('-1 day')->getTimestamp();
+        $list = $rider->request('GET', '/dashboard/refueling?bike='.$this->bike->getId().'&dateFrom='.$from);
+        self::assertCount(1, $list->filter('.workshop-table--refueling tbody tr'));
+        self::assertStringContainsString(number_format($third->getMeasuredFuel() / 7, 2).' l/100km', $list->filter('.workshop-table--refueling')->text());
+    }
+
+    public function testTheListSaysWhyARefuellingHasNoConsumption(): void
+    {
+        $rider = $this->browserInEnglish('rider');
+        $this->correct($rider, $this->second, [], ['refueling[isTankFull]']);
+
+        foreach (['/dashboard/refueling?bike='.$this->bike->getId(), '/dashboard/bike/'.$this->bike->getId(), '/dashboard/refueling'] as $url) {
+            $rows = $rider->request('GET', $url)->filter('.workshop-table--refueling tbody tr');
+            self::assertResponseIsSuccessful();
+            self::assertCount(3, $rows, $url);
+            [$third, $second, $first] = [$rows->eq(0)->text(), $rows->eq(1)->text(), $rows->eq(2)->text()];
+
+            self::assertStringContainsString('l/100km', $third, $url);
+            self::assertStringContainsString('Partly filled, counts with the next full tank', $second, $url);
+            self::assertStringContainsString('Measuring starts here', $first, $url);
+            foreach ([$second, $first] as $row) {
+                self::assertStringNotContainsString('l/100km', $row, $url);
+                self::assertStringNotContainsString('performing', $row, $url);
+            }
+            // The only tank measured is the average: neither better nor worse.
+            self::assertStringNotContainsString('performing', $third, $url);
+        }
+    }
+
     public function testCorrectingTheDayKeepsTheTimeThatWasRecorded(): void
     {
         // Recorded with the time of day; the form shows and sends the day only.

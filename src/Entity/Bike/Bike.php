@@ -934,15 +934,6 @@ class Bike extends AggregateBase
 
     /**
      *
-     * @return int
-     */
-    public function getExcludedRefuelings(): int
-    {
-        return $this->calculateRefuelingStats()["excludedRefuelings"];
-    }
-
-    /**
-     *
      * @return float
      */
     public function getRefuelingSampleThreshold(): float
@@ -1158,31 +1149,32 @@ class Bike extends AggregateBase
     }
 
     /**
+     * The average consumption is all litres that were measured over all the
+     * kilometres they took, so a long trip weighs more than a short one.
      *
      * @return array
      */
     private function calculateRefuelingStats(): array
     {
         $n = 0;
-        $nValid = 0;
-        $nExcluded = 0;
-        $consAccu = 0;
+        $nMeasured = 0;
+        $measuredFuel = 0.0;
+        $measuredDistance = 0;
         $fuelAccu = 0;
         $priceAccu = 0;
-        $minimumFuelQuantity = $this->getMinimumUsefulRefuelingQuantity();
 
         foreach ($this->refuelings as $r) {
-            if ($r->isStatisticallyRelevant($minimumFuelQuantity)) {
-                $nValid ++;
-                $consAccu += $r->getConsumption() ?? 0;
-            } elseif ($r->isValid()) {
-                $nExcluded ++;
+            $distance = $r->getMeasuredDistance();
+            if ($distance !== null) {
+                $nMeasured ++;
+                $measuredFuel += $r->getMeasuredFuel();
+                $measuredDistance += $distance;
             }
             $n ++;
             $fuelAccu += $r->getFuelQuantity();
             $priceAccu += $r->getPrice();
         }
-        $avgCons = $nValid > 0 ? ($consAccu / $nValid) : 0;
+        $avgCons = $measuredDistance > 0 ? ($measuredFuel / $measuredDistance * 100) : 0;
         $range = $avgCons > 0 ? (($this->getFuelTankSize() / $avgCons) * 100) : 0;
         return [
             "numberOfRefuelings" => $n,
@@ -1190,9 +1182,8 @@ class Bike extends AggregateBase
             "totalFuelPrice" => $priceAccu,
             "averageConsumption" => $avgCons,
             "averageRange" => $range,
-            "qualifiedRefuelings" => $nValid,
-            "excludedRefuelings" => $nExcluded,
-            "minimumFuelQuantity" => $minimumFuelQuantity,
+            "qualifiedRefuelings" => $nMeasured,
+            "minimumFuelQuantity" => $this->getMinimumUsefulRefuelingQuantity(),
         ];
         // $this->numberOfRefuelings = $n;
         // $this->totalFuelQuantity = $fuelAccu;
