@@ -62,8 +62,18 @@ class MaintenanceTask extends AggregateBaseWithComment {
 	 * @throws \Exception
 	 * @return MaintenanceTask
 	 */
-	public function update(UpdateMaintenanceTaskCommand $c, User $user): MaintenanceTask {
-		throw new \Exception ( "Not implemented yet." );
+	public function update(CreateMaintenanceTaskCommand $c, User $user): MaintenanceTask {
+		if ($c->task === null)
+			throw new \InvalidArgumentException ( "A maintenance task needs a task." );
+		if ($c->cost !== null && (! is_numeric ( $c->cost ) || ! ($c->cost >= 0)))
+			throw new \InvalidArgumentException ( "Task cost can't be negative." );
+
+		// Nothing changed: it keeps saying who recorded it and when.
+		if ($this->task === $c->task && ( float ) $this->cost === ( float ) $c->cost)
+			return $this;
+
+		$this->task = $c->task;
+		$this->cost = $c->cost;
 		parent::updateBase ( $user );
 		return $this;
 	}

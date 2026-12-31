@@ -33,7 +33,7 @@ class Maintenance extends AggregateBaseWithComment
 
     /**
      *
-     * @ORM\OneToMany(targetEntity="App\Entity\MaintenanceTask\MaintenanceTask", mappedBy="maintenance")
+     * @ORM\OneToMany(targetEntity="App\Entity\MaintenanceTask\MaintenanceTask", mappedBy="maintenance", cascade={"persist", "remove"}, orphanRemoval=true)
      */
     private $maintenanceTasks;
 
@@ -100,9 +100,58 @@ class Maintenance extends AggregateBaseWithComment
      */
     public function update(UpdateMaintenanceCommand $c, User $user): Maintenance
     {
-        throw new \Exception("Not implemented yet.");
+        if (! $c->date instanceof \DateTimeInterface)
+            throw new \InvalidArgumentException("A maintenance needs a date.");
+        if (! is_numeric($c->odometer) || $c->odometer < 0)
+            throw new \InvalidArgumentException("The odometer can't be negative.");
+
+        $spentTime = $c->spentTime ?? 0;
+        $unspecifiedCosts = $c->unspecifiedCosts ?? 0;
+        if (! is_numeric($spentTime) || ! ($spentTime >= 0))
+            throw new \InvalidArgumentException("Spent time can't be negative.");
+        if (! is_numeric($unspecifiedCosts) || ! ($unspecifiedCosts >= 0))
+            throw new \InvalidArgumentException("Unspecified costs can't be negative.");
+
+        // Without a workshop to choose from, the one that was recorded stays.
+        $this->workshop = $c->workshop ?? $this->workshop;
+        $this->date = \DateTime::createFromInterface($c->date)->setTime(0, 0);
+        $this->odometer = (int) $c->odometer;
+        $this->spentTime = $spentTime;
+        $this->unspecifiedCosts = $unspecifiedCosts;
+
+        // The tasks keep the place they had when the form was shown: one that
+        // is still there is corrected, one that is gone is removed, the rest is new.
+        $commands = $c->maintenanceTaskCommands ?? [];
+        $recorded = $this->getTasksInOrder();
+        foreach ($recorded as $place => $maintenanceTask) {
+            if (isset($commands[$place]))
+                $maintenanceTask->update($commands[$place], $user);
+            else
+                $this->maintenanceTasks->removeElement($maintenanceTask);
+        }
+        foreach ($commands as $place => $command) {
+            if (! isset($recorded[$place]))
+                $this->createMaintenanceTask($command, $user);
+        }
+
         parent::updateBase($user);
+        $this->bike->maintenancesChanged();
         return $this;
+    }
+
+    /**
+     * The tasks in the order they were recorded, the same every time.
+     *
+     * @return MaintenanceTask[]
+     */
+    public function getTasksInOrder(): array
+    {
+        $tasks = $this->maintenanceTasks->toArray();
+        usort($tasks, static function (MaintenanceTask $a, MaintenanceTask $b): int {
+            return [$a->getCreatedOn()->getTimestamp(), (string) $a->getId()] <=> [$b->getCreatedOn()->getTimestamp(), (string) $b->getId()];
+        });
+
+        return $tasks;
     }
 
     /**

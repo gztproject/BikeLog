@@ -12,6 +12,8 @@ use App\Entity\Manufacturer\CreateManufacturerCommand;
 use App\Entity\Manufacturer\Manufacturer;
 use App\Entity\Model\CreateModelCommand;
 use App\Entity\Model\Model;
+use App\Entity\Refueling\CreateRefuelingCommand;
+use App\Entity\Refueling\Refueling;
 use App\Entity\Reminder\Reminder;
 use App\Entity\Reminder\ReminderCommand;
 use App\Entity\ServicePlan\PlanLine;
@@ -64,6 +66,53 @@ abstract class CatalogueWebTestCase extends WebTestCase
         parent::tearDown();
 
         $this->removeDatabase();
+        ForeignKeysMiddleware::$enforce = false;
+    }
+
+    /**
+     * From here on the database refuses a row that points at nothing, the way
+     * the servers the app runs on do. Call it first in setUp(), before the
+     * database is opened.
+     */
+    protected function enforceForeignKeys(): void
+    {
+        ForeignKeysMiddleware::$enforce = true;
+    }
+
+    /**
+     * A browser signed in as the user, reading the pages in English.
+     */
+    protected function browserInEnglish(string $username): KernelBrowser
+    {
+        $client = $this->browser($username);
+        $client->request('GET', '/dashboard?_locale=en');
+        self::assertResponseIsSuccessful();
+
+        return $client;
+    }
+
+    /**
+     * A refuelling on the vehicle, on a day given the way strtotime reads it.
+     * It follows on from the latest one unless told otherwise.
+     */
+    protected function addRefueling(Bike $bike, string $date, int $odometer, float $litres = 10.0, bool $followsOn = true): Refueling
+    {
+        $bike = $this->entityManager()->find(Bike::class, $bike->getId());
+        $command = new CreateRefuelingCommand();
+        $command->bike = $bike;
+        $command->datetime = new \DateTime($date);
+        $command->odometer = $odometer;
+        $command->fuelQuantity = $litres;
+        $command->price = 20;
+        $command->isTankFull = true;
+        $command->isNotBreakingContinuum = $followsOn;
+        $command->comment = '';
+
+        $refueling = $bike->createRefueling($command, $bike->getOwner());
+        $this->entityManager()->persist($refueling);
+        $this->entityManager()->flush();
+
+        return $refueling;
     }
 
     /**

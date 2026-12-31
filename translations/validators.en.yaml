@@ -30,6 +30,7 @@ model:
 
 bike:
   name_required: Give the vehicle a nickname, or choose its model.
+  purchase_odometer_above_recorded: Odometer at purchase can be at most %maximum% km, the lowest reading recorded for this vehicle.
 
 reminder:
   vehicle_required: Choose the vehicle.
@@ -42,3 +43,8 @@ reminder:
 
 message:
   invalid_image: Choose a JPEG or PNG image.
+
+entry:
+  odometer_below: Odometer must be at least %minimum% km, the reading recorded on %date%.
+  odometer_below_purchase: Odometer must be at least %minimum% km, the reading at purchase.
+  odometer_above: Odometer can be at most %maximum% km, the reading recorded on %date%.

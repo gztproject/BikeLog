@@ -36,6 +36,9 @@
             <a href="{{ path('maintenance_new_id', { 'id': bike.id }) }}" class="btn btn-outline-secondary">
                 <i class="fa fa-wrench" aria-hidden="true"></i> {{ 'action.add.maintenance'|trans }}
             </a>
+            <a href="{{ path('bike_edit', { 'id': bike.id }) }}" class="btn btn-outline-secondary">
+                <i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit'|trans }}
+            </a>
             <a href="{{ path('bike_index') }}" class="btn btn-outline-secondary">
                 <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
             </a>

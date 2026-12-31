@@ -38,6 +38,8 @@
         </div>
     </div>
     <div class="row">
+        {# A correction stays with its vehicle: its form has no vehicle to choose. #}
+        {% if form.bike is defined %}
         <div class="col-lg-3 {% if not showBikeSelecor %}d-none{% endif %}">
             <div class="form-group">
                 {{ form_label(form.bike, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
@@ -50,6 +52,7 @@
                 {{ maintenanceForm.field_errors(form.bike) }}
             </div>
         </div>
+        {% endif %}
         <div class="col-lg-3">
             <div class="form-group">
                 {{ form_label(form.odometer, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
@@ -123,7 +126,8 @@
             <tbody id="tableBody" class="maintenanceTasks"
                 data-prototype="{{ form_widget(form.maintenanceTaskCommands.vars.prototype)|e('html_attr') }}">
                 {% for maintenanceTask in form.maintenanceTaskCommands %}
-                    <tr class="maintenance-task-row" data-item-index="{{ loop.index0 }}">
+                    {# The place of the task in the form, not in this list: after one was removed the two differ. #}
+                    <tr class="maintenance-task-row" data-item-index="{{ maintenanceTask.vars.name }}">
                         <td class="taskInput">{{ form_widget(maintenanceTask.task, {'attr': {'class': 'form-control'}}) }}</td>
                         <td class="costInput">
                             <div class="input-group unit-input">
@@ -135,7 +139,7 @@
                             {{ maintenanceForm.field_errors(maintenanceTask.cost) }}
                         </td>
                         <td class="removeBtn text-right">
-                            <button type="button" class="btn btn-sm btn-outline-danger maintenance-task-remove" data-item-index="{{ loop.index0 }}">
+                            <button type="button" class="btn btn-sm btn-outline-danger maintenance-task-remove" data-item-index="{{ maintenanceTask.vars.name }}">
                                 <i class="fa fa-minus" aria-hidden="true"></i>
                             </button>
                         </td>
@@ -164,7 +168,7 @@
         {{ form_widget(form.saveAndCreateNew, {label: 'label.save_and_create_new', attr: {class: 'btn btn-primary'}}) }}
     {% endif %}
     {% if include_back_to_home_link %}
-        <a href="{{ path('maintenance_index') }}" class="btn btn-link">
+        <a href="{{ back_url|default(path('maintenance_index')) }}" class="btn btn-link">
             <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
         </a>
     {% endif %}

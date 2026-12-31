@@ -9,12 +9,19 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\Bike\Bike;
 use App\Entity\Maintenance\CreateMaintenanceCommand;
+use App\Entity\Maintenance\Maintenance;
+use App\Entity\Maintenance\UpdateMaintenanceCommand;
 use App\Entity\MaintenanceTask\CreateMaintenanceTaskCommand;
 use App\Entity\Task\Task;
 use App\Form\Maintenance\MaintenanceType;
 use Doctrine\Persistence\ManagerRegistry;
 
 class MaintenanceCommandController extends AbstractController {
+	private const ONE = '/dashboard/maintenance/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}';
+
+	/** The name of the token that protects deleting a maintenance entry. */
+	public const TOKEN = 'maintenance';
+
     #[Route('/dashboard/maintenance/new', methods: ['GET', 'POST'], name: 'maintenance_new')]
     public function new(ManagerRegistry $doctrine): Response {
 		// Maintenance is always on one vehicle: its tasks and its odometer depend on which.
@@ -61,6 +68,68 @@ class MaintenanceCommandController extends AbstractController {
 		}
 
 		return $this->compileForm ( $cmc, $request, $doctrine );
+	}
+
+	/**
+	 * Corrects a maintenance entry and its tasks. The vehicle stays as recorded.
+	 */
+	#[Route(self::ONE . '/edit', methods: ['GET', 'POST'], name: 'maintenance_edit')]
+	public function edit(Request $request, Maintenance $maintenance, ManagerRegistry $doctrine): Response {
+		$this->denyUnlessOwner ( $maintenance );
+
+		$command = UpdateMaintenanceCommand::from ( $maintenance );
+		$form = $this->createForm ( MaintenanceType::class, $command, [ 
+				'user' => $this->getUser (),
+				'bike' => $maintenance->getBike (),
+				'workshop' => $maintenance->getWorkshop (),
+				'vehicle_fixed' => true
+		] );
+		$form->handleRequest ( $request );
+
+		if ($form->isSubmitted () && $form->isValid ()) {
+			$maintenance->update ( $command, $this->getUser () );
+			$doctrine->getManager ()->flush ();
+			$this->addFlash ( 'success', 'flash.maintenance.updated' );
+
+			return $this->redirectToRoute ( 'maintenance_show', [ 
+					'id' => $maintenance->getId ()
+			] );
+		}
+
+		return $this->render ( 'dashboard/maintenance/edit.html.twig', [ 
+				'form' => $form->createView (),
+				'maintenance' => $maintenance,
+				'token' => self::TOKEN
+		] );
+	}
+
+	#[Route(self::ONE . '/delete', methods: ['POST'], name: 'maintenance_delete')]
+	public function delete(Request $request, Maintenance $maintenance, ManagerRegistry $doctrine): Response {
+		$this->denyUnlessOwner ( $maintenance );
+
+		if (! $this->isCsrfTokenValid ( self::TOKEN, ( string ) $request->request->get ( '_token' ) )) {
+			throw $this->createAccessDeniedException ( 'The form has expired.' );
+		}
+
+		$bike = $maintenance->getBike ();
+		// The vehicle lets go of it first; its tasks go with it.
+		$bike->removeMaintenance ( $maintenance );
+		$em = $doctrine->getManager ();
+		$em->remove ( $maintenance );
+		$em->flush ();
+		$this->addFlash ( 'success', 'flash.maintenance.deleted' );
+
+		return $this->redirectToRoute ( 'maintenance_index', [ 
+				'bike' => $bike->getId ()
+		] );
+	}
+
+	/**
+	 * As on the page that shows it: to anyone else the entry does not exist.
+	 */
+	private function denyUnlessOwner(Maintenance $maintenance): void {
+		if ($maintenance->getBike ()->getOwner () != $this->getUser ())
+			throw $this->createNotFoundException ( "Maintenances can only be shown to the owners of their bikes." );
 	}
 
 	/**

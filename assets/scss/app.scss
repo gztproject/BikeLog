@@ -1787,3 +1787,53 @@ nav.dev {
 .inventory-panel__table-scroll {
     position: relative;
 }
+
+/* Correcting and deleting an entry. */
+.entry-actions {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+}
+
+/* A message under a field that was not accepted reads as an error. */
+.help-block > ul.list-unstyled {
+    margin: 0.35rem 0 0;
+}
+
+.help-block > ul.list-unstyled > li {
+    font-size: 0.92rem;
+    color: #991b1b;
+}
+
+:root[data-theme='dark'] .help-block > ul.list-unstyled > li {
+    color: #fecaca;
+}
+
+/* The buttons stay in view while a wide list is scrolled sideways. */
+td.entry-actions-cell,
+th.entry-actions-cell {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    box-shadow: -1px 0 0 var(--theme-border);
+}
+
+td.entry-actions-cell {
+    background: var(--theme-surface);
+}
+
+.workshop-table__subrow td.entry-actions-cell {
+    background: color-mix(in srgb, var(--theme-surface) 92%, var(--theme-surface-muted));
+}
+
+/* Deleting stands apart from saving, below the form. */
+.entry-delete {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--theme-border);
+}
+
+.vehicle-delete__counts {
+    margin: 0.5rem 0;
+    padding-left: 1.25rem;
+}

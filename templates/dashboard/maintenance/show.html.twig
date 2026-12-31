@@ -39,4 +39,20 @@
 	</tbody>
 </table>
 
+<div class="form-actions">
+	<a href="{{ path('maintenance_edit', {id: maintenance.id}) }}" class="btn btn-primary">
+		<i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit'|trans }}
+	</a>
+	<a href="{{ path('maintenance_index', {bike: maintenance.bike.id}) }}" class="btn btn-link">
+		<i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
+	</a>
+</div>
+
+{{ include('dashboard/_delete_entry.html.twig', {
+	action: path('maintenance_delete', {id: maintenance.id}),
+	token: 'maintenance',
+	confirm: 'body.maintenance.confirmDelete'|trans,
+	label: 'action.delete.maintenance'|trans,
+}, with_context = false) }}
+
 {% endblock %}

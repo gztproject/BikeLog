@@ -1,0 +1,10 @@
+{#
+    Deletes the entry of the page it is on. Asks first.
+    action: where to post; token: the name of its CSRF token; confirm: the question; label: the text of the button.
+#}
+<form method="post" action="{{ action }}" class="entry-delete" data-confirm="{{ confirm }}">
+    <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+    <button type="submit" class="btn btn-outline-danger">
+        <i class="fa fa-trash" aria-hidden="true"></i> {{ label }}
+    </button>
+</form>

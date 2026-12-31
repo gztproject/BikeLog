@@ -17,6 +17,19 @@ function getTaskCount() {
     return getTaskRows().length;
 }
 
+// The place a new task takes in the form: after the highest one there is,
+// which is not the number of rows once a task in the middle was removed.
+function getNextTaskIndex() {
+    const indexes = getTaskRows()
+        .map(function mapTaskIndex() {
+            return Number($(this).data('itemIndex'));
+        })
+        .get()
+        .filter(Number.isFinite);
+
+    return indexes.length === 0 ? 0 : Math.max(...indexes) + 1;
+}
+
 function getTaskCosts() {
     return getTaskRows()
         .find('input[id$="_cost"]')
@@ -110,7 +123,7 @@ $(function () {
     );
 
     $collectionHolder = $('tbody.maintenanceTasks');
-    $collectionHolder.data('index', getTaskCount());
+    $collectionHolder.data('index', getNextTaskIndex());
 
     if (getTaskCount() === 0) {
         addMaintenanceTaskForm();

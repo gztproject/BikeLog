@@ -9,6 +9,7 @@
 				<th scope="col">{{ 'label.task'|trans }}</th>
 				<th scope="col">{{ 'label.cost'|trans }}</th>
 				<th scope="col">{{ 'label.comment'|trans }}</th>
+				<th scope="col" class="text-right entry-actions-cell">{{ 'label.actions'|trans }}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -45,6 +46,14 @@
                 </td>
 				<td>{{ m.totalCost|number_format(2) }} €</td>
 				<td>{{ m.comment }}</td>
+				<td class="text-right text-nowrap entry-actions-cell">
+                    {{ include('dashboard/_entry_actions.html.twig', {
+                        edit_url: path('maintenance_edit', {id: m.id}),
+                        delete_url: path('maintenance_delete', {id: m.id}),
+                        token: 'maintenance',
+                        confirm: 'body.maintenance.confirmDelete'|trans,
+                    }, with_context = false) }}
+                </td>
 			</tr>
 
 			{% for mt in m.maintenanceTasks %}
@@ -62,11 +71,12 @@
                 </td>
 				<td>{{ mt.cost|number_format(2) }} €</td>
 				<td>{{ mt.comment }}</td>
+				<td class="entry-actions-cell"></td>
 			</tr>
 			{% endfor %}
 			{% else %}
 			<tr class="table-warning">
-				<td colspan="7" align="center">{{ 'label.noneFound.maintenances'|trans }}</td>
+				<td colspan="8" align="center">{{ 'label.noneFound.maintenances'|trans }}</td>
 			</tr>
 			{% endfor %}
 		</tbody>

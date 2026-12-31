@@ -2,6 +2,7 @@
 
 namespace App\Entity\Refueling;
 
+use App\Entity\Bike\OdometerRange;
 use DateTimeInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -79,17 +80,22 @@ class CreateRefuelingCommand
 			$minimumOdometer = max($minimumOdometer, $lastRefueling->getOdometer());
 		}
 
-		if ((int) $this->odometer >= $minimumOdometer) {
+		if ((int) $this->odometer < $minimumOdometer) {
+			$message = $isNewerThanLastRefueling
+				? 'refueling.odometer_below_latest'
+				: 'refueling.odometer_below_purchase';
+
+			$context->buildViolation($message)
+				->setParameter('%minimum%', (string) $minimumOdometer)
+				->atPath('odometer')
+				->addViolation();
+
 			return;
 		}
 
-		$message = $isNewerThanLastRefueling
-			? 'refueling.odometer_below_latest'
-			: 'refueling.odometer_below_purchase';
-
-		$context->buildViolation($message)
-			->setParameter('%minimum%', (string) $minimumOdometer)
-			->atPath('odometer')
-			->addViolation();
+		// Entered for a day in the past: it has to fit between what is recorded around that day.
+		if ($lastRefueling != null && ! $isNewerThanLastRefueling && $this->datetime instanceof DateTimeInterface) {
+			OdometerRange::check($context, $this->bike->getOdometerBoundsOn($this->datetime), (int) $this->odometer);
+		}
 	}
 }

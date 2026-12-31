@@ -1,0 +1,31 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'bike_delete' %}
+
+{% block main %}
+    <section class="page-shell">
+        <h1 class="page-shell__title">{{ 'title.delete.bike'|trans }}</h1>
+        <p class="dashboard-page__intro">{{ bike.name }}</p>
+
+        <div class="form-shell">
+            <div class="form-alert form-alert--danger" role="alert">
+                <strong>{{ 'body.bike.deleteWarning'|trans }}</strong>
+                <ul class="vehicle-delete__counts">
+                    <li>{{ 'body.bike.deleteRefuelings'|trans({'%number%': counts.refuelings}) }}</li>
+                    <li>{{ 'body.bike.deleteMaintenances'|trans({'%number%': counts.maintenances}) }}</li>
+                    <li>{{ 'body.bike.deleteReminders'|trans({'%number%': counts.reminders}) }}</li>
+                    <li>{{ 'body.bike.deletePlan'|trans }}</li>
+                </ul>
+                <p class="mb-0">{{ 'body.bike.deleteFinal'|trans }}</p>
+            </div>
+
+            <form method="post" action="{{ path('bike_delete', {id: bike.id}) }}" class="form-actions">
+                <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fa fa-trash" aria-hidden="true"></i> {{ 'action.delete.bikeConfirm'|trans }}
+                </button>
+                <a href="{{ path('bike_show', {id: bike.id}) }}" class="btn btn-link">{{ 'action.cancel'|trans }}</a>
+            </form>
+        </div>
+    </section>
+{% endblock %}

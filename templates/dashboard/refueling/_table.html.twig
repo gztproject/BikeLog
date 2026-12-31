@@ -13,6 +13,7 @@
 				<th scope="col">{{ 'label.range'|trans }}</th>
                 <th scope="col">{{ 'label.location'|trans }}</th>
 				<th scope="col">{{ 'label.comment'|trans }}</th>
+				<th scope="col" class="text-right entry-actions-cell">{{ 'label.actions'|trans }}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -67,10 +68,18 @@
                     {% endif %}
                 </td>
 				<td>{{ refueling.comment }}</td>
+				<td class="text-right text-nowrap entry-actions-cell">
+                    {{ include('dashboard/_entry_actions.html.twig', {
+                        edit_url: path('refueling_edit', {id: refueling.id}),
+                        delete_url: path('refueling_delete', {id: refueling.id}),
+                        token: 'refueling',
+                        confirm: 'body.refueling.confirmDelete'|trans,
+                    }, with_context = false) }}
+                </td>
 			</tr>
 			{% else %}
 			<tr class="table-warning">
-				<td colspan="9" align="center">{{ 'label.noneFound.refuelings'|trans }}</td>
+				<td colspan="10" align="center">{{ 'label.noneFound.refuelings'|trans }}</td>
 			</tr>
 			{% endfor %}
 		</tbody>

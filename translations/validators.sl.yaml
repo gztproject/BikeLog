@@ -30,6 +30,7 @@ model:
 
 bike:
   name_required: Vozilu dajte vzdevek ali izberite njegov model.
+  purchase_odometer_above_recorded: Stanje števca ob nakupu je lahko največ %maximum% km, kar je najnižje zabeleženo stanje za to vozilo.
 
 reminder:
   vehicle_required: Izberite vozilo.
@@ -42,3 +43,8 @@ reminder:
 
 message:
   invalid_image: Izberite sliko JPEG ali PNG.
+
+entry:
+  odometer_below: Stanje števca mora biti vsaj %minimum% km, kolikor je bilo zabeleženo %date%.
+  odometer_below_purchase: Stanje števca mora biti vsaj %minimum% km, kolikor je bilo ob nakupu.
+  odometer_above: Stanje števca je lahko največ %maximum% km, kolikor je bilo zabeleženo %date%.

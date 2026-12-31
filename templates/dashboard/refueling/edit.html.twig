@@ -1,0 +1,31 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'refueling_edit' %}
+
+{% block main %}
+    <section class="page-shell">
+        <h1 class="page-shell__title">{{ 'title.edit.refueling'|trans }}</h1>
+        <p class="dashboard-page__intro">{{ 'body.refueling.edit'|trans }}</p>
+
+        {{ include('dashboard/refueling/_form.html.twig', {
+            form: form,
+            edit: true,
+            bike: bike,
+            button_label: 'action.save'|trans,
+            include_back_to_home_link: true,
+            back_url: path('refueling_index', {bike: bike.id}),
+        }, with_context = false) }}
+
+        {{ include('dashboard/_delete_entry.html.twig', {
+            action: path('refueling_delete', {id: refueling.id}),
+            token: token,
+            confirm: 'body.refueling.confirmDelete'|trans,
+            label: 'action.delete.refueling'|trans,
+        }, with_context = false) }}
+    </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('js/common/datePicker') }}
+{% endblock %}

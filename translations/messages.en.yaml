@@ -12,6 +12,7 @@ title:
     users: User list
   delete:
     userModal: Deleting user
+    bike: Delete vehicle
   login: Safe login
   homepage: BikeLog 
   myBikes: My bikes
@@ -32,6 +33,9 @@ title:
     catalogue_component: Edit part
     catalogue_task: Edit task
     reminder: Edit reminder
+    refueling: Edit refuelling
+    maintenance: Edit maintenance
+    bike: Edit vehicle
   catalogue: Parts and tasks
   tasks: Tasks
   fillPlan: Add several tasks at once
@@ -273,6 +277,10 @@ action:
   delete:
     user: Delete user
     entry: Delete
+    refueling: Delete this refuelling
+    maintenance: Delete this maintenance entry
+    bike: Delete this vehicle
+    bikeConfirm: Delete the vehicle and everything recorded for it
   show: Show
   edit: Edit
   sign_in: Sign in
@@ -446,6 +454,19 @@ body:
     deleted: These accounts cannot sign in. What they recorded is kept.
   maintenance:
     chooseVehicle: The tasks on offer and the odometer depend on the vehicle.
+    edit: The vehicle stays as recorded. What is due is worked out again from the corrected entry.
+    confirmDelete: Delete this maintenance entry and its tasks? What is due is worked out again without it.
+  refueling:
+    edit: The vehicle and the place stay as recorded. Consumption is worked out again from the corrected values.
+    confirmDelete: Delete this refuelling? The consumption of the one after it is worked out again.
+  bike:
+    edit: The picture is replaced only when you choose a new one.
+    deleteWarning: "Deleting this vehicle also deletes everything recorded for it:"
+    deleteRefuelings: "Refuellings: %number%"
+    deleteMaintenances: "Maintenance entries, with their tasks: %number%"
+    deleteReminders: "Reminders, with what was recorded for them: %number%"
+    deletePlan: The changes made to the service plan for this vehicle
+    deleteFinal: This cannot be undone.
 
 flash:
   servicePlan:
@@ -497,11 +518,17 @@ flash:
   bike:
     saved: Vehicle added.
     addFirst: Add a vehicle first; maintenance is always recorded on one.
+    updated: Vehicle updated.
+    deleted: Vehicle deleted, with everything recorded for it.
   maintenance:
     saved: Maintenance saved.
+    updated: Maintenance updated.
+    deleted: Maintenance deleted.
   refueling:
     saved: Refuelling saved.
     savedWithConsumption: "Refuelling saved. This tank: %consumption% l/100 km."
+    updated: Refuelling updated.
+    deleted: Refuelling deleted.
 
 status:
   ok: On schedule

@@ -102,10 +102,10 @@ class Refueling extends AggregateBaseWithComment {
 		parent::updateBase ( $user );
 		if ($r != null) {
 			if ($r->getDate () > $this->getDate ())
-				throw new Exception ( "Previous refueling date (" . $r->getDateTimeString () . ") is bigger
+				throw new \Exception ( "Previous refueling date (" . $r->getDateTimeString () . ") is bigger
 											than the current one (" . $this->getDateTimeString () . ")." );
 			if ($r->getOdometer () > $this->getOdometer ())
-				throw new Exception ( "Previous odometer state (" . $r->getOdometer () . ") is bigger
+				throw new \Exception ( "Previous odometer state (" . $r->getOdometer () . ") is bigger
 											than the current odometer state (" . $this->getOdometer () . ")." );
 		}
 		$this->previousRefueling = $r;
@@ -120,9 +120,42 @@ class Refueling extends AggregateBaseWithComment {
 	 * @return Refueling
 	 */
 	public function update(UpdateRefuelingCommand $c, User $user): Refueling {
-		throw new \Exception ( "Not implemented yet." );
+		if (! $c->datetime instanceof \DateTimeInterface)
+			throw new \InvalidArgumentException ( "A refuelling needs a date." );
+		if (! is_numeric ( $c->odometer ) || $c->odometer < 0)
+			throw new \InvalidArgumentException ( "The odometer can't be negative." );
+		if (! is_numeric ( $c->fuelQuantity ) || ! ($c->fuelQuantity > 0))
+			throw new \InvalidArgumentException ( "The fuel quantity has to be above zero." );
+		if (! is_numeric ( $c->price ) || $c->price < 0)
+			throw new \InvalidArgumentException ( "The price can't be negative." );
+
+		// The form records the day. On the same day the time that was recorded stays.
+		if ($c->datetime->format ( 'Y-m-d' ) !== $this->datetime->format ( 'Y-m-d' ))
+			$this->datetime = \DateTime::createFromInterface ( $c->datetime );
+		$this->odometer = ( int ) $c->odometer;
+		$this->fuelQuantity = $c->fuelQuantity;
+		$this->price = $c->price;
+		$this->isTankFull = ( bool ) $c->isTankFull;
+		$this->comment = $c->comment ?? "";
+
 		parent::updateBase ( $user );
 		return $this;
+	}
+
+	/**
+	 * Puts this refuelling after another one in the chain, or at the start of
+	 * a chain. Nothing is checked: RefuelingChain decides the order, and a
+	 * distance that makes no sense simply gives no consumption.
+	 *
+	 * @param Refueling|null $previous
+	 * @param User $user
+	 */
+	public function linkAfter(?Refueling $previous, User $user): void {
+		if ($this->previousRefueling === $previous)
+			return;
+
+		$this->previousRefueling = $previous;
+		parent::updateBase ( $user );
 	}
 
 	/**

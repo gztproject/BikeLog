@@ -68,7 +68,30 @@ class RefuelingType extends AbstractType {
 						'inputmode' => 'decimal',
 						'placeholder' => '0.00'
 				]
-		] )->add ( 'bike', EntityType::class, [ 
+		] );
+
+		// A correction stays with its vehicle and with the place it was recorded at.
+		if (! $options ['vehicle_fixed']) {
+			$this->addVehicleAndPlace ( $builder, $options );
+		}
+
+		$builder->add ( 'comment', TextareaType::class, [
+				'label' => 'label.comment',
+				'required' => false,
+				'attr' => [
+						'rows' => 3
+				]
+		] )->add ( 'isTankFull', CheckboxType::class, [ 
+				'label' => 'label.isTankFull',
+				'required' => false
+		] )->add ( 'isNotBreakingContinuum', CheckboxType::class, [ 
+				'label' => 'label.isNotBreakingContinuum',
+				'required' => false
+		] )->add ( 'save', SubmitType::class );
+	}
+
+	private function addVehicleAndPlace(FormBuilderInterface $builder, array $options): void {
+		$builder->add ( 'bike', EntityType::class, [ 
 				'label' => 'label.bike',
 				'class' => Bike::class,
 				'choice_label' => 'name',
@@ -92,18 +115,6 @@ class RefuelingType extends AbstractType {
 					// the function returns a QueryBuilder object
 						return $qb->where ( $qb->expr ()->eq ( 'b.owner', '?1' ) )->setParameter ( '1', $options ["user"] );
 				}
-		] )->add ( 'comment', TextareaType::class, [
-				'label' => 'label.comment',
-				'required' => false,
-				'attr' => [
-						'rows' => 3
-				]
-		] )->add ( 'isTankFull', CheckboxType::class, [ 
-				'label' => 'label.isTankFull',
-				'required' => false
-		] )->add ( 'isNotBreakingContinuum', CheckboxType::class, [ 
-				'label' => 'label.isNotBreakingContinuum',
-				'required' => false
 		] )->add ( 'longitude', HiddenType::class, [
 				'required' => false,
 				'attr' => [
@@ -114,12 +125,14 @@ class RefuelingType extends AbstractType {
 				'attr' => [
 						'data-geo-field' => 'latitude'
 				]
-		] )->add ( 'save', SubmitType::class );
+		] );
 	}
 	public function configureOptions(OptionsResolver $resolver) {
 		$resolver->setDefaults ( array (
 				'data_class' => CreateRefuelingCommand::class,
-				'user' => User::class
+				'user' => User::class,
+				'vehicle_fixed' => false
 		) );
+		$resolver->setAllowedTypes ( 'vehicle_fixed', 'bool' );
 	}
 }

@@ -201,7 +201,33 @@ class Bike extends AggregateBase
      */
     public function update(UpdateBikeCommand $c, User $user): Bike
     {
-        throw new \Exception("Not implemented yet.");
+        $kind = $c->kind ?? $this->kind;
+        if (! in_array($kind, self::KINDS, true))
+            throw new \InvalidArgumentException("Unknown kind of vehicle: " . $kind);
+
+        $nickname = trim((string) ($c->nickname ?? ""));
+        if ($c->model === null && $nickname === "")
+            throw new \InvalidArgumentException("A vehicle without a model needs a name.");
+
+        $purchaseOdometer = (int) $c->purchaseOdometer;
+        $lowest = $this->getLowestRecordedOdometer();
+        // What is recorded was checked against the reading at purchase; it stays at or above it.
+        if ($purchaseOdometer !== (int) $this->purchaseOdometer && $lowest !== null && $purchaseOdometer > $lowest)
+            throw new \InvalidArgumentException("The odometer at purchase (" . $purchaseOdometer . ") is above the lowest reading recorded (" . $lowest . ").");
+
+        $this->nickname = $nickname;
+        $this->kind = $kind;
+        $this->model = $c->model;
+        $this->purchasePrice = $c->purchasePrice;
+        $this->purchaseOdometer = $purchaseOdometer;
+        $this->purchaseDate = $c->purchaseDate;
+        $this->year = $c->year;
+        $this->vin = $c->vin ?? "";
+        $this->fuelTankSize = $c->fuelTanksize;
+        // A picture is replaced only when a new one was sent.
+        if (trim((string) ($c->pictureFilename ?? "")) !== "")
+            $this->pictureFilename = $c->pictureFilename;
+
         parent::updateBase($user);
         return $this;
     }
@@ -325,6 +351,54 @@ class Bike extends AggregateBase
         $this->sortMaintenances();
         $this->lastMaintenance = $this->maintenances->last();
         return $maintenance;
+    }
+
+    /**
+     * Takes a refuelling off this vehicle. The caller puts the chain of the
+     * remaining ones back in order (RefuelingChain) and removes the row.
+     *
+     * @param Refueling $refueling
+     */
+    public function removeRefueling(Refueling $refueling): void
+    {
+        $this->refuelings->removeElement($refueling);
+    }
+
+    /**
+     * Notes which refuelling is the latest one, after the chain was put in
+     * order. The odometer of the vehicle follows it.
+     *
+     * @param Refueling|null $last
+     */
+    public function refuelingsRelinked(?Refueling $last): void
+    {
+        $this->lastRefueling = $last;
+    }
+
+    /**
+     * Takes a maintenance entry off this vehicle. The caller removes it, and
+     * its tasks, from the database.
+     *
+     * @param Maintenance $maintenance
+     */
+    public function removeMaintenance(Maintenance $maintenance): void
+    {
+        $this->maintenances->removeElement($maintenance);
+        $this->maintenancesChanged();
+    }
+
+    /**
+     * Works out again which maintenance entry is the latest one, after one
+     * was corrected or removed.
+     */
+    public function maintenancesChanged(): void
+    {
+        $latest = null;
+        foreach ($this->maintenances as $m) {
+            if ($latest === null || [$m->getDate()->format('Y-m-d'), $m->getOdometer()] >= [$latest->getDate()->format('Y-m-d'), $latest->getOdometer()])
+                $latest = $m;
+        }
+        $this->lastMaintenance = $latest;
     }
 
     /*
@@ -591,6 +665,81 @@ class Bike extends AggregateBase
     }
 
     /**
+     * The refuellings in the order they happened: by day, and by odometer
+     * within a day, since a form records the day only.
+     *
+     * @return Refueling[]
+     */
+    public function getRefuelingsInOrder(): array
+    {
+        $ordered = $this->refuelings->toArray();
+        usort($ordered, static function (Refueling $a, Refueling $b): int {
+            return [$a->getDate()->format('Y-m-d'), $a->getOdometer(), $a->getDate()->getTimestamp(), $a->getCreatedOn()->getTimestamp(), (string) $a->getId()]
+                <=> [$b->getDate()->format('Y-m-d'), $b->getOdometer(), $b->getDate()->getTimestamp(), $b->getCreatedOn()->getTimestamp(), (string) $b->getId()];
+        });
+
+        return $ordered;
+    }
+
+    /**
+     * Between which readings the odometer of an entry on the given day has
+     * to lie, going by what is recorded on the days before and after it.
+     * Entries of the same day say nothing: their order within the day is not
+     * recorded. The entry that is being corrected is left out.
+     *
+     * @param DateTimeInterface $date
+     * @param Refueling|Maintenance|null $except
+     * @return array{min: int, minDate: ?DateTimeInterface, max: ?int, maxDate: ?DateTimeInterface}
+     */
+    public function getOdometerBoundsOn(DateTimeInterface $date, ?object $except = null): array
+    {
+        $day = $date->format('Y-m-d');
+        $bounds = [
+            'min' => $this->getPurchaseOdometer(),
+            'minDate' => null,
+            'max' => null,
+            'maxDate' => null
+        ];
+
+        foreach ([$this->maintenances, $this->refuelings] as $entries) {
+            foreach ($entries as $entry) {
+                if ($entry === $except)
+                    continue;
+
+                $entryDay = $entry->getDate()->format('Y-m-d');
+                if ($entryDay < $day && $entry->getOdometer() > $bounds['min']) {
+                    $bounds['min'] = $entry->getOdometer();
+                    $bounds['minDate'] = $entry->getDate();
+                }
+                if ($entryDay > $day && ($bounds['max'] === null || $entry->getOdometer() < $bounds['max'])) {
+                    $bounds['max'] = $entry->getOdometer();
+                    $bounds['maxDate'] = $entry->getDate();
+                }
+            }
+        }
+
+        return $bounds;
+    }
+
+    /**
+     * The lowest odometer reading among the entries, or null without any.
+     *
+     * @return int|null
+     */
+    public function getLowestRecordedOdometer(): ?int
+    {
+        $lowest = null;
+        foreach ([$this->maintenances, $this->refuelings] as $entries) {
+            foreach ($entries as $entry) {
+                if ($lowest === null || $entry->getOdometer() < $lowest)
+                    $lowest = $entry->getOdometer();
+            }
+        }
+
+        return $lowest;
+    }
+
+    /**
      *
      * @return int
      */
@@ -618,6 +767,26 @@ class Bike extends AggregateBase
     }
 
     /**
+     *
+     * @return string
+     */
+    public function getOwnPictureFilename(): string
+    {
+        return trim((string) $this->pictureFilename);
+    }
+
+    /**
+     * The tank size entered for this vehicle, not the one of its model.
+     *
+     * @return float|null
+     */
+    public function getOwnFuelTankSize(): ?float
+    {
+        return $this->fuelTankSize === null ? null : (float) $this->fuelTankSize;
+    }
+
+    /**
+     * The picture to show: the one of this vehicle, of its model, or none.
      *
      * @return string
      */

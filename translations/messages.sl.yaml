@@ -12,6 +12,7 @@ title:
     users: Seznam uporabnikov
   delete:
     userModal: Izbris uporabnika
+    bike: Brisanje vozila
   login: Varna prijava
   homepage: BikeLog 
   myBikes: Moji motorji
@@ -32,6 +33,9 @@ title:
     catalogue_component: Uredi del
     catalogue_task: Uredi opravilo
     reminder: Uredi opomnik
+    refueling: Urejanje točenja
+    maintenance: Urejanje servisa
+    bike: Urejanje vozila
   catalogue: Deli in opravila
   tasks: Opravila
   fillPlan: Dodaj več opravil hkrati
@@ -273,6 +277,10 @@ action:
   delete:
     user: Izbriši uporabnika
     entry: Izbriši
+    refueling: Izbriši to točenje
+    maintenance: Izbriši ta servis
+    bike: Izbriši to vozilo
+    bikeConfirm: Izbriši vozilo in vse, kar je zabeleženo zanj
   show: Pokaži
   edit: Urejanje
   sign_in: Prijava
@@ -446,6 +454,19 @@ body:
     deleted: Ti računi se ne morejo prijaviti. Kar so zabeležili, ostane.
   maintenance:
     chooseVehicle: Od vozila so odvisna opravila na izbiro in stanje števca.
+    edit: Vozilo ostane, kot je bilo zabeleženo. Kaj je na vrsti, se znova izračuna iz popravljenega vnosa.
+    confirmDelete: Želite izbrisati ta servis in njegova opravila? Kaj je na vrsti, se znova izračuna brez njega.
+  refueling:
+    edit: Vozilo in kraj ostaneta, kot sta bila zabeležena. Poraba se znova izračuna iz popravljenih vrednosti.
+    confirmDelete: Želite izbrisati to točenje? Poraba naslednjega točenja se izračuna znova.
+  bike:
+    edit: Slika se zamenja samo, če izberete novo.
+    deleteWarning: "Z vozilom se izbriše tudi vse, kar je zabeleženo zanj:"
+    deleteRefuelings: "Točenja: %number%"
+    deleteMaintenances: "Servisi z opravili: %number%"
+    deleteReminders: "Opomniki z vsemi vnosi: %number%"
+    deletePlan: Spremembe servisnega plana za to vozilo
+    deleteFinal: Tega ni mogoče razveljaviti.
 
 flash:
   servicePlan:
@@ -497,11 +518,17 @@ flash:
   bike:
     saved: Vozilo dodano.
     addFirst: Najprej dodajte vozilo; servis se vedno zabeleži na eno od njih.
+    updated: Vozilo posodobljeno.
+    deleted: Vozilo je izbrisano, skupaj z vsem, kar je bilo zabeleženo zanj.
   maintenance:
     saved: Servis shranjen.
+    updated: Servis posodobljen.
+    deleted: Servis izbrisan.
   refueling:
     saved: Točenje shranjeno.
     savedWithConsumption: "Točenje shranjeno. Ta rezervoar: %consumption% l/100 km."
+    updated: Točenje posodobljeno.
+    deleted: Točenje izbrisano.
 
 status:
   ok: V planu

@@ -38,20 +38,32 @@ class MaintenanceType extends AbstractType {
 				'label' => 'label.workshop.workshop',
 				'query_builder' => function (WorkshopRepository $repository) use ($options) {
 					$qb = $repository->createQueryBuilder ( 'w' );
-					return $qb->leftJoin ( 'w.clients', 'wc' )->where ( $qb->expr ()->eq ( 'wc.id', '?1' ) )->setParameter ( '1', $options ["user"] );
+					$qb->leftJoin ( 'w.clients', 'wc' )->where ( $qb->expr ()->eq ( 'wc.id', '?1' ) )->setParameter ( '1', $options ["user"] );
+					// The workshop an entry was recorded at stays on offer when it is corrected.
+					if ($options ['workshop'] instanceof Workshop) {
+						$qb->orWhere ( $qb->expr ()->eq ( 'w.id', '?2' ) )->setParameter ( '2', $options ['workshop']->getId (), 'uuid' );
+					}
+					return $qb;
 				}
-		] )->add ( 'bike', EntityType::class, [ 
-				'class' => Bike::class,
-				'choice_label' => 'name',
-				'expanded' => false,
-				'multiple' => false,
-				'label' => 'label.bike',
-				'query_builder' => function (BikeRepository $repository) use ($options) {
-					$qb = $repository->createQueryBuilder ( 'b' );
-					// the function returns a QueryBuilder object
-					return $qb->where ( $qb->expr ()->eq ( 'b.owner', '?1' ) )->setParameter ( '1', $options ["user"] );
-				}
-		] )->add ( 'date', DateTimePickerType::class, [ 
+		] );
+
+		// A correction stays with its vehicle.
+		if (! $options ['vehicle_fixed']) {
+			$builder->add ( 'bike', EntityType::class, [ 
+					'class' => Bike::class,
+					'choice_label' => 'name',
+					'expanded' => false,
+					'multiple' => false,
+					'label' => 'label.bike',
+					'query_builder' => function (BikeRepository $repository) use ($options) {
+						$qb = $repository->createQueryBuilder ( 'b' );
+						// the function returns a QueryBuilder object
+						return $qb->where ( $qb->expr ()->eq ( 'b.owner', '?1' ) )->setParameter ( '1', $options ["user"] );
+					}
+			] );
+		}
+
+		$builder->add ( 'date', DateTimePickerType::class, [ 
 				'label' => 'label.date',
 				'widget' => 'single_text',
 				'format' => DateTimePickerType::FORMAT,
@@ -103,7 +115,10 @@ class MaintenanceType extends AbstractType {
 		$resolver->setDefaults ( array (
 				'data_class' => CreateMaintenanceCommand::class,
 				'user' => User::class,
-				'bike' => Bike::class
+				'bike' => Bike::class,
+				'workshop' => null,
+				'vehicle_fixed' => false
 		) );
+		$resolver->setAllowedTypes ( 'vehicle_fixed', 'bool' );
 	}
 }
