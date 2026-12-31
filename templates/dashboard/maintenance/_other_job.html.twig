@@ -1,0 +1,16 @@
+{# A task that is chosen from all there are. Expects field, one of maintenanceTaskCommands or its prototype. #}
+<li class="job job--other">
+    <div class="job__what">
+        {{ form_widget(field.task, {attr: {class: 'form-control', 'data-job': '', 'aria-label': 'label.task'|trans}}) }}
+    </div>
+    <div class="job__cost">
+        <div class="field__input">
+            {{ form_widget(field.cost, {attr: {class: 'form-control', 'data-cost': '', autocomplete: 'off', 'aria-label': 'label.cost'|trans}}) }}
+            <span class="field__unit">€</span>
+        </div>
+    </div>
+    <button type="button" class="btn btn-link job__remove" data-remove-job>{{ 'action.remove'|trans }}</button>
+    {% if field.task.vars.errors|length > 0 or field.cost.vars.errors|length > 0 %}
+    <div class="form-error-list">{{ form_errors(field.task) }}{{ form_errors(field.cost) }}</div>
+    {% endif %}
+</li>

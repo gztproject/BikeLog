@@ -4,7 +4,5 @@
 #}
 <form method="post" action="{{ action }}" class="entry-delete" data-confirm="{{ confirm }}">
     <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-    <button type="submit" class="btn btn-outline-danger">
-        <i class="fa fa-trash" aria-hidden="true"></i> {{ label }}
-    </button>
+    <button type="submit" class="btn btn-outline-danger">{{ label }}</button>
 </form>

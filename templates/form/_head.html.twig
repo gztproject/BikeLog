@@ -1,0 +1,13 @@
+{#
+    The top of a page with one thing to do: back, what it is, and for which vehicle.
+    On a phone it is a bar in the colour of the vehicle, in place of the bar of the app.
+    Expects title and back_url; vehicle, its name, is optional.
+#}
+<header class="entry__head">
+    <a class="entry__back" href="{{ back_url }}">
+        {{ include('common/_icon.html.twig', {name: 'back', size: 26}, with_context = false) }}
+        <span class="visually-hidden">{{ 'action.back'|trans }}</span>
+    </a>
+    <h1 class="entry__title">{{ title }}</h1>
+    {% if vehicle|default('') %}<p class="entry__vehicle">{{ vehicle }}</p>{% endif %}
+</header>

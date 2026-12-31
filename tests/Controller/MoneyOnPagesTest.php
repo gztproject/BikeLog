@@ -38,7 +38,7 @@ class MoneyOnPagesTest extends CatalogueWebTestCase
         self::assertSelectorTextContains('table', "1,514.50\u{00A0}€");
 
         $client->request('GET', '/dashboard/maintenance?bike='.$this->bike->getId());
-        self::assertSelectorTextContains('tr.maintenance-main', "1,514.50\u{00A0}€");
+        self::assertSelectorTextContains('.service-log__entry', "1,514.50\u{00A0}€");
 
         $client->request('GET', '/dashboard/bike');
         self::assertStringContainsString("1,514.50\u{00A0}€", (string) $client->getResponse()->getContent());

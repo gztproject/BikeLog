@@ -1,113 +1,38 @@
-import 'eonasdan-bootstrap-datetimepicker';
-import moment from 'moment';
-const { createDateTimePickerOptions, DATE_FORMAT } = require('../dateTimePickerOptions');
-const { buildFilterUrl, parseFilterState } = require('./dateBikeFilterState');
+// Narrows a list to a year, at once, or to the days between two dates, when both are filled in.
+const { dayOf, formatDay, parseDay } = require('../days');
+const { buildFilterUrl, parseFilterState, periodOfDays, periodOfYear } = require('./dateBikeFilterState');
 
-function redirectWithFilters(updates) {
-    document.location = buildFilterUrl(document.location.href, {
-        ...updates,
+const form = document.querySelector('.filter-panel__fields');
+const [year, from, to] = ['Year', 'From', 'To'].map((name) => form.querySelector(`#dateField${name}`));
+
+function show(period) {
+    window.location.assign(buildFilterUrl(window.location.href, {
+        year: undefined,
+        dateFrom: undefined,
+        dateTo: undefined,
         page: undefined,
-    });
+        ...period,
+    }));
 }
 
-$(function () {
-    const initialState = parseFilterState(window.location.search);
+function fillIn(field, seconds) {
+    field.value = seconds === undefined ? '' : formatDay(dayOf(new Date(seconds * 1000)));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+}
 
-    if ($('#dateFieldYear').length) {
-        $('#dateFieldYear').datetimepicker(
-            createDateTimePickerOptions({
-                format: 'YYYY',
-                showClear: true,
-            })
-        );
+const { dateFrom, dateTo } = parseFilterState(window.location.search);
+fillIn(from, dateFrom);
+fillIn(to, dateTo);
+
+[from, to].forEach((field) => field.addEventListener('change', () => {
+    field.setCustomValidity(field.value.trim() === '' || parseDay(field.value) ? '' : form.dataset.invalid);
+}));
+year.addEventListener('change', () => show(periodOfYear(year.value)));
+form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const period = periodOfDays(from.value, to.value);
+    if (period) {
+        show(period);
     }
-
-    $('#dateFieldFrom').datetimepicker(
-        createDateTimePickerOptions({
-            format: DATE_FORMAT,
-            showTodayButton: true,
-            showClear: true,
-        })
-    );
-
-    $('#dateFieldTo').datetimepicker(
-        createDateTimePickerOptions({
-            format: DATE_FORMAT,
-            showTodayButton: true,
-            showClear: true,
-            useCurrent: false,
-        })
-    );
-
-    $('#dateFieldFrom').on('dp.change', function onDateFromChange(e) {
-        $('#dateFieldTo').data("DateTimePicker").minDate(e.date);
-    });
-
-    if (initialState.year && $('#dateFieldYear').length) {
-        $('#dateFieldYear').data('DateTimePicker').date(moment(initialState.year, 'YYYY'));
-    }
-    if (initialState.dateFrom !== undefined) {
-        $('#dateFieldFrom').data('DateTimePicker').date(moment.unix(initialState.dateFrom));
-    }
-    if (initialState.dateTo !== undefined) {
-        $('#dateFieldTo').data('DateTimePicker').date(moment.unix(initialState.dateTo));
-    }
-
-    $.getJSON('/dashboard/bike/list', function onBikeListLoaded(data) {
-        $("#bikePicker").append($('<option>', {
-            value: '',
-            text: "*",
-        }));
-        data[0].data.bikes.forEach(function addBikeOption(el) {
-            $("#bikePicker").append($('<option>', {
-                value: el.id,
-                text: el.name,
-            }));
-        });
-
-        if (initialState.bike) {
-            $('#bikePicker').val(initialState.bike);
-        }
-    });
 });
-
-$(document).ready(function () {
-    $('#bikePicker').on('change', function onBikeChange() {
-        redirectWithFilters({
-            bike: $('#bikePicker').find(':selected').val() || undefined,
-        });        
-    });
-
-    $('#dateFieldYear').on('dp.change', function onYearChange(e) {
-        if (e.oldDate || e.date) {
-            redirectWithFilters({
-                dateFrom: e.date && e.date.isValid() ? moment(e.date).startOf('year').format('X') : undefined,
-                dateTo: e.date && e.date.isValid() ? moment(e.date).endOf('year').format('X') : undefined,
-                year: e.date && e.date.isValid() ? moment(e.date).format('YYYY') : undefined,
-            });
-        }
-    });
-
-    $('#dateFieldFrom').on('dp.change', function onFilterFromChange(e) {
-        if (e.oldDate || e.date) {
-            redirectWithFilters({
-                dateFrom: e.date && e.date.isValid() ? moment(e.date).startOf('day').format('X') : undefined,
-                year: undefined,
-            });
-        }
-    });
-
-    $('#dateFieldTo').on('dp.change', function onFilterToChange(e) {
-        if (e.oldDate || e.date) {
-            redirectWithFilters({
-                dateTo: e.date && e.date.isValid() ? moment(e.date).endOf('day').format('X') : undefined,
-                year: undefined,
-            });
-        }
-    });
-
-    $('#clearFilterBtn').on('click', function onClearFilters() {
-        const url = location.href.replace(location.search, '');
-        document.location = url;
-    });
-});
+form.querySelector('#clearFilterBtn').addEventListener('click', () => show({}));

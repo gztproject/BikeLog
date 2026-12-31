@@ -9,7 +9,7 @@ use App\Tests\Support\CatalogueWebTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
- * Saving says that it worked, and "Add maintenance" works without a vehicle
+ * Saving says that it worked, and "Add service" works without a vehicle
  * chosen first: it asks which one.
  */
 class SaveConfirmationTest extends CatalogueWebTestCase
@@ -18,10 +18,10 @@ class SaveConfirmationTest extends CatalogueWebTestCase
     {
         $rider = $this->english('rider');
 
-        // Nothing to log maintenance on yet: on to adding a vehicle, with the reason.
+        // Nothing to log a service for yet: on to adding a vehicle, with the reason.
         $rider->request('GET', '/dashboard/maintenance/new');
         self::assertResponseRedirects('/dashboard/bike/new');
-        self::assertSame(['Add a vehicle first; maintenance is always recorded on one.'], $this->flashes($rider));
+        self::assertSame(['Add a vehicle first; a service is always recorded for one.'], $this->flashes($rider));
 
         // One vehicle: there is nothing to choose.
         $tracer = $this->addBike('rider', null, 'Tracer');
@@ -36,11 +36,11 @@ class SaveConfirmationTest extends CatalogueWebTestCase
         self::assertSame('Which vehicle?', trim($crawler->filter('h1')->text()));
         self::assertSame(
             ['/dashboard/maintenance/new/'.$car->getId(), '/dashboard/maintenance/new/'.$tracer->getId()],
-            $crawler->filter('.vehicle-choice__item')->each(static fn ($link): string => (string) $link->attr('href'))
+            $crawler->filter('.book__open')->each(static fn ($link): string => (string) $link->attr('href'))
         );
-        self::assertStringNotContainsString('Vespa', $crawler->filter('.vehicle-choice')->text());
+        self::assertStringNotContainsString('Vespa', $crawler->filter('.shelf')->text());
 
-        // The button on the list of maintenance leads there, with no vehicle filtered.
+        // The button on the list of services leads there, with no vehicle filtered.
         $crawler = $rider->request('GET', '/dashboard/maintenance');
         self::assertResponseIsSuccessful();
         self::assertCount(1, $crawler->filter('a[href="/dashboard/maintenance/new"]'));
@@ -106,7 +106,6 @@ class SaveConfirmationTest extends CatalogueWebTestCase
         $name = (string) array_key_first($values);
         $values[$name] = [
             'workshop' => (string) $workshop->getId(),
-            'bike' => (string) $bike->getId(),
             'date' => '5. 6. 2026',
             'odometer' => '10400',
             'spentTime' => '1',
@@ -116,7 +115,7 @@ class SaveConfirmationTest extends CatalogueWebTestCase
 
         $rider->request($form->getMethod(), $form->getUri(), $values);
 
-        self::assertSame(['Maintenance saved.'], $this->flashes($rider));
+        self::assertSame(['Service saved.'], $this->flashes($rider));
         $saved = $this->entityManager()->getRepository(Maintenance::class)->findAll();
         self::assertCount(1, $saved);
         self::assertSame('2026-06-05', $saved[0]->getDate()->format('Y-m-d'));

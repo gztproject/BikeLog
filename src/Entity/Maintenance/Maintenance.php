@@ -213,6 +213,16 @@ class Maintenance extends AggregateBaseWithComment
     }
 
     /**
+     * The year it was done in, to group a list by.
+     *
+     * @return int
+     */
+    public function getYear(): int
+    {
+        return (int) $this->date->format('Y');
+    }
+
+    /**
      *
      * @return int
      */

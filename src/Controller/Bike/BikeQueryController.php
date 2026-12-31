@@ -3,60 +3,94 @@ namespace App\Controller\Bike;
 
 use App\Due\DueList;
 use App\Entity\Bike\Bike;
+use App\Notification\OverviewBuilder;
 use App\Repository\Maintenance\MaintenanceRepository;
 use App\Repository\Refueling\RefuelingRepository;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * The vehicles of a rider, and the pages about one of them: an overview, its
+ * fuel, its services and its details. The fifth, its service plan, is in
+ * ServicePlanController.
+ */
 class BikeQueryController extends AbstractController
 {
-    /** How many of the next due items the vehicle page lists. */
-    private const UPCOMING = 6;
+    private const ONE = '/dashboard/bike/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}';
+
+    private const PER_PAGE = 20;
+
+    /** The overview lists what needs attention, and the next items until there are this many. */
+    private const DUE = 4;
+
+    /** How many of the latest services the overview shows. */
+    private const SERVICES = 3;
 
     #[Route('/dashboard/bike', methods: ['GET'], name: 'bike_index')]
-    public function index(PaginatorInterface $paginator): Response
+    public function index(): Response
     {
-        $user = $this->getUser();
-        $myBikes = $user->getBikes();
-
-        $pagination = $paginator->paginate($myBikes);
         return $this->render('dashboard/bike/index.html.twig', [
-            'bikes' => $pagination
+            'bikes' => $this->getUser()->getBikes(),
         ]);
     }
 
-    /**
-     * Finds and displays the bike entity.
-     */
-    #[Route('/dashboard/bike/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}', methods: ['GET'], name: 'bike_show')]
-    public function show(Bike $bike, RefuelingRepository $refuelingRepo, MaintenanceRepository $maintenanceRepo, DueList $dueList): Response
+    #[Route(self::ONE, methods: ['GET'], name: 'bike_show')]
+    public function show(Bike $bike, MaintenanceRepository $maintenances, DueList $dueList, OverviewBuilder $overview): Response
     {
-        if ($bike->getOwner() != $this->getUser())
-            throw $this->createAccessDeniedException("Bikes can only be shown to their owners.");
+        $this->denyUnlessOwner($bike);
 
-        $refuelings = $refuelingRepo
-            ->getFilteredQuery(null, null, $bike->getId(), $this->getUser())
-            ->getQuery()
-            ->getResult();
-
-        $maintenances = $maintenanceRepo
-            ->getFilteredQuery(null, null, $bike->getId(), $this->getUser())
-            ->getQuery()
-            ->getResult();
-
-        $dueItems = $dueList->forBike($bike);
+        $today = new \DateTimeImmutable('today');
+        $items = $dueList->forBike($bike, $today);
+        $year = new \DateTimeImmutable($today->format('Y-01-01'));
 
         return $this->render('dashboard/bike/show.html.twig', [
             'bike' => $bike,
-            'refuelings' => $refuelings,
-            'maintenances' => $maintenances,
-            'dueAlerts' => $dueList->needingAttention($dueItems),
-            'dueUpcoming' => array_slice($dueItems, 0, self::UPCOMING),
-            'today' => new \DateTimeImmutable('today'),
+            'due' => array_slice($items, 0, max(self::DUE, count($dueList->needingAttention($items)))),
+            'followed' => count($items),
+            'services' => $maintenances->getFilteredQuery(null, null, $bike->getId(), $this->getUser())->setMaxResults(self::SERVICES)->getQuery()->getResult(),
+            'costsThisYear' => $overview->figures($bike, $year, $year->modify('+1 year'))->totalCost(),
+            'today' => $today,
         ]);
+    }
+
+    #[Route(self::ONE . '/fuel', methods: ['GET'], name: 'bike_fuel')]
+    public function fuel(Bike $bike, RefuelingRepository $refuelings, PaginatorInterface $paginator, Request $request): Response
+    {
+        $this->denyUnlessOwner($bike);
+
+        $shown = $paginator->paginate($refuelings->getFilteredQuery(null, null, $bike->getId(), $this->getUser()), $request->query->getInt('page', 1), self::PER_PAGE);
+
+        return $this->render('dashboard/bike/fuel.html.twig', [
+            'bike' => $bike,
+            'refuelings' => $shown,
+            'months' => $refuelings->getMonthlyTotals(null, null, $bike->getId(), $this->getUser(), $shown),
+        ]);
+    }
+
+    #[Route(self::ONE . '/services', methods: ['GET'], name: 'bike_services')]
+    public function services(Bike $bike, MaintenanceRepository $maintenances, PaginatorInterface $paginator, Request $request): Response
+    {
+        $this->denyUnlessOwner($bike);
+
+        $shown = $paginator->paginate($maintenances->getFilteredQuery(null, null, $bike->getId(), $this->getUser()), $request->query->getInt('page', 1), self::PER_PAGE);
+
+        return $this->render('dashboard/bike/services.html.twig', [
+            'bike' => $bike,
+            'maintenances' => $shown,
+            'years' => $maintenances->getYearlyTotals(null, null, $bike->getId(), $this->getUser(), $shown),
+        ]);
+    }
+
+    #[Route(self::ONE . '/details', methods: ['GET'], name: 'bike_details')]
+    public function details(Bike $bike): Response
+    {
+        $this->denyUnlessOwner($bike);
+
+        return $this->render('dashboard/bike/details.html.twig', ['bike' => $bike]);
     }
 
     /**
@@ -87,5 +121,12 @@ class BikeQueryController extends AbstractController
                 )
             )
         ));
+    }
+
+    private function denyUnlessOwner(Bike $bike): void
+    {
+        if ($bike->getOwner() != $this->getUser()) {
+            throw $this->createAccessDeniedException("Bikes can only be shown to their owners.");
+        }
     }
 }

@@ -4,11 +4,11 @@
 
 {% block content %}
 <h1 style="margin:0 0 8px 0;font-size:22px;line-height:1.3;">{{ 'mail.due.heading'|trans }}</h1>
-<p style="margin:0 0 16px 0;color:#3d4b59;">{{ 'mail.due.intro'|trans }}</p>
+<p style="margin:0 0 16px 0;color:#5a5663;">{{ 'mail.due.intro'|trans }}</p>
 {% for status in ['overdue', 'warning'] %}
     {% set group = items|filter(item => item.status == status) %}
     {% if group is not empty %}
-<h2 style="margin:20px 0 4px 0;font-size:16px;color:{{ status == 'overdue' ? '#b42318' : '#9a6700' }};">{{ ('status.' ~ status)|trans }}</h2>
+<p style="margin:20px 0 10px 0;">{{ include('mail/_plate.html.twig', {status: status}, with_context = false) }}</p>
 {{ include('mail/_items.html.twig', {items: group, today: today}, with_context = false) }}
     {% endif %}
 {% endfor %}

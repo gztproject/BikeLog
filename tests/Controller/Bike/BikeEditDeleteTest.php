@@ -33,9 +33,9 @@ class BikeEditDeleteTest extends CatalogueWebTestCase
         $bike = $this->addBike('rider', null, 'Tracer');
         $rider = $this->browserInEnglish('rider');
 
-        $crawler = $rider->request('GET', '/dashboard/bike/'.$bike->getId());
+        $crawler = $rider->request('GET', '/dashboard/bike/'.$bike->getId().'/details');
         self::assertResponseIsSuccessful();
-        self::assertCount(1, $crawler->filter('.dashboard-page__header-actions a[href="/dashboard/bike/'.$bike->getId().'/edit"]'));
+        self::assertCount(1, $crawler->filter('a[href="/dashboard/bike/'.$bike->getId().'/edit"]'));
 
         $crawler = $rider->request('GET', '/dashboard/bike/'.$bike->getId().'/edit');
         self::assertResponseIsSuccessful();
@@ -69,9 +69,10 @@ class BikeEditDeleteTest extends CatalogueWebTestCase
             'bike[year]' => '2012',
             'bike[vin]' => 'VF7GJWJYB93123456',
             'bike[fuelTanksize]' => '60',
+            'bike[colour]' => '4',
         ]);
 
-        self::assertResponseRedirects('/dashboard/bike/'.$bike->getId());
+        self::assertResponseRedirects('/dashboard/bike/'.$bike->getId().'/details');
         self::assertSame(['Vehicle updated.'], $this->flashes($rider));
 
         $bike = $this->reload(Bike::class, $bike);
@@ -84,6 +85,7 @@ class BikeEditDeleteTest extends CatalogueWebTestCase
         self::assertSame(2012, $bike->getYear());
         self::assertSame('VF7GJWJYB93123456', $bike->getVin());
         self::assertSame(60.0, $bike->getFuelTankSize());
+        self::assertSame(4, $bike->getColour());
         self::assertNotNull($bike->getUpdatedBy());
         self::assertSame('rider', $bike->getOwner()->getUsername());
     }
@@ -97,6 +99,18 @@ class BikeEditDeleteTest extends CatalogueWebTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('Give the vehicle a nickname, or choose its model.', $crawler->filter('form[name="bike"]')->text());
         self::assertSame('Tracer', $this->reload(Bike::class, $bike)->getNickname());
+    }
+
+    public function testTheModelIsEnoughOfAName(): void
+    {
+        $bike = $this->addBike('rider', $this->addModel('Tracer 700', 'Yamaha'), 'My Tracer');
+        $rider = $this->browserInEnglish('rider');
+
+        $crawler = $rider->request('GET', '/dashboard/bike/'.$bike->getId().'/edit');
+        self::assertNull($crawler->filter('#bike_nickname')->attr('required'), 'the browser lets it be left empty');
+        $this->correct($rider, $bike, ['bike[nickname]' => '']);
+        self::assertSame(['Vehicle updated.'], $this->flashes($rider));
+        self::assertSame('Tracer 700', $this->reload(Bike::class, $bike)->getName());
     }
 
     public function testThePictureStaysUnlessANewOneIsSent(): void
@@ -142,11 +156,11 @@ class BikeEditDeleteTest extends CatalogueWebTestCase
         $crawler = $rider->request('GET', '/dashboard/bike/'.$bike->getId().'/delete');
         self::assertResponseIsSuccessful();
         self::assertSame('Delete vehicle', trim($crawler->filter('h1')->text()));
-        self::assertStringContainsString('Tracer', $crawler->filter('.dashboard-page__intro')->text());
+        self::assertStringContainsString('Tracer', $crawler->filter('.entry__vehicle')->text());
         self::assertSame(
             [
                 'Refuellings: 3',
-                'Maintenance entries, with their tasks: 2',
+                'Services, with their tasks: 2',
                 'Reminders, with what was recorded for them: 1',
                 'The changes made to the service plan for this vehicle',
             ],

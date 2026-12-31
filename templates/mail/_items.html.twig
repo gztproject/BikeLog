@@ -1,13 +1,13 @@
 {# A list of due items. Expects items (App\Due\DueItem[]) and today; showStatus adds "overdue" or "due soon". #}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
 {% for item in items %}
-<tr><td style="padding:10px 0;border-top:1px solid #e8ecf0;">
+<tr><td style="padding:10px 0;border-top:1px solid #d8d6de;">
 <strong>{% if item.isReminder %}{{ item.reminder.title }}{% else %}{{ item.task|localized }}{% endif %}</strong>
-<span style="color:#5a6978;"> · {{ item.bike.name }}</span>
+<span style="font-weight:bold;color:{{ constant('App\\Bike\\VehicleColour::HEX')[item.bike.colour][1] }};">&nbsp;{{ item.bike.name }}</span>
 {% if showStatus|default(false) and item.needsAttention %}
-<span style="color:{{ item.status == 'overdue' ? '#b42318' : '#9a6700' }};font-weight:bold;"> · {{ ('status.' ~ item.status)|trans }}</span>
+&nbsp;{{ include('mail/_plate.html.twig', {status: item.status}, with_context = false) }}
 {% endif %}
-<br><span style="font-size:14px;color:#3d4b59;">{{ include('mail/_facts.html.twig', {item: item, today: today}, with_context = false) }}</span>
+<br><span style="font-size:14px;color:#5a5663;">{{ include('mail/_facts.html.twig', {item: item, today: today}, with_context = false) }}</span>
 </td></tr>
 {% endfor %}
 </table>

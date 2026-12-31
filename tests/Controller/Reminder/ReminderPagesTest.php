@@ -63,20 +63,21 @@ class ReminderPagesTest extends CatalogueWebTestCase
             [$reminders[0]->getTitle(), $reminders[0]->getDueDate()->format('Y-m-d'), $reminders[0]->getDueOdometer(), $reminders[0]->getRepeatMonths(), $reminders[0]->getWarnDays(), $reminders[0]->getNotes(), (string) $reminders[0]->getBike()->getId()]
         );
 
-        $row = $rider->request('GET', '/dashboard/reminder')->filter('.reminder-table tbody tr')->first()->text();
+        $row = $rider->request('GET', '/dashboard/reminder')->filter('.reminder')->first()->text();
         self::assertStringContainsString('Registration', $row);
         self::assertStringContainsString('Family car', $row);
         self::assertStringContainsString($typed, $row);
         self::assertStringNotContainsString($due, $row);
         self::assertStringContainsString('every year', $row);
-        self::assertStringContainsString('Due soon', $row);
-        // A phone gets the same reminder as a card, with the same buttons.
-        $card = $rider->getCrawler()->filter('.reminder-cards .due-item');
-        self::assertCount(1, $card);
-        self::assertStringContainsString('Registration', $card->text());
-        self::assertCount(1, $card->filter('a[href$="/done"]'));
-        self::assertCount(1, $card->filter('a[href$="/edit"]'));
-        self::assertCount(1, $card->filter('form[action$="/delete"] input[name="_token"]'));
+        self::assertStringContainsString('20 days left', $row);
+        // It stands under what it is, opens to be changed or deleted, and can be marked done from the list.
+        $list = $rider->getCrawler();
+        self::assertSame(['Due soon'], $list->filter('.reminder-page h2')->each(static fn (Crawler $heading): string => $heading->text()));
+        self::assertCount(1, $list->filter('.reminder a[href$="/done"]'));
+        self::assertCount(0, $list->filter('.reminder form'), 'nothing in the list deletes by a slip of the thumb');
+        $page = $rider->click($list->filter('.reminder .leads__open')->link());
+        self::assertSame('Edit reminder', $page->filter('h1')->text());
+        self::assertCount(1, $page->filter('form[action$="/delete"] input[name="_token"]'));
 
         // The same page in Slovenian.
         $page = $rider->request('GET', '/dashboard/reminder?_locale=sl')->filter('.reminder-page')->text();
@@ -175,9 +176,9 @@ class ReminderPagesTest extends CatalogueWebTestCase
         self::assertStringContainsString('Costs recorded with reminders: 312.40', $page);
 
         // The cost counts on the vehicle.
-        $vehicle = $rider->request('GET', '/dashboard/bike/'.$bike->getId())->filter('.page-shell')->text();
-        self::assertStringContainsString('Other costs', $vehicle);
-        self::assertStringContainsString('312.40', $vehicle);
+        $costs = $rider->request('GET', '/dashboard/bike/'.$bike->getId().'/details')->filter('.facts')->last()->filter('div')->each(static fn ($line): string => $line->filter('dt')->text().' '.$line->filter('dd')->text());
+        self::assertContains("Reminders 312.40\u{00A0}€", $costs);
+        self::assertContains("Total 312.40\u{00A0}€", $costs);
         self::assertSame(312.4, $this->reload(Bike::class, $bike)->getTotalRunningCosts());
     }
 
@@ -189,7 +190,7 @@ class ReminderPagesTest extends CatalogueWebTestCase
 
         $crawler = $rider->request('GET', '/dashboard/reminder/'.$reminder->getId().'/done?_locale=en');
         self::assertSame('', (string) $crawler->filter('#reminder_done_nextDueDate')->attr('value'), 'it does not repeat, so no next date is offered');
-        self::assertStringContainsString('Overdue', $crawler->filter('.reminder-page')->text());
+        self::assertStringContainsString('overdue by 3 days', $crawler->filter('.reminder-page')->text());
         $rider->submit($crawler->selectButton('Done')->form(), ['reminder_done[cost]' => '']);
         self::assertSame(['Recorded. The reminder is finished.'], $this->flashes($rider));
 
@@ -198,8 +199,8 @@ class ReminderPagesTest extends CatalogueWebTestCase
         self::assertSame(0.0, $saved->getLastEvent()->getCost());
 
         $crawler = $rider->request('GET', '/dashboard/reminder');
-        self::assertCount(0, $crawler->filter('.reminder-table--active tbody tr'));
-        $finished = $crawler->filter('.reminder-table--finished tbody tr');
+        self::assertCount(0, $crawler->filter('.reminders:not(.reminders--finished) .reminder'));
+        $finished = $crawler->filter('.reminders--finished .reminder');
         self::assertCount(1, $finished);
         self::assertStringContainsString('Sell the old tyres', $finished->text());
         self::assertStringContainsString((new \DateTimeImmutable('today'))->format('j. n. Y'), $finished->text());
@@ -235,7 +236,7 @@ class ReminderPagesTest extends CatalogueWebTestCase
         self::assertResponseStatusCodeSame(403);
         self::assertNotNull($this->reload(Reminder::class, $reminder));
 
-        $crawler = $rider->request('GET', '/dashboard/reminder');
+        $crawler = $rider->request('GET', '/dashboard/reminder/'.$reminder->getId().'/edit');
         $form = $crawler->filter('form[action$="/'.$reminder->getId().'/delete"]');
         self::assertStringContainsString('costs included', $form->attr('data-confirm'), 'the browser asks before it is sent');
         $rider->submit($form->form());
@@ -257,8 +258,7 @@ class ReminderPagesTest extends CatalogueWebTestCase
         $other = $this->browser('other-rider');
         $page = $other->request('GET', '/dashboard/reminder?_locale=en')->filter('.reminder-page')->text();
         self::assertStringNotContainsString('Registration', $page);
-        $token = $other->request('GET', '/dashboard/reminder')->filter('input[name="_token"]');
-        self::assertCount(0, $token, 'nothing of theirs to delete');
+        self::assertCount(0, $other->getCrawler()->filter('.reminder'));
 
         foreach ([['GET', '/edit'], ['POST', '/edit'], ['GET', '/done'], ['POST', '/done'], ['POST', '/delete']] as [$method, $path]) {
             $other->request($method, $base.$path);
@@ -317,17 +317,18 @@ class ReminderPagesTest extends CatalogueWebTestCase
         $this->addReminder($motorcycle, 'Valve check', null, 9000);     // the vehicle stands at 10,000 km
         $rider = $this->browser('rider');
 
-        $titles = static fn (Crawler $page): array => $page->filter('.reminder-table--active tbody tr th')->each(static fn (Crawler $cell): string => trim($cell->text()));
+        $titles = static fn (Crawler $page): array => $page->filter('.reminders:not(.reminders--finished) .leads__open')->each(static fn (Crawler $title): string => $title->text());
 
         $all = $rider->request('GET', '/dashboard/reminder?_locale=en');
         // Overdue first; among those, the ones with a date before the ones nobody can date.
         self::assertSame(['Vignette', 'Valve check', 'Registration', 'Insurance'], $titles($all));
-        self::assertStringContainsString('Overdue by 2 days', $all->filter('.reminder-table--active tbody tr')->eq(0)->text());
-        self::assertStringContainsString('Overdue by 1,000 km', $all->filter('.reminder-table--active tbody tr')->eq(1)->text());
+        self::assertStringContainsString('overdue by 2 days', $all->filter('.reminder')->eq(0)->text());
+        self::assertSame(['Overdue', 'Due soon', 'On schedule'], $all->filter('.reminder-page h2')->each(static fn (Crawler $heading): string => $heading->text()));
+        self::assertStringContainsString('overdue by 1,000 km', $all->filter('.reminder')->eq(1)->text());
 
         $onlyCar = $rider->request('GET', '/dashboard/reminder?bike='.$car->getId());
         self::assertSame(['Vignette', 'Insurance'], $titles($onlyCar));
-        self::assertStringContainsString('Family car', $onlyCar->filter('.dashboard-page__header')->text());
+        self::assertSame('Family car', $onlyCar->filter('.vehicle-tabs [aria-current]')->text());
     }
 
     public function testEditingKeepsTheReminderOnItsVehicle(): void

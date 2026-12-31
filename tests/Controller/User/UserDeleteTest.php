@@ -37,11 +37,11 @@ class UserDeleteTest extends CatalogueWebTestCase
 
         // The list shows them apart, with a way back.
         $crawler = $admin->request('GET', '/admin/user?_locale=en');
-        $active = $crawler->filter('.user-table')->first()->text();
+        $active = $crawler->filter('.users')->first()->text();
         self::assertStringNotContainsString(' rider@example.test', $active);
         self::assertStringContainsString('admin@example.test', $active);
         self::assertStringContainsString('other-rider@example.test', $active);
-        $deleted = $crawler->filter('.user-admin-page__deleted');
+        $deleted = $crawler->filter('.users--deleted');
         self::assertStringContainsString(' rider@example.test', $deleted->text());
         self::assertStringNotContainsString('other-rider', $deleted->text());
         self::assertCount(1, $deleted->filter('form[action="/admin/user/'.$rider->getId().'/restore"]'));
@@ -97,7 +97,7 @@ class UserDeleteTest extends CatalogueWebTestCase
 
         $admin = $this->browser('admin');
         $crawler = $admin->request('GET', '/admin/user?_locale=en');
-        $token = $crawler->filter('.user-admin-page__deleted input[name="token"]')->attr('value');
+        $token = $crawler->filter('.users--deleted input[name="token"]')->attr('value');
         $admin->request('POST', '/admin/user/'.$rider->getId().'/restore', ['token' => $token]);
 
         self::assertResponseRedirects('/admin/user');
@@ -110,7 +110,7 @@ class UserDeleteTest extends CatalogueWebTestCase
         self::assertStringNotContainsString('/login', (string) $client->getResponse()->headers->get('Location'));
 
         $crawler = $admin->request('GET', '/admin/user');
-        self::assertCount(0, $crawler->filter('.user-admin-page__deleted'));
+        self::assertCount(0, $crawler->filter('.users--deleted'));
     }
 
     public function testAnAdministratorCannotDeleteTheirOwnAccount(): void

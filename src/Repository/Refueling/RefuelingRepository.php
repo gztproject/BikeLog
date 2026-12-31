@@ -43,14 +43,14 @@ class RefuelingRepository extends ServiceEntityRepository
     	{
     		$qb
     		->andwhere('t.datetime >= :from')
-    		->setParameter('from', date('Y-m-d G:i:s', $from));
+    		->setParameter('from', date('Y-m-d H:i:s', $from));
     	}
     	
     	if($to)
     	{
     		$qb
     		->andWhere('t.datetime <= :to')
-    		->setParameter('to', date('Y-m-d G:i:s', $to));
+    		->setParameter('to', date('Y-m-d H:i:s', $to));
     	}
     	
     	if($bikeId)
@@ -65,32 +65,56 @@ class RefuelingRepository extends ServiceEntityRepository
     	return $qb;
     }
 
-    // /**
-    //  * @return Refueling[] Returns an array of Refueling objects
-    //  */
-    /*
-    public function findByExampleField($value)
+    /**
+     * The year of the oldest entry of the user, for the filter above the list.
+     */
+    public function getFirstYear(User $user): ?int
     {
-        return $this->createQueryBuilder('u')
-            ->andWhere('u.exampleField = :val')
-            ->setParameter('val', $value)
-            ->orderBy('u.id', 'ASC')
-            ->setMaxResults(10)
+        $first = $this->getFilteredQuery(null, null, null, $user, 'ASC')
+            ->select('t.datetime')
+            ->setMaxResults(1)
             ->getQuery()
-            ->getResult()
-        ;
-    }
-    */
+            ->getOneOrNullResult();
 
-    /*
-    public function findOneBySomeField($value): ?Refueling
-    {
-        return $this->createQueryBuilder('u')
-            ->andWhere('u.exampleField = :val')
-            ->setParameter('val', $value)
-            ->getQuery()
-            ->getOneOrNullResult()
-        ;
+        return $first === null ? null : (int) $first['datetime']->format('Y');
     }
-    */
+
+    /**
+     * Litres and money of every month that the shown refuellings fall in. A
+     * month counts as a whole, also what is on another page of the list, as
+     * far as the filter allows.
+     *
+     * @param iterable<Refueling> $shown
+     * @return array<string, array{litres: float, paid: float}> by month, 2026-12
+     */
+    public function getMonthlyTotals($from, $to, $bikeId, User $user, iterable $shown): array
+    {
+        $months = [];
+        foreach ($shown as $refueling) {
+            $months[] = $refueling->getMonth();
+        }
+        if ($months === []) {
+            return [];
+        }
+
+        $rows = $this->getFilteredQuery($from, $to, $bikeId, $user)
+            ->select('t.datetime, t.fuelQuantity, t.price')
+            ->andWhere('t.datetime >= :firstMonth')
+            ->andWhere('t.datetime < :monthAfter')
+            ->setParameter('firstMonth', new \DateTime(min($months).'-01'))
+            ->setParameter('monthAfter', (new \DateTime(max($months).'-01'))->modify('+1 month'))
+            ->getQuery()
+            ->getArrayResult();
+
+        $totals = array_fill_keys($months, ['litres' => 0.0, 'paid' => 0.0]);
+        foreach ($rows as $row) {
+            $month = $row['datetime']->format('Y-m');
+            if (isset($totals[$month])) {
+                $totals[$month]['litres'] += (float) $row['fuelQuantity'];
+                $totals[$month]['paid'] += (float) $row['price'];
+            }
+        }
+
+        return $totals;
+    }
 }

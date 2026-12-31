@@ -13,6 +13,8 @@ use Knp\Component\Pager\PaginatorInterface;
 
 class MaintenanceQueryController extends AbstractController
 {
+    private const PER_PAGE = 20;
+
     #[Route('/dashboard/maintenance', methods: ['GET'], name: 'maintenance_index')]
     public function index(MaintenanceRepository $maintenances, BikeRepository $bikes, Request $request, PaginatorInterface $paginator): Response
     {
@@ -30,10 +32,12 @@ class MaintenanceQueryController extends AbstractController
         }
 
         $queryBuilder = $maintenances->getFilteredQuery($dateFrom, $dateTo, $bikeId, $this->getUser());
-        $pagination = $paginator->paginate($queryBuilder, $request->query->getInt('page', 1), 10);
+        $pagination = $paginator->paginate($queryBuilder, $request->query->getInt('page', 1), self::PER_PAGE);
 
         return $this->render('dashboard/maintenance/index.html.twig', [
             'maintenances' => $pagination,
+            'years' => $maintenances->getYearlyTotals($dateFrom, $dateTo, $bikeId, $this->getUser(), $pagination),
+            'firstYear' => $maintenances->getFirstYear($this->getUser()),
             'bike' => $bike
         ]);
     }
@@ -46,7 +50,8 @@ class MaintenanceQueryController extends AbstractController
             throw $this->createNotFoundException("Maintenances can only be shown to the owners of their bikes.");
 
         return $this->render('dashboard/maintenance/show.html.twig', [
-            'maintenance' => $maintenance
+            'maintenance' => $maintenance,
+            'token' => MaintenanceCommandController::TOKEN,
         ]);
     }
 }

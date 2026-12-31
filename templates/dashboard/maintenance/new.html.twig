@@ -1,28 +1,20 @@
 {% extends 'dashboard/layout.html.twig' %}
 
-{% block body_id 'title.new.maintenance' %}
+{% block body_id 'maintenance_new' %}
+{% block body_class 'has-action' %}
 
 {% block main %}
-    <section class="page-shell">
-        <h1 class="page-shell__title">{{ 'title.new.maintenance'|trans }}</h1>
-
-        {{ include('dashboard/maintenance/_form.html.twig', {
-            form: form,
-            showBikeSelecor: showBikeSelecor,
-            button_label: 'label.save.maintenance'|trans,
-            include_save_and_create_new: true,
-            include_back_to_home_link: true,
-        }, with_context = false) }}
-    </section>
-
-{% endblock %}
-
-{% block sidebar %}
-    {{ parent() }}
-
+    {{ include('dashboard/maintenance/_form.html.twig', {
+        form: form,
+        bike: bike,
+        checklist: checklist,
+        services: services,
+        title: 'title.new.maintenance'|trans,
+        back_url: path('bike_services', {id: bike.id}),
+    }, with_context = false) }}
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
-    {{ encore_entry_script_tags('js/maintenance/new') }}  
+    {{ encore_entry_script_tags('js/maintenance/new') }}
 {% endblock %}

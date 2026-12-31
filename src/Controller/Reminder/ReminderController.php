@@ -62,12 +62,10 @@ class ReminderController extends AbstractController
 
         return $this->render('dashboard/reminder/index.html.twig', [
             'bike' => $bike,
-            'bikes' => $this->ownBikes(),
             'items' => $active,
             'finished' => $finished,
             'totalCost' => $totalCost,
             'today' => new DateTimeImmutable('today'),
-            'token' => self::TOKEN,
         ]);
     }
 
@@ -125,6 +123,7 @@ class ReminderController extends AbstractController
             'form' => $form->createView(),
             'reminder' => $reminder,
             'suggestedTitles' => ReminderType::SUGGESTED_TITLES,
+            'token' => self::TOKEN,
         ]);
     }
 

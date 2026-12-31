@@ -124,6 +124,8 @@ final class PlanStatusCalculator
             'lastServiceOdometer' => $lastServiceOdometer > 0 ? $lastServiceOdometer : null,
             'hasRecordedService' => $lastServiceDate !== null || $lastServiceOdometer > 0,
             'usesPurchaseBaseline' => false,
+            // How much of the interval is used up, from 0 to 1, by the unit that comes first.
+            'used' => 0.0,
             'sortValue' => PHP_FLOAT_MAX,
         ];
 
@@ -172,6 +174,7 @@ final class PlanStatusCalculator
             $status['dueBy'] = $dueBy;
             $status['status'] = $statuses[$dueBy];
             $status['sortValue'] = $remainingFractions[$dueBy];
+            $status['used'] = max(0.0, min(1.0, 1 - $remainingFractions[$dueBy]));
         }
 
         return $status;

@@ -10,6 +10,7 @@ use App\Entity\Bike\Bike;
 use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Entity\Refueling\Refueling;
 use App\Entity\Refueling\UpdateRefuelingCommand;
+use App\Refueling\PumpFigures;
 use App\Refueling\RefuelingChain;
 use App\Form\Refueling\RefuelingType;
 use Doctrine\Persistence\ManagerRegistry;
@@ -25,7 +26,19 @@ class RefuelingCommandController extends AbstractController {
 
 	#[Route('/dashboard/refueling/new', methods: ['GET', 'POST'], name: 'refueling_new')]
     public function new(Request $request, ManagerRegistry $doctrine, TranslatorInterface $translator, RefuelingChain $chain): Response {
+		$bikes = $this->getUser ()->getBikes ()->toArray ();
+		if ($bikes === [ ]) {
+			$this->addFlash ( 'info', 'flash.refueling.vehicleFirst' );
+
+			return $this->redirectToRoute ( 'bike_new' );
+		}
+
+		// The vehicle that was refuelled last is the likeliest one to be refuelled now.
+		usort ( $bikes, static fn (Bike $a, Bike $b): int => $b->getLastRefueling ()?->getDate () <=> $a->getLastRefueling ()?->getDate () );
+
 		$crc = new CreateRefuelingCommand ();
+		$crc->bike = $bikes [0];
+
 		return $this->compileForm ( $crc, $request, $doctrine, $translator, $chain );
 	}
 
@@ -67,6 +80,7 @@ class RefuelingCommandController extends AbstractController {
 				'form' => $form->createView (),
 				'refueling' => $refueling,
 				'bike' => $bike,
+				'figures' => PumpFigures::forCorrection ( $refueling ),
 				'token' => self::TOKEN
 		] );
 	}
@@ -100,6 +114,7 @@ class RefuelingCommandController extends AbstractController {
 	 * @return Response
 	 */
 	private function compileForm(CreateRefuelingCommand $crc, Request $request, ManagerRegistry $doctrine, TranslatorInterface $translator, RefuelingChain $chain): Response {
+		$crc->datetime = new \DateTime ( 'today' );
 		$crc->isTankFull = true;
 		$crc->isNotBreakingContinuum = true;
 

@@ -1,25 +1,14 @@
 {% extends 'dashboard/layout.html.twig' %}
 
 {% block body_id 'bike_edit' %}
+{% block body_class 'has-action' %}
 
 {% block main %}
-    <section class="page-shell">
-        <h1 class="page-shell__title">{{ 'title.edit.bike'|trans }}</h1>
-        <p class="dashboard-page__intro">{{ bike.name }} · {{ 'body.bike.edit'|trans }}</p>
+{{ include('dashboard/bike/_form.html.twig', {form: form, bike: bike, back_url: path('bike_details', {id: bike.id})}, with_context = false) }}
 
-        {{ include('dashboard/bike/_form.html.twig', {
-            form: form,
-            button_label: 'action.save'|trans,
-            include_back_to_home_link: true,
-            back_url: path('bike_show', {id: bike.id}),
-        }, with_context = false) }}
-
-        <div class="entry-delete">
-            <a href="{{ path('bike_delete', {id: bike.id}) }}" class="btn btn-outline-danger">
-                <i class="fa fa-trash" aria-hidden="true"></i> {{ 'action.delete.bike'|trans }}
-            </a>
-        </div>
-    </section>
+<div class="page-actions">
+    <a href="{{ path('bike_delete', {id: bike.id}) }}" class="btn btn-outline-danger">{{ 'action.delete.bike'|trans }}</a>
+</div>
 {% endblock %}
 
 {% block javascripts %}

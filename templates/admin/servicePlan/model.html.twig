@@ -8,145 +8,88 @@
 {% endblock %}
 
 {% block main %}
-<section class="page-shell service-plan-page">
-    <div class="dashboard-page__header">
-        <div>
-            <span class="dashboard-page__eyebrow">{{ model.manufacturer.name }}</span>
-            <h1 class="page-shell__title">{{ model.name }} {{ model.alterName }} · {{ 'title.servicePlan'|trans }}</h1>
-            <p class="dashboard-page__intro">{{ 'body.servicePlan.model'|trans }}</p>
+<div class="list-head list-head--page">
+    <h1>{{ 'menu.servicePlans'|trans }}</h1>
+    <a class="btn btn-primary" href="{{ path('admin_model_new') }}">{{ 'action.add.model'|trans }}</a>
+</div>
+<div class="fields fields--framed">
+    <div class="field">
+        <label for="service-plan-manufacturer-selector">{{ 'label.manufacturer'|trans }}</label>
+        <select id="service-plan-manufacturer-selector" class="form-control" data-service-plan-manufacturer-selector="true">
+            {% for manufacturer in availableManufacturers %}
+            <option value="{{ manufacturer.id }}"{% if manufacturer.id == model.manufacturer.id %} selected{% endif %}>{{ manufacturer.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="service-plan-model-selector">{{ 'label.model'|trans }}</label>
+        <select id="service-plan-model-selector" class="form-control" data-service-plan-model-selector="true">
+            {% for other in availableModels %}
+            <option value="{{ path('admin_model_service_plan', {id: other.id}) }}" data-manufacturer-id="{{ other.manufacturer.id }}"{% if other.id == model.id %} selected{% endif %}>
+                {{- other.name }} {{ other.alterName }}{% if other.yearFrom %} ({{ other.yearFrom }}{% if other.yearTo != other.yearFrom %}–{{ other.yearTo }}{% endif %}){% endif -%}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div class="columns">
+    <div class="model-plan">
+        <div class="list-head">
+            <h2>{{ (model.manufacturer.name ~ ' ' ~ model.name ~ ' ' ~ model.alterName)|trim }}</h2>
         </div>
-        <div class="dashboard-page__header-actions">
-            <div class="service-plan-selector-stack">
-                <div class="service-plan-model-switcher">
-                    <label for="service-plan-manufacturer-selector">{{ 'label.manufacturer'|trans }}</label>
-                    <select
-                        id="service-plan-manufacturer-selector"
-                        class="form-control"
-                        data-service-plan-manufacturer-selector="true"
-                        aria-label="{{ 'label.manufacturer'|trans }}"
-                    >
-                        {% for availableManufacturer in availableManufacturers %}
-                            <option
-                                value="{{ availableManufacturer.id }}"
-                                {% if availableManufacturer.id == model.manufacturer.id %}selected{% endif %}
-                            >
-                                {{ availableManufacturer.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="service-plan-model-switcher">
-                    <label for="service-plan-model-selector">{{ 'label.model'|trans }}</label>
-                    <select
-                        id="service-plan-model-selector"
-                        class="form-control"
-                        data-service-plan-model-selector="true"
-                        aria-label="{{ 'label.model'|trans }}"
-                    >
-                        {% for availableModel in availableModels %}
-                            <option
-                                value="{{ path('admin_model_service_plan', {id: availableModel.id}) }}"
-                                data-manufacturer-id="{{ availableModel.manufacturer.id }}"
-                                {% if availableModel.id == model.id %}selected{% endif %}
-                            >
-                                {{ availableModel.name }} {{ availableModel.alterName }}{% if availableModel.yearFrom %} ({{ availableModel.yearFrom }}{% if availableModel.yearTo != availableModel.yearFrom %} - {{ availableModel.yearTo }}{% endif %}){% endif %}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-            <a href="{{ path('admin_model_new') }}" class="btn btn-outline-secondary">
-                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.model'|trans }}
-            </a>
-            <a href="{{ path('admin_catalogue') }}" class="btn btn-outline-secondary">
-                <i class="fa fa-list" aria-hidden="true"></i> {{ 'menu.catalogue'|trans }}
-            </a>
+        {% if servicePlanGroups is empty %}
+        <p class="empty-note">{{ 'body.servicePlan.empty'|trans }}</p>
+        {% else %}
+        <p class="fine-print">{{ 'body.servicePlan.model'|trans }}</p>
+        {% for group in servicePlanGroups %}
+        <div class="list-head">
+            <h3>{{ group.name }}</h3>
         </div>
+        <ul class="ledger">
+            {% for entry in group.entries %}
+            {% set line = {model: model.id, line: entry.line.id} %}
+            <li>
+                <details class="fold">
+                    <summary class="fold__head">
+                        <b>{{ entry.task|localized }}</b>
+                        <span>{{ 'label.every'|trans }} {{ include('servicePlan/_interval.html.twig', {distance: entry.line.distance, months: entry.line.months}, with_context = false) }}</span>
+                        {% if entry.line.notes is not empty %}<span class="fold__more">{{ entry.line.notes }}</span>{% endif %}
+                    </summary>
+                    <div class="fold__body">
+                        {% if entry.task.description is not empty %}<p>{{ entry.task.description }}</p>{% endif %}
+                        <form id="plan-line-{{ entry.line.id }}" method="post" action="{{ path('admin_model_plan_line_update', {id: line.model, line: line.line}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                            {{ include('dashboard/bike/_plan_fields.html.twig', {id: 'plan-' ~ entry.line.id, line: entry.line}, with_context = false) }}
+                        </form>
+                        <form method="post" action="{{ path('admin_model_plan_line_delete', {id: line.model, line: line.line}) }}" class="plan__actions">
+                            <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                            <button type="submit" form="plan-line-{{ entry.line.id }}" class="btn btn-primary">{{ 'action.save'|trans }}</button>
+                            <button type="submit" class="btn btn-outline-danger">{{ 'action.removeFromPlan'|trans }}</button>
+                        </form>
+                    </div>
+                </details>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endfor %}
+        {% endif %}
     </div>
 
-    <div class="service-plan-page__grid">
-        <section class="inventory-panel service-plan-page__main">
-            <div class="inventory-panel__header">
-                <div>
-                    <h2 class="inventory-panel__title">{{ 'title.servicePlan'|trans }}</h2>
-                    <p class="inventory-panel__subtitle">{{ 'body.servicePlan.modelCurrent'|trans }}</p>
-                </div>
-                <span class="inventory-panel__badge">{{ model.planLines|length|number_format }} {{ 'label.trackedTasks'|trans }}</span>
-            </div>
-
-            {% if servicePlanGroups is not empty %}
-                <div class="table-responsive service-plan-groups">
-                    <table class="table table-hover service-plan-table">
-                        <thead class="thead-dark">
-                            <tr>
-                                <th scope="col">{{ 'label.task'|trans }}</th>
-                                <th scope="col">{{ 'label.everyKm'|trans }}</th>
-                                <th scope="col">{{ 'label.everyMonths'|trans }}</th>
-                                <th scope="col">{{ 'label.planNotes'|trans }}</th>
-                                <th scope="col"><span class="sr-only">{{ 'label.actions'|trans }}</span></th>
-                            </tr>
-                        </thead>
-                        {% for group in servicePlanGroups %}
-                            <tbody>
-                                <tr class="service-plan-table__group">
-                                    <th scope="rowgroup" colspan="5">{{ group.name }}</th>
-                                </tr>
-                                {% for entry in group.entries %}
-                                    {% set formId = 'plan-line-' ~ entry.line.id %}
-                                    <tr>
-                                        <th scope="row">
-                                            {{ entry.task|localized }}
-                                            {% if entry.task.description is not empty %}
-                                                <small class="d-block text-muted">{{ entry.task.description }}</small>
-                                            {% endif %}
-                                        </th>
-                                        <td>
-                                            <input form="{{ formId }}" type="number" name="distance" min="0" step="1" inputmode="numeric" class="form-control form-control-sm service-plan-table__distance" value="{{ entry.line.distance }}" aria-label="{{ 'label.everyKm'|trans }}">
-                                        </td>
-                                        <td>
-                                            <input form="{{ formId }}" type="number" name="months" min="0" step="1" inputmode="numeric" class="form-control form-control-sm service-plan-table__months" value="{{ entry.line.months }}" aria-label="{{ 'label.everyMonths'|trans }}">
-                                        </td>
-                                        <td>
-                                            <input form="{{ formId }}" type="text" name="notes" maxlength="1024" class="form-control form-control-sm service-plan-table__notes" value="{{ entry.line.notes }}" placeholder="{{ 'label.planNotesPlaceholder'|trans }}" aria-label="{{ 'label.planNotes'|trans }}">
-                                        </td>
-                                        <td class="text-nowrap text-right">
-                                            <form id="{{ formId }}" method="post" action="{{ path('admin_model_plan_line_update', {id: model.id, line: entry.line.id}) }}" class="d-inline">
-                                                <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                                                <button type="submit" class="btn btn-sm btn-primary" title="{{ 'action.save'|trans }}">
-                                                    <i class="fa fa-save" aria-hidden="true"></i><span class="sr-only">{{ 'action.save'|trans }}</span>
-                                                </button>
-                                            </form>
-                                            <form method="post" action="{{ path('admin_model_plan_line_delete', {id: model.id, line: entry.line.id}) }}" class="d-inline">
-                                                <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ 'action.removeFromPlan'|trans }}">
-                                                    <i class="fa fa-trash" aria-hidden="true"></i><span class="sr-only">{{ 'action.removeFromPlan'|trans }}</span>
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        {% endfor %}
-                    </table>
-                </div>
-            {% else %}
-                <p class="bike-detail__empty">{{ 'body.servicePlan.empty'|trans }}</p>
-            {% endif %}
-        </section>
-
-        <div class="service-plan-page__sidebar">
-            <section class="inventory-panel">
-                <div class="inventory-panel__header">
-                    <div>
-                        <h2 class="inventory-panel__title">{{ 'action.add.task'|trans }}</h2>
-                        <p class="inventory-panel__subtitle">{{ 'body.servicePlan.addLine'|trans }}</p>
-                    </div>
-                </div>
-
-                <div class="form-section">
-                    <form method="post" action="{{ path('admin_model_plan_line_add', {id: model.id}) }}" class="service-plan-form">
+    <div>
+        <div class="list-head">
+            <h2>{{ 'title.changePlan'|trans }}</h2>
+        </div>
+        <ul class="ledger">
+            <li>
+                <details class="fold"{% if servicePlanGroups is empty and planSources is empty %} open{% endif %}>
+                    <summary class="fold__head">
+                        <b>{{ 'action.add.task'|trans }}</b>
+                        <span class="fold__more">{{ 'body.servicePlan.addLine'|trans }}</span>
+                    </summary>
+                    <form method="post" action="{{ path('admin_model_plan_line_add', {id: model.id}) }}" class="fold__body">
                         <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                        <div class="form-group">
+                        <div class="field">
                             <label for="plan-add-task">{{ 'label.task'|trans }}</label>
                             <select id="plan-add-task" name="task" class="form-control" required
                                 data-searchable-select="true"
@@ -154,71 +97,44 @@
                                 data-search-empty="{{ 'label.noMatchingTasks'|trans }}">
                                 {{ include('servicePlan/_task_options.html.twig', {taskGroups: availableTaskGroups}, with_context = false) }}
                             </select>
-                            <small class="form-text text-muted">
-                                {{ 'body.servicePlan.taskMissing'|trans }}
-                                <a href="{{ path('admin_catalogue_task_new') }}">{{ 'action.add.catalogueTask'|trans }}</a>
-                            </small>
+                            <small class="form-text">{{ 'body.servicePlan.taskMissing'|trans }} <a href="{{ path('admin_catalogue_task_new') }}">{{ 'action.add.catalogueTask'|trans }}</a></small>
                         </div>
-                        <div class="form-row align-items-end">
-                            <div class="form-group col-6">
-                                <label for="plan-add-distance">{{ 'label.everyKm'|trans }}</label>
-                                <input id="plan-add-distance" type="number" name="distance" min="0" step="1" inputmode="numeric" class="form-control" placeholder="6000">
-                            </div>
-                            <div class="form-group col-6">
-                                <label for="plan-add-months">{{ 'label.everyMonths'|trans }}</label>
-                                <input id="plan-add-months" type="number" name="months" min="0" step="1" inputmode="numeric" class="form-control" placeholder="12">
-                            </div>
-                        </div>
-                        <small class="form-text text-muted mb-3">{{ 'help.servicePlan.interval'|trans }}</small>
-                        <div class="form-group">
-                            <label for="plan-add-notes">{{ 'label.planNotes'|trans }}</label>
-                            <input id="plan-add-notes" type="text" name="notes" maxlength="1024" class="form-control" placeholder="{{ 'label.planNotesPlaceholder'|trans }}">
-                        </div>
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.task'|trans }}
-                            </button>
-                        </div>
+                        {{ include('dashboard/bike/_plan_fields.html.twig', {id: 'plan-add', line: null}, with_context = false) }}
+                        <p class="fine-print">{{ 'help.servicePlan.interval'|trans }}</p>
+                        <button type="submit" class="btn btn-primary">{{ 'action.add.task'|trans }}</button>
                     </form>
-                </div>
-            </section>
-
+                </details>
+            </li>
             {% if planSources is not empty %}
-                <section class="inventory-panel">
-                    <div class="inventory-panel__header">
-                        <div>
-                            <h2 class="inventory-panel__title">{{ 'title.fillPlan'|trans }}</h2>
-                            <p class="inventory-panel__subtitle">{{ 'body.servicePlan.fill'|trans }}</p>
-                        </div>
-                    </div>
-
-                    <div class="form-section">
-                        <form method="post" action="{{ path('admin_model_plan_fill', {id: model.id}) }}" class="service-plan-form">
-                            <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                            <div class="form-group">
-                                <label for="plan-fill-source">{{ 'label.planSource'|trans }}</label>
-                                <select id="plan-fill-source" name="source" class="form-control" required>
-                                    <option value="">{{ 'label.selectPlanSource'|trans }}</option>
-                                    {% for groupLabel, sources in planSources %}
-                                        <optgroup label="{{ groupLabel|trans }}">
-                                            {% for label, value in sources %}
-                                                <option value="{{ value }}">{{ label }}</option>
-                                            {% endfor %}
-                                        </optgroup>
+            <li>
+                <details class="fold"{% if servicePlanGroups is empty %} open{% endif %}>
+                    <summary class="fold__head">
+                        <b>{{ 'title.fillPlan'|trans }}</b>
+                        <span class="fold__more">{{ 'body.servicePlan.fill'|trans }}</span>
+                    </summary>
+                    <form method="post" action="{{ path('admin_model_plan_fill', {id: model.id}) }}" class="fold__body">
+                        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                        <div class="field">
+                            <label for="plan-fill-source">{{ 'label.planSource'|trans }}</label>
+                            <select id="plan-fill-source" name="source" class="form-control" required>
+                                <option value="">{{ 'label.selectPlanSource'|trans }}</option>
+                                {% for groupLabel, sources in planSources %}
+                                <optgroup label="{{ groupLabel|trans }}">
+                                    {% for label, value in sources %}
+                                    <option value="{{ value }}">{{ label }}</option>
                                     {% endfor %}
-                                </select>
-                                <small class="form-text text-muted">{{ 'help.model.planSource'|trans }}</small>
-                            </div>
-                            <div class="form-actions">
-                                <button type="submit" class="btn btn-outline-secondary">
-                                    <i class="fa fa-copy" aria-hidden="true"></i> {{ 'action.fillPlan'|trans }}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </section>
+                                </optgroup>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text">{{ 'help.model.planSource'|trans }}</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">{{ 'action.fillPlan'|trans }}</button>
+                    </form>
+                </details>
+            </li>
             {% endif %}
-        </div>
+            <li><a class="fold__link" href="{{ path('admin_catalogue') }}">{{ 'menu.catalogue'|trans }}</a></li>
+        </ul>
     </div>
-</section>
+</div>
 {% endblock %}

@@ -1,0 +1,7 @@
+{# Says above a form that was sent back that something in it is wrong, and what is wrong with the form as a whole. Expects form. #}
+{% if form.vars.submitted and not form.vars.valid %}
+<div class="form-alert form-alert--danger" role="alert">
+    <strong>{{ 'help.formInvalidTitle'|trans }}</strong>
+    {{ form_errors(form) }}
+</div>
+{% endif %}

@@ -32,6 +32,7 @@ class UpdateBikeCommand extends CreateBikeCommand
 		$command->year = $bike->getYear();
 		$command->vin = $bike->getVin();
 		$command->fuelTanksize = $bike->getOwnFuelTankSize();
+		$command->colour = $bike->getColour();
 
 		return $command;
 	}

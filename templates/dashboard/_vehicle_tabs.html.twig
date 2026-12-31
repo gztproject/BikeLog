@@ -1,0 +1,14 @@
+{#
+    Whose entries a list shows: all, or those of one vehicle, each in its own colour. The dates it is narrowed to stay.
+    Expects list (the route) and bike (or null). With a single vehicle there is nothing to choose.
+#}
+{% set vehicles = bikesDropDown.list %}
+{% if vehicles|length > 1 %}
+{% set dates = app.request.query.all|filter((value, name) => name in ['dateFrom', 'dateTo', 'year']) %}
+<nav class="vehicle-tabs" aria-label="{{ 'label.bike'|trans }}">
+    <a class="vehicle-tabs__tab" href="{{ path(list, dates) }}"{% if bike is null %} aria-current="true"{% endif %}>{{ 'label.allTab'|trans }}</a>
+    {% for vehicle in vehicles %}
+    <a class="vehicle-tabs__tab" data-vehicle="{{ vehicle.colour }}" href="{{ path(list, dates|merge({bike: vehicle.id})) }}"{% if bike is same as(vehicle) %} aria-current="true"{% endif %}>{{ vehicle.name }}</a>
+    {% endfor %}
+</nav>
+{% endif %}

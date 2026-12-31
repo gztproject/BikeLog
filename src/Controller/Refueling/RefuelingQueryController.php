@@ -11,6 +11,8 @@ use App\Repository\Bike\BikeRepository;
 use Symfony\Component\Routing\Attribute\Route;
 
 class RefuelingQueryController extends AbstractController {
+	private const PER_PAGE = 20;
+
 	#[Route('/dashboard/refueling', methods: ['GET'], name: 'refueling_index')]
 	public function index(RefuelingRepository $refuelings, BikeRepository $bikes, Request $request, PaginatorInterface $paginator): Response {
 		$dateFrom = $request->query->get ( 'dateFrom', null );
@@ -29,9 +31,11 @@ class RefuelingQueryController extends AbstractController {
 		$myRefuelings = $refuelings->getFilteredQuery ( $dateFrom, $dateTo, $bikeId, $this->getUser () );
 		
 
-		$pagination = $paginator->paginate ( $myRefuelings, $request->query->getInt ( 'page', 1 ), 10 );
+		$pagination = $paginator->paginate ( $myRefuelings, $request->query->getInt ( 'page', 1 ), self::PER_PAGE );
 		return $this->render ( 'dashboard/refueling/index.html.twig', [ 
 				'refuelings' => $pagination,
+				'months' => $refuelings->getMonthlyTotals ( $dateFrom, $dateTo, $bikeId, $this->getUser (), $pagination ),
+				'firstYear' => $refuelings->getFirstYear ( $this->getUser () ),
 				'bike' => $bike
 		] );
 	}

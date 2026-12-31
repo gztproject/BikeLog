@@ -344,7 +344,6 @@ class NegativeMaintenanceAmountTest extends WebTestCase
         $form = $crawler->filter('form[name="maintenance"]')->form();
         $values = $form->getPhpValues();
         $values['maintenance']['workshop'] = $this->workshopId;
-        $values['maintenance']['bike'] = $this->bikeId;
         $values['maintenance']['date'] = $amounts['date'];
         $values['maintenance']['odometer'] = $amounts['odometer'];
         $values['maintenance']['spentTime'] = $amounts['spentTime'];

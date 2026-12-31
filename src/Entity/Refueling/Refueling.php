@@ -192,6 +192,13 @@ class Refueling extends AggregateBaseWithComment {
 	}
 
 	/**
+	 * The month it belongs to in a list, 2026-12.
+	 */
+	public function getMonth(): string {
+		return $this->datetime->format ( 'Y-m' );
+	}
+
+	/**
 	 *
 	 * @return string
 	 */

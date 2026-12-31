@@ -3,48 +3,21 @@
 {% block body_id 'refueling_index' %}
 
 {% block main %}
-<section class="page-shell">
-    <div class="dashboard-page__header">
-        <div>
-            {% if bike %}
-                <span class="dashboard-page__eyebrow">{% if bike.manufacturerName %}{{ bike.manufacturerName }} · {% endif %}{{ bike.year }}</span>
-            {% endif %}
-            <h1 class="page-shell__title">{{ 'title.refueling'|trans }}</h1>
-            <p class="dashboard-page__intro">{{ 'body.bikeShow.refueling'|trans }}</p>
-        </div>
-        <div class="dashboard-page__header-actions">
-            <a
-                href="{{ bike ? path('refueling_new_id', { 'id': bike.id }) : path('refueling_new') }}"
-                class="btn btn-success dashboard-page__primary-action"
-            >
-                <i class="fa fa-gas-pump" aria-hidden="true"></i> {{ 'action.add.refueling'|trans }}
-            </a>
-        </div>
-    </div>
+    {{ include('dashboard/_log_tabs.html.twig', {current: 'refueling_index', bike: bike}, with_context = false) }}
 
-    <section class="inventory-panel">
-        <div class="inventory-panel__header">
-            <div>
-                <h2 class="inventory-panel__title">{{ 'title.refueling'|trans }}</h2>
-                <p class="inventory-panel__subtitle">{{ bike ? bike.name : ('label.visibleOnThisPage'|trans) }}</p>
-            </div>
-            <span class="inventory-panel__badge">{{ refuelings|length|number_format }} {{ 'label.visibleOnThisPage'|trans|lower }}</span>
-        </div>
+    <h1 class="list-title">{{ 'title.refueling'|trans }}</h1>
 
-        {{ include('dashboard/refueling/_table.html.twig', {
-            refuelings : refuelings,
-            bike : bike ?? null
-        }, with_context = false) }}
-    </section>
+    {{ include('dashboard/_vehicle_tabs.html.twig', {list: 'refueling_index', bike: bike}, with_context = false) }}
+    {% if bike %}
+    {{ include('dashboard/refueling/_average.html.twig', {bike: bike}, with_context = false) }}
+    {% endif %}
+    {{ include('common/filters/_period.html.twig') }}
+
+    {{ include('dashboard/refueling/_table.html.twig', {
+        refuelings: refuelings,
+        months: months,
+        bike: bike,
+    }, with_context = false) }}
 
     {{ knp_pagination_render(refuelings) }}
-</section>
-{% endblock %}
-
-{% block sidebar %}
-
-{{ parent() }}
-{{ include('common/filters/_dateBikeYearFilter.html.twig') }}
-
-
 {% endblock %}

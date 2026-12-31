@@ -64,6 +64,60 @@ class MaintenanceRepository extends ServiceEntityRepository
     }
 
     /**
+     * The year of the oldest entry of the user, for the filter above the list.
+     */
+    public function getFirstYear(User $user): ?int
+    {
+        $first = $this->getFilteredQuery(null, null, null, $user, 'ASC')
+            ->select('t.date')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $first === null ? null : (int) $first['date']->format('Y');
+    }
+
+    /**
+     * How many services there were in every year that the shown ones fall in,
+     * and what they cost. A year counts as a whole, also what is on another
+     * page of the list, as far as the filter allows.
+     *
+     * @param iterable<Maintenance> $shown
+     * @return array<int, array{services: int, paid: float}> by year
+     */
+    public function getYearlyTotals($from, $to, $bikeId, User $user, iterable $shown): array
+    {
+        $years = [];
+        foreach ($shown as $maintenance) {
+            $years[] = $maintenance->getYear();
+        }
+        if ($years === []) {
+            return [];
+        }
+
+        $entries = $this->getFilteredQuery($from, $to, $bikeId, $user)
+            ->addSelect('mt')
+            ->leftJoin('t.maintenanceTasks', 'mt')
+            ->andWhere('t.date >= :firstDay')
+            ->andWhere('t.date <= :lastDay')
+            ->setParameter('firstDay', new \DateTimeImmutable(min($years).'-01-01'), Types::DATE_IMMUTABLE)
+            ->setParameter('lastDay', new \DateTimeImmutable(max($years).'-12-31'), Types::DATE_IMMUTABLE)
+            ->getQuery()
+            ->getResult();
+
+        $totals = array_fill_keys($years, ['services' => 0, 'paid' => 0.0]);
+        foreach ($entries as $maintenance) {
+            $year = $maintenance->getYear();
+            if (isset($totals[$year])) {
+                ++$totals[$year]['services'];
+                $totals[$year]['paid'] += $maintenance->getTotalCost();
+            }
+        }
+
+        return $totals;
+    }
+
+    /**
      * Maintenance stores a calendar date, while the filter sends the start or the
      * end of the picked day in the browser's timezone as a Unix timestamp. Shifting
      * it to that day's noon gives the same calendar day in UTC, so the result does

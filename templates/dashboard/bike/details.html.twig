@@ -1,0 +1,36 @@
+{% extends 'dashboard/bike/page.html.twig' %}
+
+{% block body_id 'bike_details' %}
+
+{% block vehicle %}
+<div class="columns columns--even">
+    <div>
+        <div class="list-head">
+            <h2>{{ 'title.vehicle'|trans }}</h2>
+            <a class="btn btn-outline-secondary" href="{{ path('bike_edit', {id: bike.id}) }}">{{ 'action.edit'|trans }}</a>
+        </div>
+        <dl class="facts">
+            <div><dt>{{ 'label.vehicleKind'|trans }}</dt><dd>{{ ('label.kind.' ~ bike.kind)|trans }}</dd></div>
+            <div><dt>{{ 'label.model'|trans }}</dt><dd>{% if bike.model %}{{ bike.model.manufacturer.name }} {{ bike.model.name }} {{ bike.model.alterName }}{% else %}{{ 'label.noModel'|trans }}{% endif %}</dd></div>
+            <div><dt>{{ 'label.year'|trans }}</dt><dd>{{ bike.year }}</dd></div>
+            <div><dt>{{ 'label.vin'|trans }}</dt><dd class="facts__code">{{ bike.vin is not empty ? bike.vin : ('label.notRecorded'|trans) }}</dd></div>
+            <div><dt>{{ 'label.fuelTankSize'|trans }}</dt><dd>{{ bike.fuelTankSize > 0 ? bike.fuelTankSize|number_format(1) ~ ' l' : ('label.notRecorded'|trans) }}</dd></div>
+            <div><dt>{{ 'label.purchaseDate'|trans }}</dt><dd>{{ bike.purchaseDate|date }}</dd></div>
+            <div><dt>{{ 'label.purchasePrice'|trans }}</dt><dd>{{ bike.purchasePrice|euros }}</dd></div>
+            <div><dt>{{ 'label.purchaseOdometer'|trans }}</dt><dd>{{ bike.purchaseOdometer|number_format }} km</dd></div>
+        </dl>
+    </div>
+    <div>
+        <div class="list-head">
+            <h2>{{ 'title.costsSincePurchase'|trans }}</h2>
+        </div>
+        <dl class="facts">
+            <div><dt>{{ 'title.refueling'|trans }} ({{ bike.numberOfRefuelings|number_format }})</dt><dd>{{ bike.totalFuelPrice|euros }}</dd></div>
+            <div><dt>{{ 'title.maintenance'|trans }} ({{ bike.numberOfMaintenances|number_format }})</dt><dd>{{ bike.totalMaintenanceCosts|euros }}</dd></div>
+            <div><dt>{{ 'title.reminders'|trans }}</dt><dd>{{ bike.totalOtherCosts|euros }}</dd></div>
+            <div class="facts__total"><dt>{{ 'label.total'|trans }}</dt><dd>{{ bike.totalRunningCosts|euros }}</dd></div>
+            <div><dt>{{ 'label.distance'|trans }}</dt><dd>{{ bike.totalDistance|number_format }} km</dd></div>
+        </dl>
+    </div>
+</div>
+{% endblock %}

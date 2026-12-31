@@ -1,0 +1,21 @@
+{# The pages of a long list: the first, the last, and those around the one that is open. #}
+{% if pageCount > 1 %}
+<nav class="pages" aria-label="{{ 'label.pages'|trans }}">
+    {% if previous is defined %}
+    <a class="pages__page" rel="prev" href="{{ path(route, knp_pagination_query(query, previous, options)) }}" aria-label="{{ 'action.previousPage'|trans }}">
+        {{- include('common/_icon.html.twig', {name: 'left', size: 20}, with_context = false) -}}
+    </a>
+    {% endif %}
+    {% set before = 0 %}
+    {% for page in (1..pageCount)|filter(page => page in [1, pageCount] or (page - current)|abs <= 1) %}
+    {% if page > before + 1 %}<span class="pages__gap" aria-hidden="true">…</span>{% endif %}
+    <a class="pages__page" href="{{ path(route, knp_pagination_query(query, page, options)) }}"{% if page == current %} aria-current="page"{% endif %}>{{ page }}</a>
+    {% set before = page %}
+    {% endfor %}
+    {% if next is defined %}
+    <a class="pages__page" rel="next" href="{{ path(route, knp_pagination_query(query, next, options)) }}" aria-label="{{ 'action.nextPage'|trans }}">
+        {{- include('common/_icon.html.twig', {name: 'right', size: 20}, with_context = false) -}}
+    </a>
+    {% endif %}
+</nav>
+{% endif %}

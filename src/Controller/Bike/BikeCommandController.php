@@ -2,6 +2,7 @@
 
 namespace App\Controller\Bike;
 
+use App\Bike\VehicleColour;
 use App\Bike\VehicleRemover;
 use App\Entity\Bike\Bike;
 use App\Entity\Bike\CreateBikeCommand;
@@ -25,6 +26,7 @@ class BikeCommandController extends AbstractController {
     public function new(Request $request, ManagerRegistry $doctrine): Response {
 		$cbc = new CreateBikeCommand ();
 		$cbc->owner = $this->getUser ();
+		$cbc->colour = VehicleColour::next ( $this->getUser ()->getBikes () );
 		$form = $this->createForm ( BikeType::class, $cbc );
 
 		$form->handleRequest ( $request );
@@ -74,7 +76,7 @@ class BikeCommandController extends AbstractController {
 			}
 			$this->addFlash ( 'success', 'flash.bike.updated' );
 
-			return $this->redirectToRoute ( 'bike_show', [ 
+			return $this->redirectToRoute ( 'bike_details', [ 
 					'id' => $bike->getId ()
 			] );
 		}

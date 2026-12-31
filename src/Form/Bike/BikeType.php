@@ -8,13 +8,13 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use App\Bike\VehicleColour;
 use App\Entity\Bike\Bike;
 use App\Entity\Bike\CreateBikeCommand;
 use App\Entity\Model\Model;
-use App\Form\Type\DateTimePickerType;
+use App\Form\Type\DayType;
 use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -30,18 +30,13 @@ class BikeType extends AbstractType {
 	 * @param array $options
 	 */
 	public function buildForm(FormBuilderInterface $builder, array $options) {
-		$builder->add ( 'nickname', TextType::class, [ 
-				'label' => 'label.nickname'
-		] )->add ( 'purchaseDate', DateTimePickerType::class, [
-				'label' => 'label.purchaseDate',
-				'widget' => 'single_text',
-				'format' => DateTimePickerType::FORMAT,
-				// prevents rendering it as type="date", to avoid HTML5 date pickers
-				'html5' => false,
-				'attr' => [
-						'placeholder' => DateTimePickerType::PLACEHOLDER,
-						'autocomplete' => 'off'
-				]
+		$builder->add ( 'nickname', TextType::class, [
+				'label' => 'label.nickname',
+				// The model names it too; validateName() wants one of the two.
+				'required' => false,
+				'help' => 'help.bike.nickname'
+		] )->add ( 'purchaseDate', DayType::class, [
+				'label' => 'label.purchaseDate'
 		] )->add ( 'vin', TextType::class, [ 
 				'label' => 'label.vin',
 				'required' => false,
@@ -104,6 +99,11 @@ class BikeType extends AbstractType {
 						'placeholder' => '0.0'
 				]
 		] )
+		->add ( 'colour', ChoiceType::class, [
+				'label' => 'label.colour.colour',
+				'choices' => array_combine ( array_map ( static fn (string $name): string => 'label.colour.' . $name, VehicleColour::NAMES ), array_keys ( VehicleColour::NAMES ) ),
+				'expanded' => true
+		] )
 		->add('picture', FileType::class, [
 				'label' => 'label.picture',
 				'mapped' => false,
@@ -121,8 +121,7 @@ class BikeType extends AbstractType {
 								'mimeTypesMessage' => 'message.invalid_image',
 						])
 				],
-		])
-		->add('save', SubmitType::class);
+		]);
 	}
 	public function configureOptions(OptionsResolver $resolver) {
 		$resolver->setDefaults ( array (

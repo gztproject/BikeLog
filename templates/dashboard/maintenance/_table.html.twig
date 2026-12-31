@@ -1,84 +1,56 @@
-<div class="table-responsive-xl {% if scrollable|default(false) %}inventory-panel__table-scroll{% else %}inventory-panel__table-shell{% endif %}">
-	<table class="table table-hover table-bordered workshop-table maintenance-table">
-		<thead class="thead-dark">
-			<tr>
-				<th scope="col">{{ 'label.date'|trans }}</th>
-				<th scope="col">{{ 'title.workshop'|trans }}</th>
-				<th scope="col">{{ 'label.odometer'|trans }}</th>
-				<th scope="col">{{ 'label.spentTime'|trans }}</th>
-				<th scope="col">{{ 'label.task'|trans }}</th>
-				<th scope="col">{{ 'label.cost'|trans }}</th>
-				<th scope="col">{{ 'label.comment'|trans }}</th>
-				<th scope="col" class="text-right entry-actions-cell">{{ 'label.actions'|trans }}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{% for m in maintenances %}
-			{% set midx = loop.index0 %}
-            {% set primaryTask = m.maintenanceTasks|first %}
-			<tr class="maintenance-main collapsed" data-toggle="collapse"
-				{% if m.maintenanceTasks.count > 1%}
-				data-target=".maintenance-{{ midx }}" aria-expanded="false"
-				{% endif %}>
-				<td>
-                    <div class="workshop-table__stack">
-                        <strong>{{ m.dateString }}</strong>
-                        {% if m.maintenanceTasks.count > 1 %}
-                            <small class="text-muted">{{ m.maintenanceTasks.count|number_format }} {{ 'label.trackedTasks'|trans }}</small>
-                        {% endif %}
-                    </div>
+{#
+    Services, the latest first, year by year. Where it is wide enough each one is a line of a table, else it takes two
+    or three lines (assets/scss/_service.scss). The whole line opens the service, where it can be corrected or deleted.
+    Expects maintenances, years (MaintenanceRepository::getYearlyTotals()) and bike. Without a vehicle the list is about
+    all of them, and each line says which one it belongs to.
+#}
+{% if maintenances is empty %}
+<p class="empty-note">{{ 'label.noneFound.maintenances'|trans }}</p>
+{% else %}
+{% set shownYear = null %}
+<div class="service-log">
+    <table class="service-log__table">
+        <thead>
+            <tr>
+                <th scope="col">{{ 'label.date'|trans }}</th>
+                {% if bike is null %}
+                <th scope="col">{{ 'label.bike'|trans }}</th>
+                {% endif %}
+                <th scope="col">{{ 'label.task'|trans }}</th>
+                <th scope="col" class="service-log__amount">{{ 'label.odometer'|trans }}</th>
+                <th scope="col">{{ 'title.workshop'|trans }}</th>
+                <th scope="col" class="service-log__amount">{{ 'label.spentTime'|trans }}</th>
+                <th scope="col" class="service-log__amount">{{ 'label.cost'|trans }}</th>
+            </tr>
+        </thead>
+        {% for maintenance in maintenances %}
+        {% if maintenance.year != shownYear %}
+        {% if shownYear is not null %}</tbody>{% endif %}
+        {% set shownYear = maintenance.year %}
+        <tbody>
+            <tr class="service-log__year">
+                <th scope="rowgroup" colspan="{{ bike is null ? 7 : 6 }}">
+                    <span>{{ shownYear }}</span>
+                    <span>{{ 'label.servicesCount'|trans({'%count%': years[shownYear].services}) }}, {{ years[shownYear].paid|euros }}</span>
+                </th>
+            </tr>
+        {% endif %}
+            <tr class="service-log__entry" data-vehicle="{{ maintenance.bike.colour }}">
+                <th scope="row" class="service-log__date"><a class="service-log__open" href="{{ path('maintenance_show', {id: maintenance.id}) }}">{{ maintenance.dateString }}</a></th>
+                {% if bike is null %}
+                <td class="service-log__vehicle">{{ maintenance.bike.name }}</td>
+                {% endif %}
+                <td class="service-log__tasks">
+                    {{- maintenance.description(0, app.request.locale) -}}
+                    {%- if maintenance.comment is not empty %}<span class="service-log__comment">{{ maintenance.comment }}</span>{% endif -%}
                 </td>
-				<td>{{ m.workshop.name }}</td>
-				<td>{{ m.odometer|number_format }} km</td>
-				<td>{{ m.spentTime|number_format(1) }} h</td>
-				<td>
-                    <div class="workshop-table__stack">
-                        <strong>{{ m.description(40, app.request.locale) }}</strong>
-                        {% if primaryTask %}
-                            <small class="text-muted">
-                                {{ primaryTask.task|localized }}
-                                {% if m.maintenanceTasks.count > 1 %}
-                                    <i id="caret-{{ midx }}" class="arrow fa fa-caret-down" aria-hidden="true"></i>
-                                {% endif %}
-                            </small>
-                        {% endif %}
-                    </div>
-                </td>
-				<td>{{ m.totalCost|euros }}</td>
-				<td>{{ m.comment }}</td>
-				<td class="text-right text-nowrap entry-actions-cell">
-                    {{ include('dashboard/_entry_actions.html.twig', {
-                        edit_url: path('maintenance_edit', {id: m.id}),
-                        delete_url: path('maintenance_delete', {id: m.id}),
-                        token: 'maintenance',
-                        confirm: 'body.maintenance.confirmDelete'|trans,
-                    }, with_context = false) }}
-                </td>
-			</tr>
-
-			{% for mt in m.maintenanceTasks %}
-			<tr class="collapse maintenance-{{ midx }} workshop-table__subrow"
-				id="task-{{ midx }}-{{ loop.index0 }}">
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td>
-                    <div class="workshop-table__stack">
-                        <strong>{{ mt.task|localized }}</strong>
-                        <small class="text-muted">{{ mt.task.description }}</small>
-                    </div>
-                </td>
-				<td>{{ mt.cost|euros }}</td>
-				<td>{{ mt.comment }}</td>
-				<td class="entry-actions-cell"></td>
-			</tr>
-			{% endfor %}
-			{% else %}
-			<tr class="table-warning">
-				<td colspan="8" align="center">{{ 'label.noneFound.maintenances'|trans }}</td>
-			</tr>
-			{% endfor %}
-		</tbody>
-	</table>
+                <td class="service-log__amount service-log__odometer">{{ maintenance.odometer|number_format }} km</td>
+                <td class="service-log__workshop">{{ maintenance.workshop.name }}</td>
+                <td class="service-log__amount service-log__time">{{ maintenance.spentTime|number_format(1) }} h</td>
+                <td class="service-log__amount service-log__cost">{{ maintenance.totalCost|euros }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
 </div>
+{% endif %}

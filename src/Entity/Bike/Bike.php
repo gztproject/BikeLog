@@ -2,6 +2,7 @@
 namespace App\Entity\Bike;
 
 use Doctrine\ORM\Mapping as ORM;
+use App\Bike\VehicleColour;
 use App\Entity\Base\AggregateBase;
 use App\Due\PlanStatusCalculator;
 use App\Entity\Component\Component;
@@ -153,6 +154,13 @@ class Bike extends AggregateBase
      * @ORM\Column(type="string")
      */
     private $pictureFilename;
+
+    /**
+     * Which of the colours in VehicleColour is this vehicle's.
+     *
+     * @ORM\Column(type="smallint", options={"default": 1})
+     */
+    private $colour;
    
    
     /**
@@ -190,6 +198,7 @@ class Bike extends AggregateBase
         $this->refuelings = new ArrayCollection();
 
         $this->pictureFilename = $c->pictureFilename ?? "";
+        $this->colour = self::knownColour($c->colour ?? VehicleColour::next($user->getBikes()));
     }
 
     /**
@@ -215,6 +224,7 @@ class Bike extends AggregateBase
         if ($purchaseOdometer !== (int) $this->purchaseOdometer && $lowest !== null && $purchaseOdometer > $lowest)
             throw new \InvalidArgumentException("The odometer at purchase (" . $purchaseOdometer . ") is above the lowest reading recorded (" . $lowest . ").");
 
+        $this->colour = self::knownColour($c->colour ?? $this->colour);
         $this->nickname = $nickname;
         $this->kind = $kind;
         $this->model = $c->model;
@@ -444,6 +454,23 @@ class Bike extends AggregateBase
     public function getKind(): string
     {
         return $this->kind ?? self::KIND_MOTORCYCLE;
+    }
+
+    /**
+     *
+     * @return int one of the keys of VehicleColour::NAMES
+     */
+    public function getColour(): int
+    {
+        return (int) $this->colour;
+    }
+
+    private static function knownColour($colour): int
+    {
+        if (! isset(VehicleColour::NAMES[(int) $colour]))
+            throw new \InvalidArgumentException("Unknown colour of a vehicle: " . $colour);
+
+        return (int) $colour;
     }
 
     /**
@@ -783,6 +810,16 @@ class Bike extends AggregateBase
     public function getOwnFuelTankSize(): ?float
     {
         return $this->fuelTankSize === null ? null : (float) $this->fuelTankSize;
+    }
+
+    /**
+     * Whether there is a photo of this vehicle or of its model.
+     *
+     * @return bool
+     */
+    public function hasPicture(): bool
+    {
+        return $this->getOwnPictureFilename() !== "" || ($this->model != null && $this->model->hasPicture());
     }
 
     /**

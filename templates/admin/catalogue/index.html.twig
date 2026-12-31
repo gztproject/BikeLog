@@ -2,137 +2,56 @@
 
 {% block body_id 'admin_catalogue' %}
 
-{% macro task_rows(rows, token) %}
+{% macro tasks(rows) %}
+<ul class="ledger">
     {% for row in rows %}
-        {% set inUse = row.planUse > 0 or row.historyUse > 0 %}
-        <tr>
-            <th scope="row">
-                <strong>{{ row.task|localized }}</strong>
-                {% if row.task|localized != row.task.name %}
-                    <small class="d-block text-muted">{{ row.task.name }}</small>
-                {% endif %}
-                {% if row.task.description is not empty %}
-                    <small class="d-block text-muted">{{ row.task.description }}</small>
-                {% endif %}
-            </th>
-            <td>{{ row.planUse|number_format }}</td>
-            <td>{{ row.historyUse|number_format }}</td>
-            <td class="text-nowrap">
-                <a href="{{ path('admin_catalogue_task_edit', {id: row.task.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.edit'|trans }}">
-                    <i class="fa fa-edit" aria-hidden="true"></i><span class="sr-only">{{ 'action.edit'|trans }}</span>
-                </a>
-                <form method="post" action="{{ path('admin_catalogue_task_delete', {id: row.task.id}) }}" class="d-inline">
-                    <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                    <button type="submit" class="btn btn-sm btn-outline-danger" {% if inUse %}disabled{% endif %} title="{{ inUse ? 'help.catalogue.taskInUse'|trans : 'action.delete.entry'|trans }}">
-                        <i class="fa fa-trash" aria-hidden="true"></i><span class="sr-only">{{ 'action.delete.entry'|trans }}</span>
-                    </button>
-                </form>
-            </td>
-        </tr>
+    <li class="leads">
+        <div>
+            <a class="leads__open" href="{{ path('admin_catalogue_task_edit', {id: row.task.id}) }}">{{ row.task|localized }}</a>
+            {% if row.task|localized != row.task.name %}<small>{{ row.task.name }}</small>{% endif %}
+            {% if row.task.description is not empty %}<small>{{ row.task.description }}</small>{% endif %}
+        </div>
+        <small class="leads__use">{{ 'label.taskUse'|trans({'%plans%': row.planUse|number_format, '%history%': row.historyUse|number_format}) }}</small>
+    </li>
     {% else %}
-        <tr class="table-warning">
-            <td colspan="4" align="center">{{ 'body.catalogue.noTasks'|trans }}</td>
-        </tr>
+    <li class="leads"><small>{{ 'body.catalogue.noTasks'|trans }}</small></li>
     {% endfor %}
-{% endmacro %}
-
-{% macro task_table(rows, token) %}
-    <div class="table-responsive-xl">
-        <table class="table table-hover table-bordered service-plan-table">
-            <thead class="thead-dark">
-                <tr>
-                    <th scope="col">{{ 'label.task'|trans }}</th>
-                    <th scope="col">{{ 'label.usedInPlans'|trans }}</th>
-                    <th scope="col">{{ 'label.usedInHistory'|trans }}</th>
-                    <th scope="col"><span class="sr-only">{{ 'label.actions'|trans }}</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                {{ _self.task_rows(rows, token) }}
-            </tbody>
-        </table>
-    </div>
+</ul>
 {% endmacro %}
 
 {% block main %}
-<section class="page-shell service-plan-page">
-    <div class="dashboard-page__header">
-        <div>
-            <span class="dashboard-page__eyebrow">{{ 'menu.admin'|trans }}</span>
-            <h1 class="page-shell__title">{{ 'title.catalogue'|trans }}</h1>
-            <p class="dashboard-page__intro">{{ 'body.catalogue.intro'|trans }}</p>
-        </div>
-        <div class="dashboard-page__header-actions">
-            <a href="{{ path('admin_catalogue_component_new') }}" class="btn btn-primary">
-                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.part'|trans }}
-            </a>
-            <a href="{{ path('admin_catalogue_task_new') }}" class="btn btn-primary">
-                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.task'|trans }}
-            </a>
-            <form method="post" action="{{ path('admin_catalogue_import') }}" class="d-inline">
-                <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                <button type="submit" class="btn btn-outline-secondary" title="{{ 'help.catalogue.import'|trans }}">
-                    <i class="fa fa-download" aria-hidden="true"></i> {{ 'action.importCatalogue'|trans }}
-                </button>
-            </form>
-            <a href="{{ path('admin_service_plans') }}" class="btn btn-outline-secondary">
-                <i class="fa fa-cogs" aria-hidden="true"></i> {{ 'menu.servicePlans'|trans }}
-            </a>
-        </div>
+<div class="catalogue">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.catalogue'|trans }}</h1>
+        <a class="btn btn-primary" href="{{ path('admin_catalogue_task_new') }}">{{ 'action.add.task'|trans }}</a>
     </div>
+    <p class="fine-print">{{ 'body.catalogue.intro'|trans }} {{ 'body.catalogue.parts'|trans }}</p>
 
-    <section class="inventory-panel">
-        <div class="inventory-panel__header">
-            <div>
-                <h2 class="inventory-panel__title">{{ 'title.parts'|trans }}</h2>
-                <p class="inventory-panel__subtitle">{{ 'body.catalogue.parts'|trans }}</p>
-            </div>
-            <span class="inventory-panel__badge">{{ groups|length|number_format }} {{ 'title.parts'|trans|lower }} · {{ taskCount|number_format }} {{ 'title.tasks'|trans|lower }}</span>
-        </div>
+    {% for group in groups %}
+    <div class="list-head">
+        <h2><a href="{{ path('admin_catalogue_component_edit', {id: group.component.id}) }}">{{ group.component|localized }}</a>
+            {% if group.component|localized != group.component.name %}<small>{{ group.component.name }}</small>{% endif %}
+        </h2>
+        <a href="{{ path('admin_catalogue_task_new', {component: group.component.id}) }}">{{ 'action.add.task'|trans }}<span class="visually-hidden">: {{ group.component|localized }}</span></a>
+    </div>
+    {{ _self.tasks(group.tasks) }}
+    {% else %}
+    <p class="empty-note">{{ 'body.catalogue.empty'|trans }}</p>
+    {% endfor %}
 
-        <div class="service-plan-groups">
-            {% for group in groups %}
-                <section class="service-plan-group">
-                    <div class="service-plan-group__header">
-                        <div>
-                            <h3 class="service-plan-group__title">{{ group.component|localized }}</h3>
-                            {% if group.component|localized != group.component.name %}
-                                <p class="service-plan-group__subtitle">{{ group.component.name }}</p>
-                            {% endif %}
-                        </div>
-                        <div class="text-nowrap">
-                            <a href="{{ path('admin_catalogue_task_new', {component: group.component.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.add.task'|trans }}">
-                                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'label.task'|trans }}
-                            </a>
-                            <a href="{{ path('admin_catalogue_component_edit', {id: group.component.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.edit'|trans }}">
-                                <i class="fa fa-edit" aria-hidden="true"></i><span class="sr-only">{{ 'action.edit'|trans }}</span>
-                            </a>
-                            <form method="post" action="{{ path('admin_catalogue_component_delete', {id: group.component.id}) }}" class="d-inline">
-                                <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                                <button type="submit" class="btn btn-sm btn-outline-danger" {% if group.tasks is not empty %}disabled{% endif %} title="{{ group.tasks is not empty ? 'help.catalogue.componentInUse'|trans : 'action.delete.entry'|trans }}">
-                                    <i class="fa fa-trash" aria-hidden="true"></i><span class="sr-only">{{ 'action.delete.entry'|trans }}</span>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    {{ _self.task_table(group.tasks, token) }}
-                </section>
-            {% else %}
-                <p class="bike-detail__empty">{{ 'body.catalogue.empty'|trans }}</p>
-            {% endfor %}
+    {% if generalTasks is not empty %}
+    <div class="list-head">
+        <h2>{{ 'label.generalTasks'|trans }}</h2>
+    </div>
+    <p class="fine-print">{{ 'body.catalogue.general'|trans }}</p>
+    {{ _self.tasks(generalTasks) }}
+    {% endif %}
 
-            {% if generalTasks is not empty %}
-                <section class="service-plan-group">
-                    <div class="service-plan-group__header">
-                        <div>
-                            <h3 class="service-plan-group__title">{{ 'label.generalTasks'|trans }}</h3>
-                            <p class="service-plan-group__subtitle">{{ 'body.catalogue.general'|trans }}</p>
-                        </div>
-                    </div>
-                    {{ _self.task_table(generalTasks, token) }}
-                </section>
-            {% endif %}
-        </div>
-    </section>
-</section>
+    <form method="post" action="{{ path('admin_catalogue_import') }}" class="entry-delete">
+        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+        <a class="btn btn-outline-secondary" href="{{ path('admin_catalogue_component_new') }}">{{ 'action.add.part'|trans }}</a>
+        <button type="submit" class="btn btn-outline-secondary">{{ 'action.importCatalogue'|trans }}</button>
+        <p class="fine-print">{{ 'help.catalogue.import'|trans }}</p>
+    </form>
+</div>
 {% endblock %}

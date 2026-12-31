@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Due\DueList;
+use App\Log\LatestEntries;
 use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -10,25 +11,15 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class DashboardController extends AbstractController
 {
-    /** How many items that are not due yet the home page shows. */
-    private const COMING_UP = 5;
-
-    /** How many items that need attention are in sight before the rest is folded away. */
-    private const IN_SIGHT = 6;
+    /** How many of the latest entries the home page lists. */
+    private const ENTRIES = 5;
 
     #[Route('/dashboard', methods: ['GET'], name: 'dashboard_index')]
-    public function index(DueList $dueList): Response
+    public function index(DueList $dueList, LatestEntries $latestEntries): Response
     {
-        $items = $dueList->forOwner($this->getUser());
-        $attention = $dueList->needingAttention($items);
-        [$inSight, $folded] = $dueList->inSight($attention, self::IN_SIGHT);
-
         return $this->render('dashboard/index.html.twig', [
-            'attention' => $inSight,
-            'attentionFolded' => $folded,
-            'attentionCount' => count($attention),
-            'comingUp' => $dueList->comingUp($items, self::COMING_UP),
-            'followedCount' => count($items),
+            'vehicles' => $dueList->byVehicle($this->getUser()),
+            'entries' => $latestEntries->of($this->getUser(), self::ENTRIES),
             'today' => new DateTimeImmutable('today'),
         ]);
     }

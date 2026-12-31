@@ -11,8 +11,7 @@ use DateTimeInterface;
  * Everything that is due, in one list: the followed tasks of the service plans
  * and the reminders, the most urgent first.
  *
- * The dashboard and the vehicle page read it today; the reminder emails will
- * read the same list.
+ * The home page, the vehicle page and the emails read the same list.
  */
 class DueList
 {
@@ -53,6 +52,33 @@ class DueList
     }
 
     /**
+     * What is due on each vehicle of one owner, the vehicle that needs
+     * something soonest first and the ones without anything to follow last.
+     *
+     * @param User $owner
+     * @param DateTimeInterface|null $today
+     * @return VehicleDue[]
+     */
+    public function byVehicle(User $owner, ?DateTimeInterface $today = null): array
+    {
+        $day = self::day($today);
+        $vehicles = [];
+        foreach ($owner->getBikes() as $bike) {
+            $vehicles[] = new VehicleDue($bike, $this->sort($this->collect($bike, $day)));
+        }
+
+        usort($vehicles, static function (VehicleDue $left, VehicleDue $right): int {
+            if ($left->items === [] || $right->items === []) {
+                return [$left->items === [], $left->bike->getName()] <=> [$right->items === [], $right->bike->getName()];
+            }
+
+            return self::compare($left->items[0], $right->items[0]);
+        });
+
+        return $vehicles;
+    }
+
+    /**
      * The items that are overdue or due soon.
      *
      * @param DueItem[] $items
@@ -76,31 +102,6 @@ class DueList
         $later = array_filter($items, static fn (DueItem $item): bool => ! $item->needsAttention() && $item->estimatedDays !== null);
 
         return array_slice(array_values($later), 0, $limit);
-    }
-
-    /**
-     * Cuts a long list for a page that has more to show. The first $limit stay
-     * in sight, and so does every reminder: a date somebody else has set, such
-     * as registration or insurance, must not hide behind service tasks that
-     * have been overdue for a year.
-     *
-     * @param DueItem[] $items in the order they are shown
-     * @param int $limit
-     * @return array{0: DueItem[], 1: DueItem[]} what stays in sight, what is folded away
-     */
-    public function inSight(array $items, int $limit): array
-    {
-        $shown = [];
-        $folded = [];
-        foreach (array_values($items) as $position => $item) {
-            if ($position < $limit || $item->isReminder()) {
-                $shown[] = $item;
-            } else {
-                $folded[] = $item;
-            }
-        }
-
-        return [$shown, $folded];
     }
 
     /**
@@ -247,12 +248,15 @@ class DueList
      */
     private function sort(array $items): array
     {
-        usort($items, static function (DueItem $left, DueItem $right): int {
-            return [PlanStatusCalculator::rank($left->status), $left->estimatedDays ?? PHP_INT_MAX, $left->plainTitle(), $left->bike->getName()]
-                <=> [PlanStatusCalculator::rank($right->status), $right->estimatedDays ?? PHP_INT_MAX, $right->plainTitle(), $right->bike->getName()];
-        });
+        usort($items, [self::class, 'compare']);
 
         return $items;
+    }
+
+    private static function compare(DueItem $left, DueItem $right): int
+    {
+        return [PlanStatusCalculator::rank($left->status), $left->estimatedDays ?? PHP_INT_MAX, $left->plainTitle(), $left->bike->getName()]
+            <=> [PlanStatusCalculator::rank($right->status), $right->estimatedDays ?? PHP_INT_MAX, $right->plainTitle(), $right->bike->getName()];
     }
 
     private static function day(?DateTimeInterface $date): DateTimeImmutable

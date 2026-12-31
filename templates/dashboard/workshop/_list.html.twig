@@ -1,0 +1,18 @@
+{# The workshops, each leading to its page. Expects workshops and area; an administrator also sees the clients. #}
+{% if workshops|length == 0 %}
+<p class="empty-note">{{ 'label.noneFound.workshops'|trans }}</p>
+{% else %}
+<ul class="ledger">
+    {% for workshop in workshops %}
+    <li class="leads">
+        <div>
+            <a class="leads__open" href="{{ path('workshop_show', {id: workshop.id, area: area}) }}">{{ workshop.name }}</a>
+            <small>
+                {{- 'label.workshop.owner'|trans }}: {{ workshop.owner.username }}
+                {%- if area == 'admin' and workshop.clients is not empty %}. {{ 'label.workshop.clients'|trans }}: {{ workshop.clients|map(client => client.username)|join(', ') }}{% endif -%}
+            </small>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}

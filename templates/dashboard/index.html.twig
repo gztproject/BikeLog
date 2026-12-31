@@ -3,101 +3,86 @@
 {% block body_id 'dashboard_index' %}
 
 {% block main %}
-<section class="page-shell dashboard-home">
-    <div class="dashboard-page__header">
-        <div>
-            <span class="dashboard-page__eyebrow">{{ 'label.workshopProfile'|trans }}</span>
-            <h1 class="page-shell__title">{{ 'title.homepage'|trans }}</h1>
-            <p class="dashboard-page__intro">{{ 'body.dashboard.summary'|trans }}</p>
-        </div>
-        <div class="dashboard-page__header-actions">
-            <a href="{{ path('bike_new') }}" class="btn btn-success">
-                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.bike'|trans }}
-            </a>
-            <a href="{{ path('bike_index') }}" class="btn btn-outline-secondary">
-                <i class="fa fa-motorcycle" aria-hidden="true"></i> {{ 'title.myBikes'|trans }}
-            </a>
-        </div>
-    </div>
+<h1 class="home-title">{{ 'title.due'|trans }}</h1>
 
-    <div id="dashboard-due" class="inventory-panel dashboard-due">
-        <div class="inventory-panel__header">
-            <div>
-                <h2 class="inventory-panel__title">{{ 'title.due'|trans }}</h2>
-                <p class="inventory-panel__subtitle">{{ 'body.dashboard.due'|trans }}</p>
+{% if vehicles is empty %}
+<p class="empty-note">{{ 'body.vehicles.empty'|trans }}</p>
+<p><a class="btn btn-primary" href="{{ path('bike_new') }}">{{ 'action.add.bike'|trans }}</a></p>
+{% else %}
+<div class="columns columns--home">
+    {# One row for each vehicle, the one that needs something soonest on top. A phone shows less of each (App\Due\VehicleDue). #}
+    <ul class="shelf">
+        {% for vehicle in vehicles %}
+        {% set bike = vehicle.bike %}
+        {% set inSight = vehicle.inSight %}
+        <li class="book" data-vehicle="{{ bike.colour }}">
+            <div class="book__cover">{{ include('dashboard/bike/_picture.html.twig', {bike: bike}, with_context = false) }}</div>
+            <div class="book__name">
+                <h2><a class="book__open" href="{{ path('bike_show', {id: bike.id}) }}">{{ bike.name }}</a></h2>
+                <p class="book__odometer">{{ bike.odometer|number_format }} km</p>
             </div>
-            <span class="inventory-panel__badge">{{ attentionCount|number_format }}</span>
-        </div>
-
-        {% if attention is not empty %}
-            {# The most urgent and every reminder are in sight; a long list folds the rest away so the vehicles stay within reach. #}
-            <ul class="service-event-list">
-                {% for item in attention %}
-                    {{ include('due/_item.html.twig', {item: item, today: today, showVehicle: true}, with_context = false) }}
+            {% if inSight is empty %}
+            <p class="book__nothing">{{ 'body.vehicles.nothingFollowed'|trans }}</p>
+            {% else %}
+            <ul class="book__due">
+                {% for item in inSight %}
+                <li class="book__item{{ vehicle.isOnPhone(item) ? '' : ' book__item--wide' }}">
+                    <span class="book__what">{{ include('due/_title.html.twig', {item: item, link: item.needsAttention}, with_context = false) }}</span>
+                    <span class="book__when">{{ include('due/_when.html.twig', {item: item, today: today}, with_context = false) }}</span>
+                    {{ include('due/_plate.html.twig', {item: item}, with_context = false) }}
+                </li>
                 {% endfor %}
+                {% set behindPhone = vehicle.items|length - vehicle.onPhone|length %}
+                {% set behindWide = vehicle.items|length - inSight|length %}
+                {% if behindPhone > 0 %}<li class="book__more book__more--phone">{{ 'label.more'|trans({'%count%': behindPhone}) }}</li>{% endif %}
+                {% if behindWide > 0 %}<li class="book__more book__more--wide">{{ 'label.more'|trans({'%count%': behindWide}) }}</li>{% endif %}
             </ul>
-            {% if attentionFolded is not empty %}
-                <details class="dashboard-due__more">
-                    <summary>{{ 'action.showMore'|trans({'%count%': attentionFolded|length}) }}</summary>
-                    <ul class="service-event-list">
-                        {% for item in attentionFolded %}
-                            {{ include('due/_item.html.twig', {item: item, today: today, showVehicle: true}, with_context = false) }}
-                        {% endfor %}
-                    </ul>
-                </details>
             {% endif %}
-        {% elseif followedCount > 0 %}
-            <p class="bike-detail__empty">{{ 'body.dashboard.nothingDue'|trans }}</p>
-        {% else %}
-            <p class="bike-detail__empty">{{ 'body.dashboard.nothingFollowed'|trans }}</p>
-        {% endif %}
-
-        {% if comingUp is not empty %}
-            <h3 class="dashboard-due__subtitle">{{ 'title.comingUp'|trans }}</h3>
-            <ul class="service-event-list service-event-list--compact">
-                {% for item in comingUp %}
-                    {{ include('due/_item.html.twig', {item: item, today: today, showVehicle: true, showActions: false}, with_context = false) }}
-                {% endfor %}
-            </ul>
-        {% endif %}
-
-        <div class="dashboard-due__actions">
-            <a href="{{ path('reminder_index') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="fa fa-bell" aria-hidden="true"></i> {{ 'title.reminders'|trans }}
-            </a>
-            <a href="{{ path('reminder_new') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.reminder'|trans }}
-            </a>
-        </div>
-    </div>
-
-    <div class="inventory-panel">
-        <div class="inventory-panel__header">
-            <div>
-                <h2 class="inventory-panel__title">{{ 'label.bikeOverview'|trans }}</h2>
-                <p class="inventory-panel__subtitle">{{ 'body.dashboard.inventory'|trans }}</p>
+            <div class="book__actions">
+                <a class="book__refuel btn btn-vehicle" href="{{ path('refueling_new_id', {id: bike.id}) }}" aria-label="{{ 'action.refuel'|trans }}: {{ bike.name }}">
+                    {{ include('common/_icon.html.twig', {name: 'pump', size: 26}, with_context = false) }}
+                    {{ 'action.refuel'|trans }}
+                </a>
+                <a class="book__service btn btn-outline-secondary" href="{{ path('maintenance_new_id', {id: bike.id}) }}" aria-label="{{ 'action.add.maintenance'|trans }}: {{ bike.name }}">{{ 'label.service'|trans }}</a>
             </div>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div>
+        <div class="list-head">
+            <h2>{{ 'title.latestEntries'|trans }}</h2>
+            <a href="{{ path('refueling_index') }}">{{ 'menu.log'|trans }}</a>
         </div>
-
-        {{ include('dashboard/bike/_table.html.twig', {bikes: bikesDropDown.getList}, with_context = false) }}
+        {% if entries is empty %}
+        <p class="empty-note">{{ 'body.vehicles.noEntries'|trans }}</p>
+        {% else %}
+        <ul class="ledger">
+            {% for entry in entries %}
+            <li class="log-line">
+                {% set record = entry.record %}
+                {% set page = {
+                    refueling: path('refueling_edit', {id: record.id}),
+                    maintenance: path('maintenance_show', {id: record.id}),
+                    reminder: path('reminder_index', {bike: entry.bike.id}),
+                } %}
+                <a class="log-line__open" href="{{ page[entry.kind] }}">{{ ('label.entry.' ~ entry.kind)|trans }}, {{ entry.bike.name }}</a>
+                <b class="log-line__cost">{{ entry.cost|euros }}</b>
+                <span class="log-line__what">
+                    {%- if entry.kind == 'refueling' -%}
+                        {{ record.fuelQuantity|number_format(2) }} l{% if record.consumption is not null %}, {{ record.consumption|number_format(2) }} l/100 km{% endif %}
+                    {%- elseif entry.kind == 'maintenance' -%}
+                        {{ record.description(0, app.request.locale) }}
+                    {%- else -%}
+                        {{ record.reminder.title }}
+                    {%- endif -%}
+                </span>
+                <span class="log-line__date">{{ entry.date|date }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
     </div>
-</section>
-
-{% endblock %}
-
-{% block sidebar %}
-
-{{ parent() }}
-<section class="sidebar-card">
-    <h2 class="sidebar-card__title">{{ 'label.workshopActions'|trans }}</h2>
-    <p class="sidebar-card__text">{{ 'body.dashboard.sidebar'|trans }}</p>
-    <a href="{{ path('bike_new') }}" class="btn btn-success btn-block">
-        <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.bike'|trans }}
-    </a>
-</section>
-
-{% endblock %}
-
-{% block javascripts %}
-{{ parent() }}
+</div>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,7 @@
+{# What is due. With link it leads to where it is written down as done. Expects item (DueItem) and link. #}
+{%- set title = item.isReminder ? item.reminder.title : item.task|localized -%}
+{%- if link -%}
+<a href="{{ item.isReminder ? path('reminder_done', {id: item.reminder.id}) : path('maintenance_new_id', {id: item.bike.id, task: item.task.id}) }}" title="{{ (item.isReminder ? 'action.markDone' : 'action.logService')|trans }}">{{ title }}</a>
+{%- else -%}
+{{ title }}
+{%- endif -%}

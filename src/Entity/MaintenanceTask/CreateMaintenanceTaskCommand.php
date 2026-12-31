@@ -21,6 +21,9 @@ class CreateMaintenanceTaskCommand
 
 	public static function loadValidatorMetadata(ClassMetadata $metadata): void
 	{
+		$metadata->addPropertyConstraint('task', new Assert\NotNull([
+			'message' => 'maintenance.task_required',
+		]));
 		$metadata->addPropertyConstraint('cost', new Assert\GreaterThanOrEqual([
 			'value' => 0,
 			'message' => 'maintenance.task_cost_non_negative',

@@ -1,80 +1,97 @@
 title:
+  latestEntries: Latest entries
+  whatWasDone: What did you do?
+  whenAndWhere: When and where
+  latestServices: Latest services
+  allTogether: All vehicles together
+  costsSincePurchase: Costs since you bought it
+  changePlan: Change the plan
+  notFollowed: Not followed on this vehicle
   new:
-    bike: New bike
-    refueling: New refueling
+    bike: New vehicle
+    refueling: New refuelling
     user: New user
-    maintenance: New maintenance
+    maintenance: New service
     model: New model
     catalogue_component: New part
     catalogue_task: New task
     reminder: New reminder
-  list:
-    users: User list
   delete:
-    userModal: Deleting user
     bike: Delete vehicle
-  login: Safe login
+  login: Sign in
+  purchase: Purchase
   homepage: BikeLog 
-  myBikes: My bikes
-  refueling: Refueling
-  maintenance: Maintenance
+  myBikes: My vehicles
+  refueling: Refuellings
+  latestRefuelings: Latest refuellings
+  maintenance: Services
   workshop: Workshop
   workshops: Workshops
   update: Updates
-  updater: Update process
-  serviceIntervals: Service intervals
-  statistics: Statistics
-  upcomingEvents: Upcoming events
-  alerts: Alerts
   parts: Parts
   servicePlan: Service plan
-  bikeOverrides: Tasks of this vehicle only
   edit:
     catalogue_component: Edit part
     catalogue_task: Edit task
     reminder: Edit reminder
     refueling: Edit refuelling
-    maintenance: Edit maintenance
+    maintenance: Edit service
     bike: Edit vehicle
   catalogue: Parts and tasks
-  tasks: Tasks
   fillPlan: Add several tasks at once
   vehicle: Vehicle
   due: What's due
-  comingUp: Coming up
   reminders: Reminders
-  remindersActive: Open reminders
   remindersFinished: Finished
   reminderDone: Done
+  nextTime: Next time
   notifications: Email notifications
   admin: Administration
-  edit_user: Edit user %username%
+  edit_user: Edit user
   activeUsers: Users
   deletedUsers: Deleted users
   chooseVehicle: Which vehicle?
   
 
 label:
-  update:
-    bike: Update bike
-    refueling: Update refueling
-  workshopProfile: Workshop profile
-  workshopActions: Workshop actions
-  workshopCount: Workshops shown
-  workshopOverview: Workshop overview
+  every: Every
+  done: Done
+  service: Service
+  more: "+%count% more"
+  total: Total
+  perKilometre: Per kilometre
+  costsInYear: Costs in %year%
+  servicesCount: "%count% service|%count% services"
+  lastTime: last on %date%
+  moreFromPlan: "%count% more from the plan"
+  neverRecorded: not recorded yet
+  onAverageEvery: On average every
+  planned: Planned every
+  actually: actually every
+  atOdometer: at %km% km
+  aroundDay: around %date%
+  onDay: on
+  plate:
+    leftKm: "%number% km left"
+    overKm: overdue by %number% km
+    leftDays: "%number% day left|%number% days left"
+    overDays: overdue by %number% day|overdue by %number% days
+    today: today
+    now: now
+  colour:
+    colour: Colour in BikeLog
+    blue: Blue
+    plum: Plum
+    ochre: Ochre
+    green: Dark green
+    pink: Pink
+    navy: Dark blue
+  entry:
+    refueling: Refuelling
+    maintenance: Service
+    reminder: Reminder
   name: Name
-  inventoryCount: Bikes shown
-  visibleOnThisPage: Current page
-  totalOdometer: Fleet odometer
-  totalDistance: Logged distance
-  totalMaintenanceCosts: Maintenance spend
-  totalFuelCosts: Fuel spend
-  totalSpend: Total spend
-  bikeOverview: Bike overview
   costsToDate: Total spend
-  lastRefueling: Last refueling
-  lastMaintenance: Last maintenance
-  alertsOpen: Open alerts
   notRecorded: Not recorded
   theme: Theme
   themeLight: Light
@@ -85,43 +102,19 @@ label:
   part: Part
   selectTask: Select a task
   interval: Interval
-  remaining: Remaining
   range: Range
-  location: Location
   spentTime: Time spent
   description: Description
   cost: Cost
-  years: years
-  months: months
   days: days
-  qualifiedSamples: Qualified samples
-  excludedSamples: Excluded samples
-  sampleThreshold: Sample threshold
   dueIn: Due in
   overdueBy: Overdue by
   dueAt: Due at
   dueOn: Due on
   lastServiceEntry: Last service
-  lastService: Last service
   purchaseBaseline: Using purchase entry as baseline
-  trackedTasks: tracked tasks
-  servicesRecorded: services recorded
-  serviceHistory: Service history
-  expectedInterval: Expected interval
-  actualInterval: Actual interval
-  avgIntervalDistance: Avg. service gap
-  avgIntervalTime: Avg. time gap
-  source: Source
-  modelDefault: Model default
   bikeOverride: Set for this vehicle
-  notEnoughHistory: Not enough history
   notTracked: Not tracked
-  general: General
-  performanceOver: Overperforming
-  performanceUnder: Underperforming
-  partlyFilled: Partly filled, counts with the next full tank
-  measuringStarts: Measuring starts here
-  tooLittleToCompare: Too little fuel to compare
   performance:
     overperforming: Overperforming
     underperforming: Underperforming
@@ -129,38 +122,47 @@ label:
     not_enough_history: Not enough history
     not_tracked: Not tracked
     heading: Against the plan
-  units:
-    bikes: bikes
-    services: services
-    workshops: workshops
   workshop:
     workshop: Workshop
-    mine: Mine
     owner: Owner
     clients: Clients
     totalWorkTime: Total work time
     hours: h
   noneFound:
-    users: Can't find any users.
-    refuelings: Can't find any refuelings
-    maintenances: Can't find any maintenance entries.
+    refuelings: Can't find any refuellings.
+    maintenances: Can't find any services.
     workshops: Can't find any workshops.
-    clients: No clients yet.
-    bikes: Can't find any bikes.
+    bikes: Can't find any vehicles.
   username: Username
   password: Password
   repeatPassword: Repeat password
   rememberMe: Remember me
   date: Date
   datetime: Date
-  bike: Bike
+  bike: Vehicle
   year: Year
+  allYears: All years
+  pages: Pages
   dateFrom: From
   dateTo: To  
   odometer: Odometer
   distance: Distance
-  relativeMileage: Relative mileage
-  fuelQuantity: fuel quantity
+  fuel: Fuel
+  paid: Paid
+  sinceRefuelling: Since the last refuelling
+  sincePurchase: Since the purchase
+  pricePerLitre: per litre
+  perLitre: Per litre
+  vsAverage: Vs average
+  partlyFilled: partly filled
+  measuringStarts: measuring starts
+  tooLittleToCompare: too little fuel
+  today: Today
+  period: Period
+  allTab: All
+  commentAndMissing: Comment, missed refuelling
+  averageConsumptionUnit: l/100 km, average
+  latestConsumption: Consumption of the last tanks
   price: Price
   consumption: Consumption
   comment: Comment
@@ -172,18 +174,14 @@ label:
   model: Model
   picture: Picture
   fuelTankSize: Tank size
-  isTankFull: Full tank
-  isNotBreakingContinuum: No skipped refuelings 
+  isTankFull: Filled to the top
+  isNotBreakingContinuum: The refuelling before this one is recorded
   email: E-mail
-  actions: Actions
   firstname: Name
   lastname: Surname
   mobile: Mobile
   profilePicture: Profile picture
   isRoleAdmin: Administrator
-  currentVersion: Current version
-  cancel: Cancel
-  do-update: Update
   everyKm: Every (km)
   everyMonths: Every (months)
   planNotes: Notes
@@ -204,10 +202,7 @@ label:
   selectPlanSource: Select a template or a model
   planSourceTemplates: Templates
   planSourceModels: Plan of another model
-  planSwitchedOff: Switched off
   modelSays: "Model:"
-  usedInPlans: In plans
-  usedInHistory: In history
   newManufacturer: A new manufacturer
   newManufacturerName: Name of the new manufacturer
   modelName: Model
@@ -220,17 +215,12 @@ label:
   repeatsNot: Does not repeat
   everyYears: every year|every %count% years
   everyMonthsCount: every month|every %count% months
-  allVehicles: All vehicles
-  reminder: Reminder
-  due: Due
-  status: Status
   doneOn: Done on
-  totalOtherCosts: Other costs
   reminderCostsToDate: "Costs recorded with reminders:"
   vehicle: Vehicle
   chooseVehicle: Choose a vehicle
   reminderTitle: What to remember
-  dueAtOdometer: Due at (km)
+  dueAtOdometer: Due at odometer
   repeatEvery: Repeat every
   repeatUnit: Unit
   unit:
@@ -238,39 +228,42 @@ label:
     months: months
   warnDays: Warn (days before)
   nextDueOn: Next due on
-  nextDueAtOdometer: Next due at (km)
+  nextDueAtOdometer: Next due at
   reminderPreset:
     registration: Registration
     inspection: Technical inspection
     insurance: Insurance
     vignette: Vignette
-  costEur: Cost (€)
   emailReminders: Reminders
   emailMonthlyOverview: Monthly overview
   emailYearlyOverview: Yearly overview
   emailLanguage: Language of the emails
   clear: Clear
-  create:
-    maintenance: Create maintenance
-  save:
-    maintenance: Save maintenance
-  save_and_create_new: Save and add another
   current_password: Current password
   new_password: New password
   new_password_confirm: Repeat the new password
   oldPassword: Current password
   maintenanceTask: Tasks
-  unspecifiedCosts: Unspecified costs
+  unspecifiedCosts: Other costs
+  taskUse: "in plans: %plans%, in history: %history%"
   administrator: Administrator
   role: Role
   userDeleted: Deleted
 
-
 action:
+  close: Close
+  previousPage: Previous page
+  nextPage: Next page
+  showPeriod: Show
+  allWorkshops: All workshops
+  allUsers: All users
+  refuel: Refuel
+  choosePeriod: Choose a period
+  followAgain: Follow it again
   add:
-    bike: Add bike
-    refueling: Add refueling
-    maintenance: Add maintenance
+    bike: Add vehicle
+    refueling: Add refuelling
+    maintenance: Add service
     user: Add user
     task: Add task
     part: Add part
@@ -281,23 +274,24 @@ action:
     user: Delete user
     entry: Delete
     refueling: Delete this refuelling
-    maintenance: Delete this maintenance entry
+    maintenance: Delete this service
+    reminder: Delete this reminder
     bike: Delete this vehicle
     bikeConfirm: Delete the vehicle and everything recorded for it
-  show: Show
   edit: Edit
   sign_in: Sign in
-  login: Log in
   save: Save
+  saveService: Save service
+  anotherTask: Another task
+  remove: Remove
+  back: Back
+  saveRefuelling: Save refuelling
   locate: Refresh location
-  manageBikePlan: Bike service plan
   manageModelPlan: Model service plan
-  addBikeOverride: Add bike override
-  backToList: Back to list
+  addBikeOverride: Add a task for this vehicle
   back_to_list: Back to list
+  showOnMap: Show on the map
   cancel: Cancel
-  update:
-    check: Check for updates
   fillPlan: Add the missing tasks
   importCatalogue: Add standard parts and tasks
   removeFromPlan: Remove from the plan
@@ -307,8 +301,6 @@ action:
   markDone: Done
   logService: Log the service
   setAgain: Set again
-  showMore: Show %count% more
-  show_user: Show user
   restoreUser: Restore
 
 update:
@@ -362,53 +354,20 @@ update:
     cache: Clear the cache
 
 body:
-  dashboard:
-    summary: A clear workshop-style view of your bikes, service history, and day-to-day activity.
-    inventory: Current motorcycles prepared for the shop floor and ready for inspection.
-    sidebar: Start a new bike record and keep the workshop inventory current.
-    due: Service tasks and reminders that are overdue or due soon, on all your vehicles.
-    nothingDue: Nothing is due. Everything you follow is on schedule.
-    nothingFollowed: Nothing is being followed yet. Give a vehicle a model with a service plan, or add a reminder.
-  bikeIndex:
-    summary: A workshop-style bike register with mileage, fuel, and service context available at a glance.
-    inventory: Review each bike, open its detail page, or jump straight into refueling and maintenance work.
-    sidebar: Create a bike or register the next fuel stop without leaving the dashboard.
-    empty: Start the inventory with your first motorcycle and its workshop record.
-  workshopIndex:
-    summary: Workshops you belong to, with ownership and logged service time at a glance.
-    inventory: Open a workshop to review clients, bikes, and maintenance history recorded there.
-    sidebar: Return to the dashboard or open a workshop from the list to continue shop-floor work.
+  vehicle:
+    nothingFollowed: Nothing is being followed on this vehicle yet. Add a reminder, or set up its
+    noConsumption: Consumption shows once the tank has been filled to the top twice, with no refuelling skipped in between.
+    oneTank: This average comes from one tank only.
+    countedFromPurchase: No service is recorded yet, so it is counted from the purchase.
+  vehicles:
+    empty: You have no vehicles yet. Add the first one and start logging.
+    nothingFollowed: Nothing to follow yet
+    noEntries: Nothing is logged yet.
   workshopShow:
-    ownerSummary: Client bikes and maintenance logged against this workshop, with total time spent.
-    ownerSidebar: Review ownership, client count, and accumulated work time for this workshop.
-    clientInventory: Bikes and service entries recorded for this client at this workshop.
     noClients: No clients are linked to this workshop yet.
-    memberSummary: Your membership details for this workshop.
-    memberInventory: Basic workshop information available to members.
-    memberSidebar: Jump back to the workshop list or the main dashboard.
-  bikeShow:
-    summary: A workshop-ready bike file with fuel, maintenance, and service timing in one place.
-    statistics: Key running costs, refueling sample quality, and tracked service items.
-    parts: Part-by-part service history, interval adherence, and current performance against the service plan.
-    partSelector: Focus one part at a time to review its service trend, interval fit, and history.
-    upcoming: The next service events sorted by urgency, including due mileage and dates.
-    alerts: Overdue work and weak fuel statistics that need attention first.
-    serviceIntervals: Current service intervals with history pulled from recent maintenance entries.
-    refueling: Refuelling history. Consumption is measured from one full tank to the next.
-    maintenance: Workshop history, time spent, and costs recorded for this bike.
-    sidebar: Log fuel, add maintenance, or jump straight into the service schedule from here.
-    noAlerts: No active alerts. This bike is currently on schedule.
-    noUpcomingEvents: No service intervals are configured for this bike.
-    usingPurchaseBaseline: When a task has never been recorded, the purchase date or purchase odometer is used as the starting point.
-    refuelingPending: Consumption shows once the tank has been filled to the top twice, with no refuelling skipped in between.
-    refuelingSingleSample: Fuel averages are currently based on a single qualified full refueling.
-    noPartStats: No part-level service history is available yet.
-    noPartHistory: No maintenance entries have been recorded for this part yet.
   servicePlan:
-    bike: The model's plan as it applies to this vehicle. Change an interval, switch off what this vehicle does not have, or add tasks of its own.
-    bikeCurrent: The model's tasks together with this vehicle's own changes.
+    howToChange: Tap a task to change how often it is due on this vehicle.
     model: What is due how often on this model. Every vehicle of this model follows it unless its owner changes a line for that vehicle.
-    modelCurrent: The tasks of this model, grouped by part. Change the numbers and save the line.
     override: Follow a task that the model's plan does not have, on this vehicle only.
     empty: This plan has no tasks yet.
     emptyNoModel: This vehicle has no model, so it has no service plan. Add tasks of its own here, or keep it for the fuel log only.
@@ -416,14 +375,14 @@ body:
     taskMissing: Is the task not on the list?
     fill: Adds the tasks of a template or of another model that this plan does not have yet. Lines already here stay as they are.
     newModel: Add a model and give it a first service plan to correct afterwards.
-    switchedOff: Not followed on this vehicle.
     vehicle: The model decides which service plan this vehicle follows.
   delete:
     userModal: The user will no longer be able to sign in. Their vehicles and history are kept, and the account can be restored from the list of users.
     userConfirm: Delete the user %username%? They will no longer be able to sign in. Their vehicles and history are kept.
   admin:
-    catalogue: The parts and tasks that service plans and maintenance entries are made of.
+    catalogue: The parts and tasks that service plans and services are made of.
     servicePlans: What is due how often, per model. A new model can start from a template or from the plan of another model.
+    update: Check for a new version and install it.
   catalogue:
     intro: One list of parts and tasks for every model. A service plan only says how often a task is due.
     parts: A part or a task that is in use cannot be deleted; rename it instead.
@@ -434,9 +393,7 @@ body:
     task: A task can be put into the service plan of any model and logged on any vehicle.
   reminder:
     summary: "Things to remember that are not part of a service plan: registration, technical inspection, insurance, a vignette."
-    active: The most urgent first. Marking one done records the cost and moves it to its next date.
     empty: No reminders yet.
-    finished: Done and not due again. Their costs still count.
     confirmDelete: Delete this reminder? What was recorded for it, costs included, is deleted too.
     form: Due on a date, at an odometer reading, or at whichever of the two comes first.
     finishedEdit: This reminder is finished. Saving it makes it due again.
@@ -444,7 +401,6 @@ body:
     doneOnce: Record when it was done and what it cost. Without a next date the reminder is finished.
     emailHint: Get these by email
   notifications:
-    intro: Choose what BikeLog sends you by email. Everything is off until you switch it on.
     address: Emails go to
     changeAddress: Change the address in your profile
     notConfigured: This server is not set up to send email yet, so nothing is sent whatever you choose here.
@@ -455,16 +411,14 @@ body:
     deleted: These accounts cannot sign in. What they recorded is kept.
   maintenance:
     chooseVehicle: The tasks on offer and the odometer depend on the vehicle.
-    edit: The vehicle stays as recorded. What is due is worked out again from the corrected entry.
-    confirmDelete: Delete this maintenance entry and its tasks? What is due is worked out again without it.
+    confirmDelete: Delete this service and its tasks? What is due is worked out again without it.
   refueling:
-    edit: The vehicle and the place stay as recorded. Consumption is worked out again from the corrected values.
     confirmDelete: Delete this refuelling? The consumption of the one after it is worked out again.
   bike:
     edit: The picture is replaced only when you choose a new one.
     deleteWarning: "Deleting this vehicle also deletes everything recorded for it:"
     deleteRefuelings: "Refuellings: %number%"
-    deleteMaintenances: "Maintenance entries, with their tasks: %number%"
+    deleteMaintenances: "Services, with their tasks: %number%"
     deleteReminders: "Reminders, with what was recorded for them: %number%"
     deletePlan: The changes made to the service plan for this vehicle
     deleteFinal: This cannot be undone.
@@ -498,7 +452,7 @@ flash:
     componentInUse: This part still has tasks and cannot be deleted.
     componentDeleted: Part deleted.
     taskSaved: Task saved.
-    taskInUse: This task is used in a service plan or in the maintenance history and cannot be deleted.
+    taskInUse: This task is used in a service plan or in the history of services and cannot be deleted.
     taskDeleted: Task deleted.
   reminder:
     saved: Reminder saved.
@@ -518,33 +472,46 @@ flash:
     usernameTaken: This username is already used by another account. Deleted users keep their username.
   bike:
     saved: Vehicle added.
-    addFirst: Add a vehicle first; maintenance is always recorded on one.
+    addFirst: Add a vehicle first; a service is always recorded for one.
     updated: Vehicle updated.
     deleted: Vehicle deleted, with everything recorded for it.
   maintenance:
-    saved: Maintenance saved.
-    updated: Maintenance updated.
-    deleted: Maintenance deleted.
+    saved: Service saved.
+    updated: Service updated.
+    deleted: Service deleted.
   refueling:
     saved: Refuelling saved.
     savedWithConsumption: "Refuelling saved. This tank: %consumption% l/100 km."
     updated: Refuelling updated.
     deleted: Refuelling deleted.
+    vehicleFirst: Add a vehicle first; a refuelling belongs to one.
 
 status:
   ok: On schedule
   warning: Due soon
   overdue: Overdue
 
-
   
 menu:
+  vehicle:
+    overview: Overview
+    fuel: Fuel
+    services: Services
+    plan: Plan
+    details: Details
+  main: Main menu
   home: Home
-  admin: Administrator
-  user: User
-  logout: Logout
+  log: History
+  add: Add
+  account: My account
+  settings: Settings
+  language: Language
+  overview: Overview
+  admin: Administration
+  user: My details
+  logout: Sign out
   users: Users
-  bikes: Bikes
+  bikes: Vehicles
   workshops: Workshops
   updater: Updates
   catalogue: Parts and tasks
@@ -553,26 +520,36 @@ menu:
   notifications: Email notifications
 
 help:
- login: Login
+ user:
+  picture: A PNG or JPG picture of up to 4 MB. It is replaced only when you choose a new one.
+  oldPassword: The current password is needed to change the password or the username.
  formInvalidTitle: Fix the highlighted fields and try again.
  locationPending: Trying to attach your current location.
  locationReady: Current location attached.
  locationUnavailable: Current location is unavailable.
  locationUnsupported: Browser location is not available.
- refuelingSelectBike: Select a bike to enable live mileage assistance.
- refuelingCurrentOdometer: Current recorded odometer
- refuelingRelativeBaseline: Relative mileage baseline
- refuelingBaselineLastRefueling: last refueling
- refuelingBaselinePurchase: purchase odometer
- refuelingRelativeReady: Relative mileage adds to
- refuelingRelativeDisabled: Relative mileage is only available for entries on or after the latest refueling.
- refuelingRelativeDisabledContinuum: Relative mileage is disabled while skipped refuelings are allowed.
- refuelingOdometerMinimum: Minimum odometer for this entry
- refuelingOdometerValid: Odometer is in range. Minimum expected value
- refuelingOdometerTooLow: Odometer is too low for this bike. Minimum expected value
- refuelingTankFull: Untick this when you did not fill the tank to the top. Its litres are then counted together with the next full tank.
- refuelingContinuum: Keep continuity enabled when this entry belongs directly after the previous refueling.
+ refuelingContinuum: Untick it if you refuelled in between and did not record it. The consumption is then left out.
+ pump:
+   below: "below average %average%"
+   above: "above average %average%"
+   equal: the same as the average
+   partial: counts with the next full tank
+   notFull: "unknown, as the tank was not filled to the top"
+   little: too little fuel to compare
+   first: known at the next full tank
+   missing: unknown, as the refuelling before is missing
+   later: worked out when you save
+   tooLow: "At least %minimum% km."
+   place: location added
+ maintenance:
+   nothing: Tick at least one task, or enter other costs.
+   latest: "Latest odometer reading: %km% km"
+ fuel:
+   partlyFilled: Not filled to the top. Consumption is measured from one full tank to the next.
+   measuringStarts: The consumption is known at the next full tank.
+   tooLittleToCompare: "Counts towards the average, but is too little fuel to say much by itself."
  bike:
+   nickname: Can stay empty when you choose the model.
    model: The model supplies the service plan. Leave it empty for a vehicle you only keep a fuel log for.
  servicePlan:
    interval: Fill in kilometres, months, or both. With both, the task is due at whichever comes first.
@@ -597,8 +574,6 @@ help:
  emailMonthlyOverview: "In the first days of a month: distance, fuel and costs of the month before, and what is coming up."
  emailYearlyOverview: "In January: the same for the whole year before."
 
-Save: Save
-
 mail:
   open: Open BikeLog
   footer:
@@ -616,12 +591,12 @@ mail:
     intro: What you recorded in this period.
     allVehicles: All vehicles
     distance: Distance
-    refuelings: Refuelings
+    refuelings: Refuellings
     fuel: Fuel
     consumption: Consumption
     fuelCost: Fuel cost
-    maintenances: Maintenance entries
-    maintenanceCost: Maintenance cost
+    maintenances: Services
+    maintenanceCost: Cost of services
     otherCost: Other costs
     totalCost: Total cost
     previousMonth: The month before

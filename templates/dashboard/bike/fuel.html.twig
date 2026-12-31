@@ -1,0 +1,16 @@
+{% extends 'dashboard/bike/page.html.twig' %}
+
+{% block body_id 'bike_fuel' %}
+
+{% block vehicle %}
+<div class="list-head">
+    <h2>{{ 'title.refueling'|trans }}</h2>
+    {% if refuelings is not empty %}
+    <a href="{{ path('refueling_index', {bike: bike.id}) }}">{{ 'action.choosePeriod'|trans }}</a>
+    {% endif %}
+</div>
+{{ include('dashboard/refueling/_average.html.twig', {bike: bike}, with_context = false) }}
+{{ include('dashboard/bike/_fuel_note.html.twig', {fuel: bike.refuelingStatistics}, with_context = false) }}
+{{ include('dashboard/refueling/_table.html.twig', {bike: bike, refuelings: refuelings, months: months}, with_context = false) }}
+{{ knp_pagination_render(refuelings) }}
+{% endblock %}

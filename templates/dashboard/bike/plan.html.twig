@@ -1,0 +1,117 @@
+{% extends 'dashboard/bike/page.html.twig' %}
+
+{% block body_id 'bike_service_plan' %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('js/servicePlan/editor') }}
+{% endblock %}
+
+{% block vehicle %}
+<div class="columns">
+    <div class="plan">
+        <div class="list-head">
+            <h2>{{ 'title.servicePlan'|trans }}</h2>
+        </div>
+        {% if followed is empty and withoutInterval is empty and switchedOff is empty %}
+        <p class="empty-note">{{ (bike.model ? 'body.servicePlan.empty' : 'body.servicePlan.emptyNoModel')|trans }}</p>
+        {% else %}
+        <p class="fine-print">{{ 'body.servicePlan.howToChange'|trans }}</p>
+        <ul class="ledger">
+            {% for entry in followed|merge(withoutInterval) %}
+            {{ include('dashboard/bike/_plan_task.html.twig', {bike: bike, entry: entry, token: token}, with_context = false) }}
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if switchedOff is not empty %}
+        <div class="list-head">
+            <h2>{{ 'title.notFollowed'|trans }}</h2>
+        </div>
+        <ul class="ledger">
+            {% for entry in switchedOff %}
+            <li class="plan__off">
+                <span>{{ entry.task|localized }}</span>
+                <form method="post" action="{{ path('bike_plan_task', {id: bike.id, task: entry.task.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                    <button type="submit" name="action" value="reset" class="btn btn-sm btn-outline-secondary">{{ (entry.modelLine ? 'action.followAgain' : 'action.removeFromPlan')|trans }}</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+
+    <div>
+        <div class="list-head">
+            <h2>{{ 'title.changePlan'|trans }}</h2>
+        </div>
+        <ul class="ledger">
+            <li>
+                <details class="fold">
+                    <summary class="fold__head">
+                        <b>{{ 'action.addBikeOverride'|trans }}</b>
+                        <span class="fold__more">{{ 'body.servicePlan.override'|trans }}</span>
+                    </summary>
+                    <form method="post" action="{{ path('bike_plan_line_add', {id: bike.id}) }}" class="fold__body">
+                        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                        <div class="field">
+                            <label for="plan-add-task">{{ 'label.task'|trans }}</label>
+                            <select id="plan-add-task" name="task" class="form-control" required
+                                data-searchable-select="true"
+                                data-search-placeholder="{{ 'label.searchTasks'|trans }}"
+                                data-search-empty="{{ 'label.noMatchingTasks'|trans }}">
+                                {{ include('servicePlan/_task_options.html.twig', {taskGroups: availableTaskGroups}, with_context = false) }}
+                            </select>
+                        </div>
+                        {{ include('dashboard/bike/_plan_fields.html.twig', {id: 'plan-add', line: null}, with_context = false) }}
+                        <button type="submit" class="btn btn-vehicle">{{ 'action.addBikeOverride'|trans }}</button>
+                    </form>
+                </details>
+            </li>
+            <li>
+                <details class="fold">
+                    <summary class="fold__head">
+                        <b>{{ 'label.model'|trans }}: {{ bike.model ? (bike.model.manufacturer.name ~ ' ' ~ bike.model.name ~ ' ' ~ bike.model.alterName)|trim : 'label.noModel'|trans }}</b>
+                        <span class="fold__more">{{ 'body.servicePlan.vehicle'|trans }}</span>
+                    </summary>
+                    <form method="post" action="{{ path('bike_vehicle', {id: bike.id}) }}" class="fold__body">
+                        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                        <div class="field">
+                            <label for="vehicle-kind">{{ 'label.vehicleKind'|trans }}</label>
+                            <select id="vehicle-kind" name="kind" class="form-control">
+                                {% for kind in kinds %}
+                                <option value="{{ kind }}"{% if kind == bike.kind %} selected{% endif %}>{{ ('label.kind.' ~ kind)|trans }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="vehicle-model">{{ 'label.model'|trans }}</label>
+                            <select id="vehicle-model" name="model" class="form-control">
+                                <option value="">{{ 'label.noModel'|trans }}</option>
+                                {% set currentManufacturer = null %}
+                                {% for availableModel in availableModels %}
+                                    {% if availableModel.manufacturer.id != currentManufacturer %}
+                                        {% if currentManufacturer is not null %}</optgroup>{% endif %}
+                                        <optgroup label="{{ availableModel.manufacturer.name }}">
+                                        {% set currentManufacturer = availableModel.manufacturer.id %}
+                                    {% endif %}
+                                    <option value="{{ availableModel.id }}"{% if bike.model and availableModel.id == bike.model.id %} selected{% endif %}>
+                                        {{ availableModel.name }} {{ availableModel.alterName }}
+                                    </option>
+                                {% endfor %}
+                                {% if currentManufacturer is not null %}</optgroup>{% endif %}
+                            </select>
+                            <small class="form-text">{{ 'help.bike.model'|trans }}</small>
+                        </div>
+                        <button type="submit" class="btn btn-vehicle">{{ 'action.save'|trans }}</button>
+                    </form>
+                </details>
+            </li>
+            {% if is_granted('ROLE_ADMIN') and bike.model %}
+            <li><a class="fold__link" href="{{ path('admin_model_service_plan', {id: bike.model.id}) }}">{{ 'action.manageModelPlan'|trans }}</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

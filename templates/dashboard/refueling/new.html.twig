@@ -1,27 +1,17 @@
 {% extends 'dashboard/layout.html.twig' %}
 
-{% block body_id 'title.new.refueling' %}
+{% block body_id 'refueling_new' %}
+{% block body_class 'has-action' %}
 
 {% block main %}
-    <section class="page-shell">
-        <h1 class="page-shell__title">{{ 'title.new.refueling'|trans }}</h1>
-
-        {{ include('dashboard/refueling/_form.html.twig', {
-            form: form,
-            button_label: 'action.save'|trans,
-            include_save_and_create_new: true,
-            include_back_to_home_link: true,
-        }, with_context = false) }}
-    </section>
-
-{% endblock %}
-
-{% block sidebar %}
-    {{ parent() }}
-
+    {{ include('dashboard/refueling/_form.html.twig', {
+        form: form,
+        title: 'title.new.refueling'|trans,
+        back_url: path('refueling_index'),
+    }, with_context = false) }}
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
-    {{ encore_entry_script_tags('js/refueling/new') }}  
+    {{ encore_entry_script_tags('js/refueling/new') }}
 {% endblock %}

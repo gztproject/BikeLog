@@ -1,3 +1,5 @@
+const { endOfDay, parseDay, startOfDay } = require('../days');
+
 function parseOptionalInteger(value) {
     if (value === null || value === undefined || value === '') {
         return undefined;
@@ -20,6 +22,24 @@ function parseFilterState(search = '') {
     };
 }
 
+// What a year comes to in the address.
+function periodOfYear(year) {
+    return year === '' ? {} : { year, dateFrom: startOfDay(`${year}-01-01`), dateTo: endOfDay(`${year}-12-31`) };
+}
+
+// The same for two typed days, of which either can be left out; false when one of them is not a day. The later one can come first.
+function periodOfDays(from, to) {
+    let [first, last] = [from, to].map((text) => (text.trim() === '' ? undefined : parseDay(text)));
+    if (first === null || last === null) {
+        return false;
+    }
+    if (first && last && first > last) {
+        [first, last] = [last, first];
+    }
+
+    return { dateFrom: first && startOfDay(first), dateTo: last && endOfDay(last) };
+}
+
 function buildFilterUrl(currentHref, updates = {}) {
     const url = new URL(currentHref, 'http://localhost');
 
@@ -40,4 +60,6 @@ function buildFilterUrl(currentHref, updates = {}) {
 module.exports = {
     buildFilterUrl,
     parseFilterState,
+    periodOfDays,
+    periodOfYear,
 };

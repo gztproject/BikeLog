@@ -10,14 +10,14 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
-use App\Form\Type\DateTimePickerType;
+use App\Form\Type\DayType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use App\Entity\Bike\Bike;
+use App\Refueling\PumpFigures;
 use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Repository\Bike\BikeRepository;
 use App\Entity\User\User;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
-use DateTimeInterface;
 
 class RefuelingType extends AbstractType {
 	/**
@@ -34,38 +34,24 @@ class RefuelingType extends AbstractType {
 	 * @param array $options
 	 */
 	public function buildForm(FormBuilderInterface $builder, array $options) {
-		$builder->add ( 'datetime', DateTimePickerType::class, [ 
-				'label' => 'label.datetime',
-				'widget' => 'single_text',
-				'format' => DateTimePickerType::FORMAT,
-				'html5' => false,
-				'attr' => [
-						'placeholder' => DateTimePickerType::PLACEHOLDER,
-						'autocomplete' => 'off'
-				]
+		$builder->add ( 'datetime', DayType::class, [
+				'label' => 'label.datetime'
 		] )->add ( 'odometer', NumberType::class, [ 
 				'label' => 'label.odometer',
 				'attr' => [
-						'min' => 0,
-						'step' => 1,
 						'inputmode' => 'numeric',
-						'placeholder' => '0',
-						'data-refueling-role' => 'odometer'
+						'placeholder' => '0'
 				]
 		] )->add ( 'fuelQuantity', NumberType::class, [ 
-				'label' => 'label.fuelQuantity',
+				'label' => 'label.fuel',
 				'attr' => [
-						'min' => 0,
-						'step' => '0.01',
 						'inputmode' => 'decimal',
 						'placeholder' => '0.00'
 				]
 		] )->add ( 'price', NumberType::class, [ 
-				'label' => 'label.price',
+				'label' => 'label.paid',
 				'scale' => 2,
 				'attr' => [
-						'min' => 0,
-						'step' => '0.01',
 						'inputmode' => 'decimal',
 						'placeholder' => '0.00'
 				]
@@ -98,19 +84,9 @@ class RefuelingType extends AbstractType {
 				'choice_label' => 'name',
 				'expanded' => false,
 				'multiple' => false,
-				'attr' => [
-						'data-refueling-role' => 'bike'
+				'choice_attr' => static fn (Bike $bike): array => [
+						'data-figures' => json_encode ( PumpFigures::forNew ( $bike ), JSON_THROW_ON_ERROR )
 				],
-				'choice_attr' => function (Bike $bike) {
-					$lastRefueling = $bike->getLastRefueling ();
-					return [
-							'data-bike-name' => $bike->getName (),
-							'data-current-odometer' => $bike->getOdometer (),
-							'data-purchase-odometer' => $bike->getPurchaseOdometer (),
-							'data-last-refueling-odometer' => $lastRefueling != null ? $lastRefueling->getOdometer () : '',
-							'data-last-refueling-date' => $lastRefueling != null ? $lastRefueling->getDate ()->format ( DateTimeInterface::ATOM ) : ''
-					];
-				},
 				'query_builder' => function (BikeRepository $repository) use ($options) {
 					$qb = $repository->createQueryBuilder ( 'b' );
 					// the function returns a QueryBuilder object

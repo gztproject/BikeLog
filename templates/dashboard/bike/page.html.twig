@@ -1,0 +1,29 @@
+{#
+    Every page about one vehicle: its cover, in its colour, with the five pages as tabs, and one of them below it.
+    Expects bike. A page fills the block vehicle.
+#}
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block main %}
+<section class="vehicle" data-vehicle="{{ bike.colour }}">
+    <header class="cover">
+        <div class="cover__words">
+            <h1 class="cover__name">{{ bike.name }}</h1>
+            <p class="cover__odometer"><b>{{ bike.odometer|number_format }}</b> km</p>
+        </div>
+        <div class="cover__picture">{{ include('dashboard/bike/_picture.html.twig', {bike: bike}, with_context = false) }}</div>
+        <nav class="cover__tabs" aria-label="{{ bike.name }}">
+            {% for page, text in {
+                bike_show: 'menu.vehicle.overview',
+                bike_fuel: 'menu.vehicle.fuel',
+                bike_services: 'menu.vehicle.services',
+                bike_service_plan: 'menu.vehicle.plan',
+                bike_details: 'menu.vehicle.details',
+            } %}
+            <a class="cover__tab" href="{{ path(page, {id: bike.id}) }}"{% if app.request.attributes.get('_route') == page %} aria-current="page"{% endif %}>{{ text|trans }}</a>
+            {% endfor %}
+        </nav>
+    </header>
+    {% block vehicle %}{% endblock %}
+</section>
+{% endblock %}

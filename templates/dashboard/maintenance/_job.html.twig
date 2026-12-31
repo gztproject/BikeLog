@@ -1,0 +1,25 @@
+{#
+    One task on the form of a service: ticked when it was done, and then what it cost.
+    Expects row, of App\Log\TaskChecklist, and name, of the list of tasks in the form.
+#}
+{% set field = row.field %}
+{% set base = name ~ '[' ~ row.place ~ ']' %}
+{% set wrong = field and field.cost.vars.errors|length > 0 %}
+<li class="job{{ wrong ? ' job--wrong' }}">
+    <label class="job__what">
+        <input type="checkbox" class="tick" data-job name="{{ base }}[task]" value="{{ row.task.id }}"{% if field %} checked{% endif %}>
+        <span class="job__name">
+            <b>{{ row.task|localized }}</b>
+            {% if row.due %}{{ include('due/_plate.html.twig', {item: row.due}, with_context = false) }}{% endif %}
+        </span>
+    </label>
+    <div class="job__cost">
+        <div class="field__input">
+            <input type="text" class="form-control" data-cost inputmode="decimal" autocomplete="off" placeholder="0.00"
+                name="{{ base }}[cost]" value="{{ field ? field.cost.vars.value }}" aria-label="{{ 'label.cost'|trans }}, {{ row.task|localized }}"
+                {%- if wrong %} aria-invalid="true"{% endif %}{% if not field %} disabled{% endif %}>
+            <span class="field__unit">€</span>
+        </div>
+    </div>
+    {% if wrong %}<div class="form-error-list">{{ form_errors(field.cost) }}</div>{% endif %}
+</li>

@@ -9,8 +9,6 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
-use App\Entity\Bike\Bike;
 use App\Catalogue\LocalizedCatalogue;
 
 class MaintenanceTaskType extends AbstractType {
@@ -25,17 +23,13 @@ class MaintenanceTaskType extends AbstractType {
 				'choice_label' => fn (Task $task): string => $this->catalogue->name ( $task ),
 				'group_by' => fn (Task $task): string => $this->catalogue->groupName ( $task ),
 				'choice_translation_domain' => false,
-				'expanded' => false,
-				'multiple' => false,
-				'label' => false,
-				'attr' => [
-						'class' => 'form-control'
-				]
+				'placeholder' => 'label.selectTask',
+				'label' => false
 		] )->add ( 'cost', NumberType::class, [
 				'label' => false,
+				'required' => false,
 				'scale' => 2,
 				'attr' => [
-						'class' => 'costInput',
 						'min' => 0,
 						'step' => '0.01',
 						'inputmode' => 'decimal',
@@ -46,8 +40,7 @@ class MaintenanceTaskType extends AbstractType {
 
 	public function configureOptions(OptionsResolver $resolver) {
 		$resolver->setDefaults ( array (
-				'data_class' => CreateMaintenanceTaskCommand::class,
-				'bike' => Bike::class
+				'data_class' => CreateMaintenanceTaskCommand::class
 		) );
 	}
 }

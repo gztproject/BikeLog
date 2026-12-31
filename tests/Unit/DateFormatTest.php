@@ -2,6 +2,7 @@
 
 namespace App\Tests\Unit;
 
+use App\Form\Type\DayType;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Yaml;
@@ -38,24 +39,22 @@ class DateFormatTest extends TestCase
         self::assertSame([], $own, 'Write {{ day|date }} and leave the format out.');
     }
 
-    public function testFormsAndTheCalendarUseTheSameFormat(): void
+    /**
+     * tests/js/common/days.test.cjs holds the calendar to the same format.
+     */
+    public function testEveryDateInAFormIsADayField(): void
     {
-        $project = dirname(__DIR__, 2);
-        $calendar = (string) file_get_contents($project.'/assets/js/common/dateTimePickerOptions.js');
-        $field = (string) file_get_contents($project.'/src/Form/Type/DateTimePickerType.php');
-
-        self::assertStringContainsString("const DATE_FORMAT = 'D. M. YYYY';", $calendar);
-        self::assertStringContainsString("public const FORMAT = 'd. M. yyyy';", $field);
+        self::assertSame('d. M. yyyy', DayType::FORMAT);
 
         $own = [];
-        foreach ((new Finder())->files()->in([$project.'/src/Form', $project.'/assets/js'])->name(['*.php', '*.js']) as $file) {
-            if (preg_match('/[\'"]format[\'"]?\s*(?:=>|:)\s*[\'"][^\'"]*[dDmM][^\'"]*[\'"]/', $file->getContents(), $match)) {
-                $own[] = $file->getRelativePathname().': '.$match[0];
-            }
-            if (preg_match('/format:\s*[\'"](?!YYYY[\'"])[^\'"]+[\'"]/', $file->getContents(), $match)) {
+        $checked = 0;
+        foreach ((new Finder())->files()->in(dirname(__DIR__, 2).'/src/Form')->notPath('Type/DayType.php')->name('*.php') as $file) {
+            ++$checked;
+            if (preg_match('/\\b(?:DateType|DateTimeType|BirthdayType)::class|[\'"]format[\'"]\s*=>/', $file->getContents(), $match)) {
                 $own[] = $file->getRelativePathname().': '.$match[0];
             }
         }
-        self::assertSame([], $own, 'A date field takes its format from DateTimePickerType::FORMAT, a calendar from DATE_FORMAT.');
+        self::assertGreaterThan(5, $checked);
+        self::assertSame([], $own, 'Use DayType, which knows how a date is written and brings the calendar.');
     }
 }

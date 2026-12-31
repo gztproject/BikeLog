@@ -1,0 +1,2 @@
+{# "Overdue" or "due soon" as the plates of the app show it: red-edged or yellow. Expects status. #}
+<span style="display:inline-block;padding:1px 8px;font-size:14px;font-weight:bold;border-radius:5px;{{ status == 'overdue' ? 'background:#ffffff;border:2px solid #c20f2b;color:#b30d27;' : 'background:#ffcc00;border:2px solid #1d1b22;color:#1d1b22;' }}">{{ ('status.' ~ status)|trans }}</span>

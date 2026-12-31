@@ -1,61 +1,57 @@
 {% extends 'dashboard/layout.html.twig' %}
 
 {% block body_id 'reminder_form' %}
+{% block body_class 'has-action' %}
 
 {% block main %}
-<section class="page-shell reminder-page">
-    <div class="dashboard-page__header">
-        <div>
-            <span class="dashboard-page__eyebrow">{{ 'title.reminders'|trans }}</span>
-            <h1 class="page-shell__title">{{ reminder ? 'title.edit.reminder'|trans : 'title.new.reminder'|trans }}</h1>
-            <p class="dashboard-page__intro">{{ 'body.reminder.form'|trans }}</p>
-        </div>
-        <div class="dashboard-page__header-actions">
-            <a href="{{ path('reminder_index') }}" class="btn btn-outline-secondary">
-                <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'title.reminders'|trans }}
-            </a>
-        </div>
-    </div>
+{% set bike = reminder ? reminder.bike : form.bike.vars.data %}
+<div class="reminder-page">
+{{ form_start(form, {attr: {class: 'entry', autocomplete: 'off', 'data-vehicle': bike ? bike.colour : false}}) }}
+    {{ include('form/_head.html.twig', {
+        title: (reminder ? 'title.edit.reminder' : 'title.new.reminder')|trans,
+        vehicle: bike ? bike.name,
+        back_url: path('reminder_index'),
+    }, with_context = false) }}
+    {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
+    {% if reminder and not reminder.active %}
+    <p class="empty-note">{{ 'body.reminder.finishedEdit'|trans }}</p>
+    {% endif %}
 
-    <section class="inventory-panel">
-        <div class="form-section">
-            {% if reminder and not reminder.active %}
-                <p class="alert alert-info">{{ 'body.reminder.finishedEdit'|trans }}</p>
-            {% endif %}
-            {{ form_start(form, {'attr': {'class': 'service-plan-form reminder-form'}}) }}
-            {{ form_errors(form) }}
-            <div class="form-row">
-                <div class="col-md-5">{{ form_row(form.bike) }}</div>
-                <div class="col-md-7">{{ form_row(form.title) }}</div>
-            </div>
+    <div class="narrow">
+        <p class="fine-print">{{ 'body.reminder.form'|trans }}</p>
+        <div class="fields">
+            {{ form_row(form.title, {wide: true}) }}
+            {{ form_row(form.bike, {wide: true}) }}
+            {{ form_row(form.dueDate) }}
+            {{ form_row(form.dueOdometer, {unit: 'km'}) }}
+            {{ form_row(form.repeatEvery) }}
+            {{ form_row(form.repeatUnit) }}
+            {{ form_row(form.warnDays, {wide: true}) }}
+            {{ form_row(form.notes, {wide: true}) }}
             <datalist id="reminder-titles">
-                {% for key in suggestedTitles|default([]) %}
-                    <option value="{{ key|trans }}"></option>
+                {% for key in suggestedTitles %}
+                <option value="{{ key|trans }}"></option>
                 {% endfor %}
             </datalist>
-            <div class="form-row">
-                <div class="col-md-4">{{ form_row(form.dueDate) }}</div>
-                <div class="col-md-4">{{ form_row(form.dueOdometer) }}</div>
-                <div class="col-md-4">{{ form_row(form.warnDays) }}</div>
-            </div>
-            <div class="form-row">
-                <div class="col-md-4">{{ form_row(form.repeatEvery) }}</div>
-                <div class="col-md-4">{{ form_row(form.repeatUnit) }}</div>
-            </div>
-            {{ form_row(form.notes) }}
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fa fa-save" aria-hidden="true"></i> {{ 'action.save'|trans }}
-                </button>
-                <a href="{{ path('reminder_index') }}" class="btn btn-link">{{ 'action.cancel'|trans }}</a>
-            </div>
-            {{ form_end(form) }}
         </div>
-    </section>
-</section>
-{% endblock %}
+        <div class="entry__save">
+            <button type="submit" class="btn {{ bike ? 'btn-vehicle' : 'btn-primary' }}">{{ 'action.save'|trans }}</button>
+        </div>
+    </div>
+{{ form_end(form) }}
 
-{% block javascripts %}
-    {{ parent() }}
-    {{ encore_entry_script_tags('js/common/datePicker') }}
+{% if reminder %}
+<div class="page-actions" data-vehicle="{{ bike.colour }}">
+    {% if reminder.active %}
+    <a class="btn btn-outline-secondary" href="{{ path('reminder_done', {id: reminder.id}) }}">{{ 'action.markDone'|trans }}</a>
+    {% endif %}
+    {{ include('dashboard/_delete_entry.html.twig', {
+        action: path('reminder_delete', {id: reminder.id}),
+        token: token,
+        confirm: 'body.reminder.confirmDelete'|trans,
+        label: 'action.delete.reminder'|trans,
+    }, with_context = false) }}
+</div>
+{% endif %}
+</div>
 {% endblock %}

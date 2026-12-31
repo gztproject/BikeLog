@@ -68,7 +68,6 @@ class CatalogueController extends AbstractController
         return $this->render('admin/catalogue/index.html.twig', [
             'groups' => array_values($groups),
             'generalTasks' => $general,
-            'taskCount' => count($this->catalogue->getSortedTasks()),
             'token' => self::TOKEN,
         ]);
     }
@@ -118,6 +117,7 @@ class CatalogueController extends AbstractController
         return $this->render('admin/catalogue/component.html.twig', [
             'form' => $form->createView(),
             'component' => null,
+            'token' => self::TOKEN,
         ]);
     }
 
@@ -139,6 +139,7 @@ class CatalogueController extends AbstractController
         return $this->render('admin/catalogue/component.html.twig', [
             'form' => $form->createView(),
             'component' => $component,
+            'token' => self::TOKEN,
         ]);
     }
 
@@ -187,11 +188,13 @@ class CatalogueController extends AbstractController
         return $this->render('admin/catalogue/task.html.twig', [
             'form' => $form->createView(),
             'task' => null,
+            'inUse' => false,
+            'token' => self::TOKEN,
         ]);
     }
 
     #[Route('/task/{id<' . self::UUID . '>}', methods: ['GET', 'POST'], name: 'admin_catalogue_task_edit')]
-    public function editTask(Request $request, Task $task, TaskRepository $tasks): Response
+    public function editTask(Request $request, Task $task, TaskRepository $tasks, PlanLineRepository $planLines): Response
     {
         $command = UpdateTaskCommand::fromTask($task);
         $form = $this->createForm(TaskType::class, $command);
@@ -208,6 +211,8 @@ class CatalogueController extends AbstractController
         return $this->render('admin/catalogue/task.html.twig', [
             'form' => $form->createView(),
             'task' => $task,
+            'inUse' => $this->isInUse($task, $tasks, $planLines),
+            'token' => self::TOKEN,
         ]);
     }
 
@@ -216,8 +221,7 @@ class CatalogueController extends AbstractController
     {
         $this->checkToken($request);
 
-        $historyUse = $tasks->countMaintenanceUseByTask()[$task->getId()->toString()] ?? 0;
-        if ($historyUse > 0 || $planLines->countForTask($task) > 0) {
+        if ($this->isInUse($task, $tasks, $planLines)) {
             // Deleting it would take it out of somebody's history or plan.
             $this->addFlash('warning', 'flash.catalogue.taskInUse');
         } else {
@@ -227,6 +231,14 @@ class CatalogueController extends AbstractController
         }
 
         return $this->redirectToRoute('admin_catalogue');
+    }
+
+    /**
+     * Whether a task is in somebody's history or in a service plan, so it has to stay.
+     */
+    private function isInUse(Task $task, TaskRepository $tasks, PlanLineRepository $planLines): bool
+    {
+        return ($tasks->countMaintenanceUseByTask()[$task->getId()->toString()] ?? 0) > 0 || $planLines->countForTask($task) > 0;
     }
 
     /**

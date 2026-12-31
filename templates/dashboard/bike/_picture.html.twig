@@ -1,0 +1,28 @@
+{#
+    The photo of a vehicle, or a drawing of one of its kind. Expects bike. It says nothing that the name beside it does
+    not say, so it is left out when a page is read out.
+#}
+{% if bike.hasPicture %}
+<img class="photo" src="{{ asset(bike.pictureFilename) }}" alt="">
+{% else %}
+<svg class="art" viewBox="0 0 320 178" aria-hidden="true" focusable="false">
+    {% if bike.kind == 'car' %}
+        <path d="M26 126c-4-26 0-58 8-80 4-10 12-14 24-14h110c14 0 24 4 34 14l28 32c28 4 48 10 58 20 6 8 8 20 6 32l-8 10H34z" class="art__body"/>
+        <path d="M26 126c-1-8-1-16 0-24h267c3 9 3 18 1 28l-8 10H34z" fill="#000" opacity=".16"/>
+        <path d="M48 46h50v34H40c2-14 4-26 8-34zM106 46h54v34h-54zM168 46c12 0 20 4 26 10l22 24h-48z" class="art__glass"/>
+        <path d="M102 40v98M164 40v98" stroke="#000" stroke-width="2" opacity=".28"/><path d="M114 92h14M176 92h14" stroke="#000" stroke-width="4" stroke-linecap="round" opacity=".4"/>
+        <path d="M262 94c12 2 22 6 28 12l-20 2z" fill="#fff"/><path d="M28 88h8v18h-9z" fill="#fff" opacity=".7"/>
+        <circle cx="82" cy="138" r="33" class="art__part"/><circle cx="238" cy="138" r="33" class="art__part"/><circle class="art__tyre" cx="82" cy="142" r="27"/><circle class="art__rim" cx="82" cy="142" r="18.4"/><circle class="art__tyre" cx="82" cy="142" r="15.1" opacity=".55"/><circle class="art__rim" cx="82" cy="142" r="4.3"/><circle class="art__tyre" cx="238" cy="142" r="27"/><circle class="art__rim" cx="238" cy="142" r="18.4"/><circle class="art__tyre" cx="238" cy="142" r="15.1" opacity=".55"/><circle class="art__rim" cx="238" cy="142" r="4.3"/>
+    {% else %}
+        <circle class="art__tyre" cx="70" cy="134" r="37"/><circle class="art__rim" cx="70" cy="134" r="25.2"/><circle class="art__tyre" cx="70" cy="134" r="20.7" opacity=".55"/><circle class="art__rim" cx="70" cy="134" r="5.9"/><circle class="art__tyre" cx="252" cy="134" r="37"/><circle class="art__rim" cx="252" cy="134" r="25.2"/><circle class="art__tyre" cx="252" cy="134" r="20.7" opacity=".55"/><circle class="art__rim" cx="252" cy="134" r="5.9"/>
+        <path d="M70 134 138 112l4 14-68 14z" class="art__part"/><path d="M104 128h70l10 8-6 8h-62l-16-6z" class="art__rim"/>
+        <path d="M128 92h62l8 30-18 18h-44l-12-20z" class="art__part"/><path d="M138 100h40M136 110h46M138 120h44" class="art__line art__line--rim" stroke-width="3" opacity=".5"/>
+        <path d="m207 58 45 76" class="art__line art__line--rim" stroke-width="8" stroke-linecap="round"/>
+        <path d="M52 64c22-4 46 2 74 12l12 14c-26 4-46 0-62-12z" class="art__part"/>
+        <path d="M124 76c10-16 34-24 58-22 14 2 22 8 26 18l-10 26c-22 6-50 4-68-6z" class="art__body"/>
+        <path d="M186 56c16-6 32-2 44 12l6 14-18 2-16 30-16-14z" class="art__body"/><path d="M186 56c16-6 32-2 44 12l-32 8z" fill="#fff" opacity=".22"/>
+        <path d="m200 54-8-32c12 2 26 16 34 36z" class="art__glass"/><path d="m196 52-24-10" class="art__line art__line--part" stroke-width="6" stroke-linecap="round"/>
+        <path d="m224 74 13 3-3 9-12-2z" fill="#fff"/><path d="M216 108c16-10 48-14 66 2l-8 4c-18-8-38-6-54 2z" class="art__body"/>
+    {% endif %}
+</svg>
+{% endif %}

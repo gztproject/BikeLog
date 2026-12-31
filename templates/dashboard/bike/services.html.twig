@@ -1,0 +1,20 @@
+{% extends 'dashboard/bike/page.html.twig' %}
+
+{% block body_id 'bike_services' %}
+
+{% block vehicle %}
+<div class="list-head">
+    <h2>{{ 'title.maintenance'|trans }}</h2>
+    <a class="btn btn-vehicle" href="{{ path('maintenance_new_id', {id: bike.id}) }}">{{ 'action.add.maintenance'|trans }}</a>
+</div>
+{{ include('dashboard/maintenance/_table.html.twig', {bike: bike, maintenances: maintenances, years: years}, with_context = false) }}
+{{ knp_pagination_render(maintenances) }}
+
+{% set parts = bike.componentStatistics %}
+{% if parts is not empty %}
+<div class="list-head">
+    <h2>{{ 'title.parts'|trans }}</h2>
+</div>
+{{ include('dashboard/bike/_parts.html.twig', {parts: parts}, with_context = false) }}
+{% endif %}
+{% endblock %}

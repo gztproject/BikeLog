@@ -43,13 +43,13 @@ class OverviewEmailTest extends NotificationTestCase
         self::assertStringContainsString("Berlingo\n", $text);
         // 10,000 at the start, 10,950 at the last entry of the month.
         self::assertStringContainsString('Distance: 950 km', $text);
-        self::assertStringContainsString('Refuelings: 2', $text);
+        self::assertStringContainsString('Refuellings: 2', $text);
         self::assertStringContainsString('Fuel: 50.00 l', $text);
         // Only the second fill-up has a distance to measure against: 20 l over 400 km.
         self::assertStringContainsString('Consumption: 5.00 l/100 km', $text);
         self::assertStringContainsString("Fuel cost: 75.50\u{00A0}€", $text);
-        self::assertStringContainsString('Maintenance entries: 1', $text);
-        self::assertStringContainsString("Maintenance cost: 10.00\u{00A0}€", $text);
+        self::assertStringContainsString('Services: 1', $text);
+        self::assertStringContainsString("Cost of services: 10.00\u{00A0}€", $text);
         self::assertStringContainsString("Other costs: 38.50\u{00A0}€", $text);
         self::assertStringContainsString("Total cost: 124.00\u{00A0}€", $text);
         self::assertStringNotContainsString('All vehicles', $text, 'One vehicle needs no sum.');
@@ -204,7 +204,7 @@ class OverviewEmailTest extends NotificationTestCase
         self::assertSame('BikeLog: '.$year.' in figures', $mails[0]->getSubject());
         $text = (string) $mails[0]->getTextBody();
         self::assertStringContainsString('Distance: 9,500 km', $text);
-        self::assertStringContainsString('Refuelings: 2', $text);
+        self::assertStringContainsString('Refuellings: 2', $text);
         self::assertStringContainsString("Total cost: 130.00\u{00A0}€", $text);
         self::assertSame(['yearly '.$year], $this->recorded('rider'));
 

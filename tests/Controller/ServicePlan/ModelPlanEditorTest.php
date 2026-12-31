@@ -54,7 +54,7 @@ class ModelPlanEditorTest extends CatalogueWebTestCase
         $admin = $this->browser('admin');
         $crawler = $admin->request('GET', $base.'?_locale=en');
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('This plan has no tasks yet.', $crawler->filter('.service-plan-page__main')->text());
+        self::assertStringContainsString('This plan has no tasks yet.', $crawler->filter('.model-plan')->text());
         $token = $crawler->filter('input[name="_token"]')->first()->attr('value');
 
         $admin->request('POST', $base.'/line', ['_token' => $token, 'task' => $oil->getId()->toString(), 'distance' => '6 000', 'months' => '12', 'notes' => '10W-40']);
@@ -93,9 +93,9 @@ class ModelPlanEditorTest extends CatalogueWebTestCase
         $oilLine = $this->reload(PlanLine::class, $oilLine);
         self::assertSame([8000, null, ''], [$oilLine->getDistance(), $oilLine->getMonths(), $oilLine->getNotes()]);
 
-        $page = $admin->request('GET', $base)->filter('.service-plan-page__main')->text();
+        $page = $admin->request('GET', $base)->filter('.model-plan')->text();
         self::assertStringContainsString('Replace engine oil', $page);
-        self::assertStringContainsString('2 tracked tasks', $page);
+        self::assertStringContainsString('Lubricate chain', $page);
 
         $admin->request('POST', $lineUrl.'/delete', ['_token' => $token]);
         self::assertSame(['Task removed from the plan.'], $this->flashes($admin));
@@ -129,7 +129,7 @@ class ModelPlanEditorTest extends CatalogueWebTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('Motorcycle with chain drive', $crawler->filter('#new_model_planSource')->text());
 
-        $admin->submit($crawler->filter('form.service-plan-form')->form([
+        $admin->submit($crawler->filter('form.model-form')->form([
             'new_model[manufacturerName]' => 'Suzuki',
             'new_model[name]' => 'SV650',
             'new_model[alterName]' => '',
@@ -166,7 +166,7 @@ class ModelPlanEditorTest extends CatalogueWebTestCase
 
         $admin = $this->browser('admin');
         $crawler = $admin->request('GET', '/admin/model/new?_locale=en');
-        $admin->submit($crawler->filter('form.service-plan-form')->form([
+        $admin->submit($crawler->filter('form.model-form')->form([
             'new_model[manufacturer]' => $source->getManufacturer()->getId()->toString(),
             'new_model[name]' => 'XV750',
             'new_model[planSource]' => 'model:'.$source->getId(),
@@ -196,13 +196,13 @@ class ModelPlanEditorTest extends CatalogueWebTestCase
         $admin = $this->browser('admin');
         $crawler = $admin->request('GET', '/admin/model/new?_locale=en');
 
-        $crawler = $admin->submit($crawler->filter('form.service-plan-form')->form([
+        $crawler = $admin->submit($crawler->filter('form.model-form')->form([
             'new_model[name]' => 'SV650',
             'new_model[yearFrom]' => '2005',
             'new_model[yearTo]' => '1999',
         ]));
         self::assertResponseIsSuccessful();
-        $form = $crawler->filter('form.service-plan-form')->text();
+        $form = $crawler->filter('form.model-form')->text();
         self::assertStringContainsString('Choose a manufacturer or enter the name of a new one.', $form);
         self::assertStringContainsString('The last year cannot be before the first.', $form);
         self::assertCount(0, $this->entityManager()->getRepository(Model::class)->findAll());
