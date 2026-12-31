@@ -55,6 +55,29 @@ $btn-font-weight: 600;
     --theme-over-edge: #c20f2b;
     --theme-on-over: #b30d27;
 
+    // Each vehicle has one of these: as a ground under white, and as text on the ground of the page.
+    --theme-vehicle-1: #436cc8;
+    --theme-vehicle-2: #620054;
+    --theme-vehicle-3: #8a6d2c;
+    --theme-vehicle-4: #144316;
+    --theme-vehicle-5: #b73884;
+    --theme-vehicle-6: #032593;
+    --theme-vehicle-1-text: #345bb3;
+    --theme-vehicle-2-text: #620054;
+    --theme-vehicle-3-text: #755a1d;
+    --theme-vehicle-4-text: #144316;
+    --theme-vehicle-5-text: #a42c74;
+    --theme-vehicle-6-text: #032593;
+    --theme-on-vehicle: #ffffff;
+
+    // The figures at the pump stand on white in both themes, as on a pump.
+    --theme-sheet: #ffffff;
+    --theme-sheet-now: #fff6cf;
+    --theme-sheet-rule: #d8d6de;
+    --theme-on-sheet: #1d1b22;
+    --theme-on-sheet-soft: #4b4754;
+    --theme-on-sheet-danger: #b30d27;
+
     --text-small: 0.9375rem;
     --text-base: 1.0625rem;
     --text-large: 1.3125rem;
@@ -92,4 +115,10 @@ $btn-font-weight: 600;
     --theme-danger: #ff9b8f;
     --theme-danger-ground: #34191e;
     --theme-over-edge: #e04257;
+    --theme-vehicle-1-text: #a3bcff;
+    --theme-vehicle-2-text: #ee9fdd;
+    --theme-vehicle-3-text: #e6c67e;
+    --theme-vehicle-4-text: #a2d69c;
+    --theme-vehicle-5-text: #ff9fcf;
+    --theme-vehicle-6-text: #a6b8ff;
 }

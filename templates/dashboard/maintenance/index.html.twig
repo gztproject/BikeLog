@@ -31,7 +31,8 @@
         </div>
     </div>
 
-    {{ include('common/filters/_dateBikeYearFilter.html.twig') }}
+    {{ include('dashboard/_vehicle_tabs.html.twig', {list: 'maintenance_index', bike: bike ?? null}, with_context = false) }}
+    {{ include('common/filters/_period.html.twig') }}
 
     <section class="inventory-panel">
         <div class="inventory-panel__header">

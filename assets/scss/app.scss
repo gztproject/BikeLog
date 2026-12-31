@@ -15,6 +15,8 @@
 @import '~eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css';
 
 @import "frame";
+@import "vehicle";
+@import "fuel";
 
 body {
     min-height: 100vh;
@@ -272,6 +274,15 @@ a {
 
 .btn-outline-danger {
     @include button(transparent, var(--theme-danger-ground), var(--theme-danger), var(--theme-danger));
+}
+
+// The one thing to do on a page about a vehicle.
+.btn-vehicle {
+    @include button(var(--vehicle), var(--vehicle), var(--theme-on-vehicle), var(--vehicle-edge));
+
+    &:hover {
+        filter: brightness(1.12);
+    }
 }
 
 .btn-link {
@@ -696,13 +707,35 @@ a {
 }
 
 .filter-panel {
+    margin-bottom: var(--space);
+    border-bottom: 1px solid var(--theme-rule);
+}
+
+.filter-panel__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    .filter-panel[open] & .icon {
+        transform: rotate(180deg);
+    }
+}
+
+.filter-panel__fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
     gap: 0.75rem;
     align-items: end;
-    padding: var(--space);
-    background: var(--theme-tint);
-    border-radius: var(--radius);
+    max-width: 48rem;
+    padding: 0.25rem 0 var(--space);
 }
 
 .filter-panel__field {
@@ -737,56 +770,6 @@ a {
 
 .location-status.status-error {
     color: var(--theme-danger);
-}
-
-.refueling-mileage-assistant {
-    margin-top: 0.75rem;
-    padding: 0.85rem 0.95rem;
-    background: var(--theme-ground);
-    border: 1px solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.refueling-mileage-assistant__summary {
-    font-size: var(--text-small);
-    font-weight: 600;
-    color: var(--theme-text);
-}
-
-.form-toggle-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.85rem;
-    height: 100%;
-    padding: 1rem;
-    background: var(--theme-tint);
-    border: 1px solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.form-toggle-card.form-check {
-    padding-left: 2.5rem;
-}
-
-.form-toggle-card .form-check-input {
-    margin-top: 0.2rem;
-    margin-left: -1.5rem;
-}
-
-.form-toggle-card__content {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-}
-
-.form-toggle-card__label {
-    margin-bottom: 0;
-    font-weight: 700;
-    color: var(--theme-text);
-}
-
-.form-toggle-card__hint {
-    color: var(--theme-soft);
 }
 
 .maintenance-draft-summary {

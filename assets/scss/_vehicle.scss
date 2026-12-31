@@ -1,0 +1,65 @@
+// The colour of a vehicle, for everything inside data-vehicle: --vehicle as a ground, --vehicle-text for text.
+
+@for $i from 1 through 6 {
+    [data-vehicle='#{$i}'] {
+        --vehicle: var(--theme-vehicle-#{$i});
+        --vehicle-text: var(--theme-vehicle-#{$i}-text);
+    }
+}
+
+// On the dark theme some of the colours are close to the page: a line keeps the shape visible.
+:root {
+    --vehicle-edge: transparent;
+}
+
+:root[data-theme='dark'] {
+    --vehicle-edge: var(--theme-edge);
+}
+
+.vehicle-tabs {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.vehicle-tabs__tab {
+    flex: none;
+    padding: 0.7rem 0.85rem 0.65rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: var(--vehicle-text, var(--theme-text));
+    background: var(--theme-tint);
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+
+    &:hover {
+        color: var(--vehicle-text, var(--theme-text));
+        background: var(--theme-rule);
+    }
+
+    &[aria-current] {
+        color: var(--theme-on-strong);
+        background: var(--theme-strong);
+    }
+
+    &[data-vehicle][aria-current] {
+        color: var(--theme-on-vehicle);
+        background: var(--vehicle);
+        border-color: var(--vehicle-edge);
+    }
+
+    &:focus-visible {
+        outline-offset: -4px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    // As wide as the screen, so that it shows that there are more.
+    .vehicle-tabs {
+        margin-inline: calc(-1 * var(--space));
+        padding-inline: var(--space);
+    }
+}

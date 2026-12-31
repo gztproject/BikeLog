@@ -52,32 +52,9 @@ $(function () {
     if (initialState.dateTo !== undefined) {
         $('#dateFieldTo').data('DateTimePicker').date(moment.unix(initialState.dateTo));
     }
-
-    $.getJSON('/dashboard/bike/list', function onBikeListLoaded(data) {
-        $("#bikePicker").append($('<option>', {
-            value: '',
-            text: "*",
-        }));
-        data[0].data.bikes.forEach(function addBikeOption(el) {
-            $("#bikePicker").append($('<option>', {
-                value: el.id,
-                text: el.name,
-            }));
-        });
-
-        if (initialState.bike) {
-            $('#bikePicker').val(initialState.bike);
-        }
-    });
 });
 
 $(document).ready(function () {
-    $('#bikePicker').on('change', function onBikeChange() {
-        redirectWithFilters({
-            bike: $('#bikePicker').find(':selected').val() || undefined,
-        });        
-    });
-
     $('#dateFieldYear').on('dp.change', function onYearChange(e) {
         if (e.oldDate || e.date) {
             redirectWithFilters({
@@ -107,7 +84,10 @@ $(document).ready(function () {
     });
 
     $('#clearFilterBtn').on('click', function onClearFilters() {
-        const url = location.href.replace(location.search, '');
-        document.location = url;
+        redirectWithFilters({
+            dateFrom: undefined,
+            dateTo: undefined,
+            year: undefined,
+        });
     });
 });

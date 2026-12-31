@@ -1,0 +1,36 @@
+{#
+    Narrows the list below it to a year or a range of dates. It stands above the list, so it is in reach on a phone,
+    and stays folded until it is used.
+#}
+{% set asked = app.request.query %}
+<details class="filter-panel"{% if asked.get('dateFrom') or asked.get('dateTo') %} open{% endif %}>
+    <summary class="filter-panel__summary">
+        {{ 'label.period'|trans }}
+        {{ include('common/_icon.html.twig', {name: 'down', size: 18}, with_context = false) }}
+    </summary>
+    <form class="filter-panel__fields">
+        <div class="filter-panel__field">
+            <label for="dateFieldYear">{{ 'label.year'|trans }}</label>
+            <div class="input-group date" id="filterDateYear">
+                <input type="text" id="dateFieldYear" class="form-control" placeholder="YYYY" autocomplete="off">
+            </div>
+        </div>
+        <div class="filter-panel__field">
+            <label for="dateFieldFrom">{{ 'label.dateFrom'|trans }}</label>
+            <div class="input-group date" id="filterDateFrom">
+                <input type="text" id="dateFieldFrom" class="form-control" placeholder="D. M. YYYY" autocomplete="off">
+            </div>
+        </div>
+        <div class="filter-panel__field">
+            <label for="dateFieldTo">{{ 'label.dateTo'|trans }}</label>
+            <div class="input-group date" id="filterDateTo">
+                <input type="text" id="dateFieldTo" class="form-control" placeholder="D. M. YYYY" autocomplete="off">
+            </div>
+        </div>
+        <button type="button" id="clearFilterBtn" class="btn btn-outline-secondary">{{ 'label.clear'|trans }}</button>
+    </form>
+</details>
+
+{% block javascripts %}
+{{ encore_entry_script_tags('js/common/filters/dateBikeFilter') }}
+{% endblock %}

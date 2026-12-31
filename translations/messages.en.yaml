@@ -17,6 +17,7 @@ title:
   homepage: BikeLog 
   myBikes: My vehicles
   refueling: Refuellings
+  latestRefuelings: Latest refuellings
   maintenance: Maintenance
   workshop: Workshop
   workshops: Workshops
@@ -154,8 +155,20 @@ label:
   dateTo: To  
   odometer: Odometer
   distance: Distance
-  relativeMileage: Relative mileage
-  fuelQuantity: fuel quantity
+  fuel: Fuel
+  paid: Paid
+  sinceRefuelling: Since the last refuelling
+  sincePurchase: Since the purchase
+  pricePerLitre: per litre
+  perLitre: Per litre
+  vsAverage: Vs average
+  notCounted: not counted
+  today: Today
+  period: Period
+  allTab: All
+  commentAndMissing: Comment, missed refuelling
+  averageConsumptionUnit: l/100 km, average
+  latestConsumption: Consumption of the last tanks
   price: Price
   consumption: Consumption
   comment: Comment
@@ -167,8 +180,8 @@ label:
   model: Model
   picture: Picture
   fuelTankSize: Tank size
-  isTankFull: Full tank
-  isNotBreakingContinuum: No skipped refuellings
+  isTankFull: Filled to the top
+  isNotBreakingContinuum: The refuelling before this one is recorded
   email: E-mail
   actions: Actions
   firstname: Name
@@ -285,12 +298,14 @@ action:
   sign_in: Sign in
   login: Log in
   save: Save
+  saveRefuelling: Save refuelling
   locate: Refresh location
   manageBikePlan: Vehicle service plan
   manageModelPlan: Model service plan
   addBikeOverride: Add a task for this vehicle
   backToList: Back to list
   back_to_list: Back to list
+  showOnMap: Show on the map
   cancel: Cancel
   update:
     check: Check for updates
@@ -525,6 +540,7 @@ flash:
     savedWithConsumption: "Refuelling saved. This tank: %consumption% l/100 km."
     updated: Refuelling updated.
     deleted: Refuelling deleted.
+    vehicleFirst: Add a vehicle first; a refuelling belongs to one.
 
 status:
   ok: On schedule
@@ -561,19 +577,19 @@ help:
  locationReady: Current location attached.
  locationUnavailable: Current location is unavailable.
  locationUnsupported: Browser location is not available.
- refuelingSelectBike: Select a vehicle to enable live mileage assistance.
- refuelingCurrentOdometer: Current recorded odometer
- refuelingRelativeBaseline: Relative mileage baseline
- refuelingBaselineLastRefueling: last refuelling
- refuelingBaselinePurchase: purchase odometer
- refuelingRelativeReady: Relative mileage adds to
- refuelingRelativeDisabled: Relative mileage is only available for entries on or after the latest refuelling.
- refuelingRelativeDisabledContinuum: Relative mileage is disabled while skipped refuellings are allowed.
- refuelingOdometerMinimum: Minimum odometer for this entry
- refuelingOdometerValid: Odometer is in range. Minimum expected value
- refuelingOdometerTooLow: Odometer is too low for this vehicle. Minimum expected value
- refuelingTankFull: Keep this checked for full-tank entries so fuel averages stay reliable.
- refuelingContinuum: Keep continuity enabled when this entry belongs directly after the previous refuelling.
+ refuelingContinuum: Untick it if you refuelled in between and did not record it. The consumption is then left out.
+ pump:
+   below: "below average %average%"
+   above: "above average %average%"
+   equal: the same as the average
+   partial: does not count towards the average
+   first: known from the next refuelling on
+   missing: unknown, as the refuelling before is missing
+   later: worked out when you save
+   tooLow: "At least %minimum% km."
+   place: location added
+ fuel:
+   notCounted: Not filled to the top, or too little fuel to say what the vehicle uses.
  bike:
    model: The model supplies the service plan. Leave it empty for a vehicle you only keep a fuel log for.
  servicePlan:

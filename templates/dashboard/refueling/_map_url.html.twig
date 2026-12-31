@@ -1,0 +1,2 @@
+{# Where the refuelling took place, on a map. Empty when that is not recorded. #}
+{% if refueling.latitude is not null and refueling.longitude is not null %}https://www.openstreetmap.org/?mlat={{ refueling.latitude }}&mlon={{ refueling.longitude }}#map=17/{{ refueling.latitude }}/{{ refueling.longitude }}{% endif %}

@@ -43,7 +43,7 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
 </head>
 
-<body id="{% block body_id %}{% endblock %}"{% if app.user %} class="has-nav"{% endif %}>
+<body id="{% block body_id %}{% endblock %}"{% if app.user %} class="has-nav {% block body_class %}{% endblock %}"{% endif %}>
 
 	{% block header %}
 	{% set route = app.request.attributes.get('_route')|default('') %}
@@ -63,7 +63,8 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 				{{ place.text|trans }}
 			</a>
 			{% endfor %}
-			<a class="app-nav__add btn btn-primary" href="{{ path('refueling_new') }}">
+			{# On a page about one vehicle it is that one that gets refuelled. #}
+			<a class="app-nav__add btn btn-primary" href="{{ bike.id is defined ? path('refueling_new_id', {id: bike.id}) : path('refueling_new') }}">
 				{{ include('common/_icon.html.twig', {name: 'plus', size: 26}, with_context = false) }}
 				<span class="app-nav__add-short">{{ 'menu.add'|trans }}</span>
 				<span class="app-nav__add-long">{{ 'action.add.refueling'|trans }}</span>

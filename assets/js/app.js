@@ -42,6 +42,14 @@ require('@mdi/font/css/materialdesignicons.min.css');
         });
 })();
 
+// Among many vehicles the chosen one can be out of sight at first.
+document.querySelectorAll('.vehicle-tabs').forEach((tabs) => {
+    const chosen = tabs.querySelector('[aria-current]');
+    if (chosen) {
+        tabs.scrollLeft = chosen.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - chosen.offsetWidth) / 2;
+    }
+});
+
 // A form that removes something asks first: <form data-confirm="Really?">.
 document.addEventListener('submit', function (event) {
     const form = event.target;

@@ -17,6 +17,7 @@ title:
   homepage: BikeLog 
   myBikes: Moja vozila
   refueling: Točenja
+  latestRefuelings: Zadnja točenja
   maintenance: Servisi
   workshop: Delavnica
   workshops: Delavnice
@@ -107,8 +108,20 @@ label:
   dateTo: Do  
   odometer: Števec
   distance: Razdalja
-  relativeMileage: Relativna kilometrina
-  fuelQuantity: Količina goriva
+  fuel: Gorivo
+  paid: Plačano
+  sinceRefuelling: Od zadnjega točenja
+  sincePurchase: Od nakupa
+  pricePerLitre: na liter
+  perLitre: Na liter
+  vsAverage: Od povprečja
+  notCounted: ne šteje
+  today: Danes
+  period: Obdobje
+  allTab: Vsa
+  commentAndMissing: Komentar, izpuščeno točenje
+  averageConsumptionUnit: l/100 km, povprečje
+  latestConsumption: Poraba zadnjih rezervoarjev
   price: Cena
   consumption: Poraba
   range: Doseg
@@ -121,8 +134,8 @@ label:
   model: Model
   picture: Slika
   fuelTankSize: Velikost rezervoarja
-  isTankFull: Polno točenje
-  isNotBreakingContinuum: Ni izpuščenih točenj
+  isTankFull: Natočeno do vrha
+  isNotBreakingContinuum: Prejšnje točenje je zabeleženo
   email: E-mail
   actions: Dejanja
   firstname: Ime
@@ -285,6 +298,7 @@ action:
   sign_in: Prijava
   login: Prijava
   save: Shrani
+  saveRefuelling: Shrani točenje
   locate: Osveži lokacijo
   manageBikePlan: Servisni plan vozila
   manageModelPlan: Servisni plan modela
@@ -292,6 +306,7 @@ action:
   backToList: Nazaj na seznam
   cancel: Prekliči
   back_to_list: Nazaj na seznam
+  showOnMap: Pokaži na zemljevidu
   update:
     check: Preveri posodobitve
   fillPlan: Dodaj manjkajoča opravila
@@ -525,6 +540,7 @@ flash:
     savedWithConsumption: "Točenje shranjeno. Ta rezervoar: %consumption% l/100 km."
     updated: Točenje posodobljeno.
     deleted: Točenje izbrisano.
+    vehicleFirst: Najprej dodajte vozilo; točenje pripada vozilu.
 
 status:
   ok: V planu
@@ -559,19 +575,19 @@ help:
  locationReady: Trenutna lokacija je dodana.
  locationUnavailable: Trenutna lokacija ni na voljo.
  locationUnsupported: Brskalnik ne podpira dostopa do lokacije.
- refuelingSelectBike: Izberite vozilo za sprotno pomoč pri kilometrini.
- refuelingCurrentOdometer: Trenutno zabeležen števec
- refuelingRelativeBaseline: Izhodišče relativne kilometrine
- refuelingBaselineLastRefueling: zadnje točenje
- refuelingBaselinePurchase: kilometrina ob nakupu
- refuelingRelativeReady: Relativna kilometrina se prišteje k
- refuelingRelativeDisabled: Relativna kilometrina je na voljo le za vnose na ali po zadnjem točenju.
- refuelingRelativeDisabledContinuum: Relativna kilometrina je izključena, ko dopuščate izpuščena točenja.
- refuelingOdometerMinimum: Najmanjši števec za ta vnos
- refuelingOdometerValid: Števec je v veljavnem območju. Najmanj pričakovana vrednost
- refuelingOdometerTooLow: Števec je prenizek za to vozilo. Najmanj pričakovana vrednost
- refuelingTankFull: Pustite označeno pri polnem točenju, da ostane statistika porabe zanesljiva.
- refuelingContinuum: Pustite kontinuiteto vključeno, ko točenje neposredno sledi prejšnjemu vnosu.
+ refuelingContinuum: Odstranite kljukico, če ste vmes točili in tega niste zabeležili. Poraba se takrat ne izračuna.
+ pump:
+   below: "pod povprečjem %average%"
+   above: "nad povprečjem %average%"
+   equal: enako povprečju
+   partial: ne šteje v povprečje
+   first: znana ob naslednjem točenju
+   missing: ni znana, ker prejšnje točenje manjka
+   later: izračunana ob shranjevanju
+   tooLow: "Vsaj %minimum% km."
+   place: lokacija dodana
+ fuel:
+   notCounted: Ni natočeno do vrha ali je goriva premalo, da bi pokazalo porabo vozila.
  bike:
    model: Model določa servisni plan. Pustite prazno pri vozilu, za katero vodite samo evidenco goriva.
  servicePlan:

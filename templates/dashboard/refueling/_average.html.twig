@@ -1,0 +1,21 @@
+{# What the vehicle uses on average, and how the last seven tanks that count compare with it: up is more, down is less. #}
+{% set statistics = bike.refuelingStatistics %}
+{% if statistics.qualifiedRefuelings > 0 %}
+{% set average = statistics.averageConsumption %}
+{% set tanks = bike.refuelingsInOrder|filter(refueling => refueling.isStatisticallyRelevant(statistics.minimumFuelQuantity))|slice(-7) %}
+{# Small differences stay small: a full column is a tenth of the average, or more when a tank was further off. #}
+{% set most = max(tanks|map(tank => (tank.consumption - average)|abs)|merge([average / 10])) %}
+<div class="average" data-vehicle="{{ vehicle_colour(bike) }}">
+    <p class="average__figure"><b>{{ average|number_format(2) }}</b> {{ 'label.averageConsumptionUnit'|trans }}</p>
+    {% if tanks|length > 1 %}
+    <div class="average__chart" role="img" aria-label="{{ 'label.latestConsumption'|trans }}: {{ tanks|map(tank => tank.consumption|number_format(2))|join(', ') }}">
+        {% for tank in tanks %}
+        {% set difference = tank.consumption - average %}
+        <span class="average__tank" title="{{ tank.dateString }}: {{ tank.consumption|number_format(2) }} l/100 km">
+            <span class="average__column average__column--{{ difference > 0 ? 'more' : 'less' }}" style="height: {{ (difference|abs / most * 50)|round(1) }}%"></span>
+        </span>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endif %}

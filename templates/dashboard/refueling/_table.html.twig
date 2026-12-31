@@ -1,92 +1,85 @@
-{# Without a vehicle the list is about all of them, and each row says which one it belongs to. #}
-<div class="table-responsive-xl {% if scrollable|default(false) %}inventory-panel__table-scroll{% else %}inventory-panel__table-shell{% endif %}">
-	<table class="table table-hover table-bordered workshop-table workshop-table--refueling">
-		<thead class="thead-dark">
-			<tr>
-				<th scope="col">{{ 'label.date'|trans }}</th>
-				{% if bike is null %}
-				<th scope="col">{{ 'label.bike'|trans }}</th>
-				{% endif %}
-				<th scope="col">{{ 'label.odometer'|trans }}</th>
-				<th scope="col">{{ 'label.distance'|trans }}</th>
-				<th scope="col">{{ 'label.fuelQuantity'|trans }}</th>
-				<th scope="col">{{ 'label.price'|trans }}</th>
-				<th scope="col">{{ 'label.consumption'|trans }}</th>
-				<th scope="col">{{ 'label.range'|trans }}</th>
-                <th scope="col">{{ 'label.location'|trans }}</th>
-				<th scope="col">{{ 'label.comment'|trans }}</th>
-				<th scope="col" class="text-right entry-actions-cell">{{ 'label.actions'|trans }}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{% for refueling in refuelings %}
-			{% set vehicle = bike ?? refueling.bike %}
-			{% set hasBikeFuelBaseline = vehicle.qualifiedRefuelings > 0 %}
-			<tr>
-				<th scope="row">{{ refueling.dateString }}</th>
-				{% if bike is null %}
-				<td><a href="{{ path('bike_show', {id: vehicle.id}) }}">{{ vehicle.name }}</a></td>
-				{% endif %}
-				<td>{{ refueling.odometer|number_format }} km</td>
-				<td>{{ refueling.distance|number_format }} km</td>
-				<td>{{ refueling.fuelQuantity|number_format(2) }} l</td>
-				<td>{{ refueling.price|euros }}</td>
-				<td>
-                    <div class="workshop-table__stack">
-                        <strong>{{ refueling.consumption|number_format(2) }} l/100km</strong>
-                        {% if hasBikeFuelBaseline %}
-                        <small class="text-muted">
-                            {% if refueling.consumption < vehicle.averageConsumption %}
-                                {{ 'label.performanceOver'|trans }}
-                            {% elseif refueling.consumption > vehicle.averageConsumption %}
-                                {{ 'label.performanceUnder'|trans }}
-                            {% else %}
-                                {{ 'status.ok'|trans }}
-                            {% endif %}
-                        </small>
-                        {% endif %}
-                    </div>
+{#
+    Refuellings, the latest first, month by month. Where it is wide enough each one is a line of a table, else it takes
+    two lines (assets/scss/_fuel.scss). The whole line opens the refuelling, where it can be corrected or deleted.
+    Expects refuelings, months (RefuelingRepository::getMonthlyTotals()) and bike. Without a vehicle the list is about
+    all of them, and each line says which one it belongs to.
+#}
+{% if refuelings is empty %}
+<p class="empty-note">{{ 'label.noneFound.refuelings'|trans }}</p>
+{% else %}
+{% set statistics = {} %}
+{% set shownMonth = null %}
+<div class="fuel-log{{ bike is null ? ' fuel-log--all' }}{{ scrollable|default(false) ? ' inventory-panel__table-scroll' }}">
+    <table class="fuel-log__table">
+        <thead>
+            <tr>
+                <th scope="col">l/100 km</th>
+                <th scope="col">{{ 'label.date'|trans }}</th>
+                {% if bike is null %}
+                <th scope="col">{{ 'label.bike'|trans }}</th>
+                {% endif %}
+                <th scope="col" class="fuel-log__amount">{{ 'label.odometer'|trans }}</th>
+                <th scope="col" class="fuel-log__amount">{{ 'label.distance'|trans }}</th>
+                <th scope="col" class="fuel-log__amount">{{ 'label.fuel'|trans }}</th>
+                <th scope="col" class="fuel-log__amount">{{ 'label.price'|trans }}</th>
+                <th scope="col" class="fuel-log__amount">{{ 'label.perLitre'|trans }}</th>
+                <th scope="col" class="fuel-log__amount">{{ 'label.vsAverage'|trans }}</th>
+                <th scope="col">{{ 'label.comment'|trans }}</th>
+            </tr>
+        </thead>
+        {% for refueling in refuelings %}
+        {% set vehicle = bike ?? refueling.bike %}
+        {% set key = vehicle.id ~ '' %}
+        {% if statistics[key] is not defined %}
+            {% set statistics = statistics|merge({(key): vehicle.refuelingStatistics|merge({colour: vehicle_colour(vehicle)})}) %}
+        {% endif %}
+        {% set usual = statistics[key] %}
+        {% set month = refueling.month %}
+        {% if month != shownMonth %}
+        {% if shownMonth is not null %}</tbody>{% endif %}
+        {% set shownMonth = month %}
+        <tbody>
+            <tr class="fuel-log__month">
+                <th scope="rowgroup" colspan="{{ bike is null ? 10 : 9 }}">
+                    <span>{{ refueling.date|month_name }}</span>
+                    <span>{{ months[month].litres|number_format(2) }} l, {{ months[month].paid|euros }}</span>
+                </th>
+            </tr>
+        {% endif %}
+            <tr class="fuel-log__entry" data-vehicle="{{ usual.colour }}">
+                <td class="fuel-log__consumption">{{ refueling.consumption is null ? '–' : refueling.consumption|number_format(2) }}</td>
+                <th scope="row" class="fuel-log__date"><a class="fuel-log__open" href="{{ path('refueling_edit', {id: refueling.id}) }}">{{ refueling.dateString }}<span class="sr-only">, {{ 'action.edit'|trans }}</span></a></th>
+                {% if bike is null %}
+                <td class="fuel-log__vehicle">{{ vehicle.name }}</td>
+                {% endif %}
+                <td class="fuel-log__amount fuel-log__odometer">{{ refueling.odometer|number_format }} km</td>
+                <td class="fuel-log__amount fuel-log__distance">{{ refueling.distance is null ? '–' : refueling.distance|number_format ~ ' km' }}</td>
+                <td class="fuel-log__amount fuel-log__fuel">{{ refueling.fuelQuantity|number_format(2) }} l</td>
+                <td class="fuel-log__amount fuel-log__price">{{ refueling.price|euros }}</td>
+                <td class="fuel-log__amount fuel-log__per-litre">{{ refueling.fuelQuantity > 0 ? (refueling.price / refueling.fuelQuantity)|euros_per_litre : '–' }}</td>
+                <td class="fuel-log__amount fuel-log__difference">
+                    {%- if refueling.consumption is null -%}
+                        –
+                    {%- elseif not refueling.isStatisticallyRelevant(usual.minimumFuelQuantity) -%}
+                        <span title="{{ 'help.fuel.notCounted'|trans }}">{{ 'label.notCounted'|trans }}</span>
+                    {%- else -%}
+                        {% set difference = (refueling.consumption - usual.averageConsumption)|round(2) %}
+                        {{- difference > 0 ? '+' : difference < 0 ? '−' : '±' }}{{ difference|abs|number_format(2) }}
+                    {%- endif -%}
                 </td>
-				<td>
-                    <div class="workshop-table__stack">
-                        <strong>{{ refueling.range|number_format(2) }} km</strong>
-                        {% if hasBikeFuelBaseline %}
-                        <small class="text-muted">
-                            {% if refueling.range > vehicle.averageRange %}
-                                {{ 'label.performanceOver'|trans }}
-                            {% elseif refueling.range < vehicle.averageRange %}
-                                {{ 'label.performanceUnder'|trans }}
-                            {% else %}
-                                {{ 'status.ok'|trans }}
-                            {% endif %}
-                        </small>
-                        {% endif %}
-                    </div>
+                <td class="fuel-log__comment">
+                    {%- set place = include('dashboard/refueling/_map_url.html.twig', {refueling: refueling}, with_context = false)|trim -%}
+                    {{ refueling.comment }}
+                    {%- if place %}
+                    <a class="fuel-log__map" href="{{ place }}" target="_blank" rel="noreferrer" title="{{ 'action.showOnMap'|trans }}">
+                        {{- include('common/_icon.html.twig', {name: 'pin', size: 20}, with_context = false) -}}
+                        <span class="sr-only">{{ 'action.showOnMap'|trans }}</span>
+                    </a>
+                    {%- endif -%}
                 </td>
-				<td>
-                    {% if refueling.latitude is not null and refueling.longitude is not null %}
-                        <a href="https://www.openstreetmap.org/#map=19/{{ refueling.latitude }}/{{ refueling.longitude }}" target="_blank" rel="noreferrer">
-                            {{ refueling.latitude }}, {{ refueling.longitude }}
-                        </a>
-                    {% else %}
-                        <span class="text-muted">{{ 'label.notRecorded'|trans }}</span>
-                    {% endif %}
-                </td>
-				<td>{{ refueling.comment }}</td>
-				<td class="text-right text-nowrap entry-actions-cell">
-                    {{ include('dashboard/_entry_actions.html.twig', {
-                        edit_url: path('refueling_edit', {id: refueling.id}),
-                        delete_url: path('refueling_delete', {id: refueling.id}),
-                        token: 'refueling',
-                        confirm: 'body.refueling.confirmDelete'|trans,
-                    }, with_context = false) }}
-                </td>
-			</tr>
-			{% else %}
-			<tr class="table-warning">
-				<td colspan="{{ bike is null ? 11 : 10 }}" align="center">{{ 'label.noneFound.refuelings'|trans }}</td>
-			</tr>
-			{% endfor %}
-		</tbody>
-	</table>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
 </div>
+{% endif %}

@@ -20,6 +20,17 @@ const PAIRS = [
     ['--theme-on-danger', '--theme-danger-fill-hover'],
     ['--theme-on-soon', '--theme-soon'],
     ['--theme-on-over', '--theme-over'],
+    ['--theme-on-sheet', '--theme-sheet'],
+    ['--theme-on-sheet-soft', '--theme-sheet'],
+    ['--theme-on-sheet-soft', '--theme-sheet-now'],
+    ['--theme-on-sheet-danger', '--theme-sheet'],
+    ['--theme-on-sheet-danger', '--theme-sheet-now'],
+    // Each vehicle has its own colour, as a ground and as text.
+    ...[1, 2, 3, 4, 5, 6].flatMap((vehicle) => [
+        ['--theme-on-vehicle', `--theme-vehicle-${vehicle}`],
+        [`--theme-vehicle-${vehicle}-text`, '--theme-ground'],
+        [`--theme-vehicle-${vehicle}-text`, '--theme-tint'],
+    ]),
 ];
 
 // The outline of a field or a sign has to be seen, not read: 3 to 1.
@@ -37,7 +48,7 @@ function variables(selector) {
     assert.notEqual(start, -1, `${selector} is missing`);
     const block = scss.slice(start, scss.indexOf('\n}', start));
 
-    return Object.fromEntries([...block.matchAll(/(--theme-[a-z-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
+    return Object.fromEntries([...block.matchAll(/(--theme-[a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
 }
 
 function colour(value) {

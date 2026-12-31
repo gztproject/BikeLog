@@ -1,0 +1,656 @@
+// Refuelling: the form that is filled in at the pump, and the list.
+
+.empty-note {
+    padding: var(--space);
+    background: var(--theme-tint);
+    border-radius: var(--radius);
+}
+
+// A box to tick with a thumb.
+input.tick[type='checkbox'] {
+    flex: none;
+    width: 1.875rem;
+    height: 1.875rem;
+    margin: 0;
+    accent-color: var(--vehicle, var(--theme-strong));
+}
+
+:root[data-theme='dark'] input.tick[type='checkbox'] {
+    accent-color: var(--vehicle-text, var(--theme-strong));
+}
+
+.pump__panel {
+    padding: 0 var(--space) var(--space);
+    color: var(--theme-on-vehicle);
+    background: var(--vehicle);
+    border: 1px solid var(--vehicle-edge);
+
+    .form-alert {
+        color: var(--theme-on-sheet-danger);
+        background: var(--theme-sheet);
+        border: 0;
+    }
+
+    :focus-visible {
+        outline-color: var(--theme-on-vehicle);
+    }
+}
+
+.pump__head {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 3.5rem;
+}
+
+.pump__back {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: -0.625rem;
+
+    &,
+    &:hover {
+        color: inherit;
+    }
+}
+
+.pump__vehicle {
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    font-size: var(--text-large);
+    font-weight: 700;
+    line-height: 2.75rem;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    text-overflow: ellipsis;
+}
+
+select.pump__vehicle {
+    max-width: 100%;
+    padding: 0 2rem 0 0;
+    // As wide as the name that is chosen, so that the arrow stands next to it.
+    field-sizing: content;
+    appearance: none;
+    cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") right center / 1.375rem no-repeat;
+
+    option {
+        font-size: var(--text-base);
+        color: var(--theme-on-sheet);
+        background: var(--theme-sheet);
+    }
+
+    // The only vehicle: nothing to choose.
+    &:has(option:only-child) {
+        padding-right: 0;
+        background-image: none;
+        pointer-events: none;
+    }
+}
+
+.pump__sheet {
+    overflow: hidden;
+    color: var(--theme-on-sheet);
+    background: var(--theme-sheet);
+    border-radius: var(--radius);
+}
+
+.pump__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 2.125rem;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    padding: 0.5rem 0.875rem 0.375rem;
+
+    & + & {
+        border-top: var(--line) solid var(--theme-sheet-rule);
+    }
+
+    &:focus-within {
+        background: var(--theme-sheet-now);
+    }
+
+    label {
+        margin: 0;
+        color: var(--theme-on-sheet-soft);
+    }
+
+    .pump__message,
+    .form-error-list {
+        grid-column: 1 / -1;
+        margin: 0 0 0.25rem;
+        font-size: var(--text-base);
+        font-weight: 600;
+        color: var(--theme-on-sheet-danger);
+    }
+
+    .form-error-list ul {
+        padding: 0;
+        list-style: none;
+    }
+}
+
+.pump__number {
+    width: 100%;
+    padding: 0;
+    font-size: 2.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    text-align: right;
+    color: var(--theme-on-sheet);
+    background: none;
+    border: 0;
+
+    // The whole row shows that it is being filled in.
+    &:focus {
+        outline: 0;
+    }
+
+    &::placeholder {
+        color: var(--theme-sheet-rule);
+    }
+
+    .pump__row--small & {
+        font-size: 1.625rem;
+    }
+
+    .pump__row--wrong & {
+        color: var(--theme-on-sheet-danger);
+    }
+}
+
+.pump__unit {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    color: var(--theme-on-sheet-soft);
+}
+
+.pump__row--small {
+    label,
+    .pump__unit {
+        font-size: var(--text-base);
+        font-weight: 500;
+    }
+}
+
+.pump__result {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.8rem;
+    line-height: 1.25;
+
+    b {
+        display: block;
+        font-size: 1.875rem;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// Its line is there from the start, so that nothing moves when it is filled in.
+.pump__verdict {
+    display: block;
+    min-height: 1.25em;
+}
+
+.pump__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--theme-text);
+    border-bottom: 1px solid var(--theme-rule);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &:hover {
+        color: var(--theme-text);
+    }
+
+    small {
+        display: block;
+        font-size: var(--text-small);
+        color: var(--theme-soft);
+    }
+
+    details[open] > & {
+        border-bottom-color: transparent;
+
+        .icon {
+            transform: rotate(180deg);
+        }
+    }
+}
+
+.pump__fields {
+    display: grid;
+    gap: var(--space);
+    padding: 0.25rem 0 var(--space);
+    border-bottom: 1px solid var(--theme-rule);
+
+    .pump__option {
+        border: 0;
+    }
+}
+
+.pump__save .btn {
+    width: 100%;
+    min-height: 3.5rem;
+    font-size: 1.1875rem;
+}
+
+.pump__latest {
+    display: none;
+
+    h2 {
+        margin: 0 0 0.5rem;
+    }
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: var(--line) solid var(--theme-strong);
+    }
+
+    li {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        padding: 0.5rem 0;
+        font-variant-numeric: tabular-nums;
+        border-bottom: 1px solid var(--theme-rule);
+    }
+
+    li > :nth-child(even) {
+        text-align: right;
+    }
+
+    span {
+        color: var(--theme-soft);
+    }
+}
+
+@media (max-width: 767.98px) {
+    // The tab above says it already, and the list begins that much higher.
+    .list-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    // One thing to do: its button stands where the menu is on other pages, and the panel of the vehicle at the top.
+    .has-action {
+        --nav-height: 5rem;
+
+        .app-bar,
+        .page-footer {
+            display: none;
+        }
+
+        #main_container {
+            padding-top: 0;
+        }
+    }
+
+    .pump__panel {
+        margin-inline: calc(-1 * var(--space));
+        padding-top: env(safe-area-inset-top);
+        border-width: 0 0 1px;
+    }
+
+    .pump__title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .pump__save {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 1030;
+        padding: 0.75rem var(--space) calc(0.75rem + env(safe-area-inset-bottom));
+        background: var(--theme-ground);
+        border-top: var(--line) solid var(--theme-strong);
+    }
+}
+
+@media (min-width: 768px) {
+    .pump {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: clamp(1.5rem, 4vw, 3.5rem);
+        align-items: start;
+    }
+
+    .pump__panel {
+        padding: 0.5rem 1.5rem 1.5rem;
+        border-radius: 0.75rem;
+    }
+
+    .pump__head {
+        gap: 0.5rem 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .pump__title {
+        flex: 1;
+        margin: 0;
+        font-size: 1.625rem;
+    }
+
+    .pump__number {
+        font-size: 3.5rem;
+    }
+
+    .pump__save {
+        margin-top: var(--space-l);
+    }
+
+    .pump__latest:not([hidden]) {
+        display: block;
+        margin-top: var(--space-l);
+    }
+}
+
+// What the vehicle uses, above its refuellings.
+.average {
+    display: grid;
+    grid-template-columns: auto minmax(0, 20rem);
+    gap: var(--space) 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem var(--space);
+    color: var(--theme-on-vehicle);
+    background: var(--vehicle);
+    border: 1px solid var(--vehicle-edge);
+}
+
+.average__figure {
+    margin: 0;
+    line-height: 1.25;
+
+    b {
+        display: block;
+        font-size: 2.25rem;
+        line-height: 1;
+    }
+}
+
+.average__chart {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    height: 3.5rem;
+    // The average itself.
+    background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+
+.average__tank {
+    position: relative;
+}
+
+.average__column {
+    position: absolute;
+    left: 50%;
+    width: 0.75rem;
+    min-height: 2px;
+    margin-left: -0.375rem;
+    background: currentColor;
+}
+
+.average__column--more {
+    bottom: 50%;
+    border-radius: 3px 3px 0 0;
+}
+
+.average__column--less {
+    top: 50%;
+    border-radius: 0 0 3px 3px;
+}
+
+@media (max-width: 767.98px) {
+    .average {
+        margin-inline: calc(-1 * var(--space));
+        border-width: 1px 0;
+    }
+}
+
+.fuel-log {
+    container-type: inline-size;
+}
+
+.fuel-log__table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+
+    th,
+    td {
+        padding: 0.6rem 0.5rem;
+        text-align: left;
+        vertical-align: baseline;
+    }
+
+    thead th {
+        font-size: var(--text-small);
+        font-weight: 400;
+        color: var(--theme-soft);
+    }
+
+    .fuel-log__amount {
+        text-align: right;
+        white-space: nowrap;
+    }
+}
+
+.fuel-log__month th {
+    font-weight: 600;
+    background: var(--theme-tint);
+
+    span:last-child {
+        float: right;
+    }
+}
+
+.fuel-log__entry {
+    position: relative;
+    border-bottom: 1px solid var(--theme-rule);
+
+    &:hover {
+        background: var(--theme-tint);
+    }
+}
+
+.fuel-log__table .fuel-log__consumption {
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--vehicle-text);
+}
+
+.fuel-log__date {
+    white-space: nowrap;
+}
+
+// The whole line opens the refuelling.
+.fuel-log__open {
+    font-weight: 700;
+
+    &,
+    &:hover {
+        color: inherit;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+
+    &:focus-visible {
+        outline: 0;
+
+        &::after {
+            outline: 3px solid var(--theme-text);
+            outline-offset: -3px;
+        }
+    }
+}
+
+.fuel-log__price {
+    font-weight: 700;
+}
+
+.fuel-log__difference,
+.fuel-log__comment {
+    color: var(--theme-soft);
+}
+
+.fuel-log__map {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: -0.75rem 0;
+    vertical-align: middle;
+    color: var(--theme-soft);
+}
+
+@container (max-width: 47.99rem) {
+    .fuel-log__table {
+        &,
+        tbody {
+            display: block;
+        }
+
+        // The figures speak for themselves here; the headings stay for who has the list read out.
+        thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        td,
+        .fuel-log__date {
+            padding: 0;
+        }
+    }
+
+    .fuel-log__month {
+        &,
+        th {
+            display: block;
+        }
+    }
+
+    // Consumption | date                   | price
+    //             | distance, litres       | compared with the average
+    //             | comment
+    .fuel-log__entry {
+        display: grid;
+        grid-template-columns: 4.375rem auto auto minmax(0, 1fr) auto;
+        gap: 0 0.75rem;
+        align-items: baseline;
+        padding: 0.6rem 0.25rem;
+    }
+
+    .fuel-log__consumption {
+        grid-row: 1 / 3;
+        align-self: center;
+    }
+
+    .fuel-log__date {
+        grid-area: 1 / 2 / 2 / 5;
+    }
+
+    .fuel-log__price {
+        grid-area: 1 / 5;
+    }
+
+    .fuel-log__distance {
+        grid-area: 2 / 2;
+    }
+
+    .fuel-log__fuel {
+        grid-area: 2 / 3;
+    }
+
+    .fuel-log__difference {
+        grid-area: 2 / 4 / 3 / 6;
+    }
+
+    .fuel-log__distance,
+    .fuel-log__fuel {
+        color: var(--theme-soft);
+    }
+
+    // Which vehicle, then when: the distance makes room for it.
+    .fuel-log--all {
+        .fuel-log__vehicle {
+            grid-area: 1 / 2 / 2 / 5;
+            overflow: hidden;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .fuel-log__date {
+            grid-area: 2 / 2;
+        }
+
+        .fuel-log__open {
+            font-weight: 400;
+            color: var(--theme-soft);
+        }
+
+        .fuel-log__distance {
+            display: none;
+        }
+    }
+
+    .fuel-log__odometer,
+    .fuel-log__per-litre,
+    .fuel-log__map,
+    .fuel-log__comment:empty {
+        display: none;
+    }
+
+    .fuel-log__comment {
+        grid-area: 3 / 2 / 4 / 6;
+    }
+}
+
+// The smallest phones.
+@container (max-width: 20rem) {
+    .fuel-log__entry {
+        grid-template-columns: 3.6rem auto auto minmax(0, 1fr) auto;
+        gap: 0 0.5rem;
+    }
+
+    .fuel-log--all .fuel-log__fuel {
+        display: none;
+    }
+}

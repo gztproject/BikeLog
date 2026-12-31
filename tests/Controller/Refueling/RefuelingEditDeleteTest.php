@@ -40,26 +40,24 @@ class RefuelingEditDeleteTest extends CatalogueWebTestCase
         self::assertNotEmpty($connection->fetchAllAssociative('PRAGMA foreign_key_list(bike)'));
     }
 
-    public function testTheListOffersEditAndDeleteForEachRefuelling(): void
+    public function testEachRefuellingInAListOpensItsPageWhereItCanBeDeleted(): void
     {
         $rider = $this->browserInEnglish('rider');
-        $crawler = $rider->request('GET', '/dashboard/refueling?bike='.$this->bike->getId());
-        self::assertResponseIsSuccessful();
-
-        foreach ([$this->first, $this->second, $this->third] as $refueling) {
-            self::assertCount(1, $crawler->filter('a[href="/dashboard/refueling/'.$refueling->getId().'/edit"]'));
-            $delete = $crawler->filter('form[action="/dashboard/refueling/'.$refueling->getId().'/delete"]');
-            self::assertCount(1, $delete);
-            self::assertSame('post', strtolower((string) $delete->attr('method')));
-            self::assertStringContainsString('Delete this refuelling?', (string) $delete->attr('data-confirm'));
-            self::assertNotEmpty($delete->filter('input[name="_token"]')->attr('value'));
+        // The list, and the same list on the page of the vehicle.
+        foreach (['/dashboard/refueling?bike='.$this->bike->getId(), '/dashboard/bike/'.$this->bike->getId()] as $list) {
+            $crawler = $rider->request('GET', $list);
+            self::assertResponseIsSuccessful();
+            foreach ([$this->first, $this->second, $this->third] as $refueling) {
+                self::assertCount(1, $crawler->filter('.fuel-log a[href="'.$this->editUrl($refueling).'"]'), $list);
+            }
+            self::assertCount(0, $crawler->filter('.fuel-log form'), 'nothing in a list deletes at once');
         }
 
-        // The same on the page of the vehicle.
-        $crawler = $rider->request('GET', '/dashboard/bike/'.$this->bike->getId());
-        self::assertResponseIsSuccessful();
-        self::assertCount(3, $crawler->filter('#bike-refuelings a[href$="/edit"]'));
-        self::assertCount(3, $crawler->filter('#bike-refuelings form[action$="/delete"]'));
+        $delete = $rider->request('GET', $this->editUrl($this->second))->filter('form[action="/dashboard/refueling/'.$this->second->getId().'/delete"]');
+        self::assertCount(1, $delete);
+        self::assertSame('post', strtolower((string) $delete->attr('method')));
+        self::assertStringContainsString('Delete this refuelling?', (string) $delete->attr('data-confirm'));
+        self::assertNotEmpty($delete->filter('input[name="_token"]')->attr('value'));
     }
 
     public function testTheEditPageShowsWhatWasRecordedAndKeepsTheVehicle(): void
@@ -357,11 +355,11 @@ class RefuelingEditDeleteTest extends CatalogueWebTestCase
         $other->request('POST', $this->editUrl($this->second), ['refueling' => ['odometer' => '10450']]);
         self::assertResponseStatusCodeSame(403);
 
-        // With a token of their own, from their own list.
+        // With a token of their own, from a refuelling of their own.
         $ownBike = $this->addBike('other-rider', null, 'Vespa');
         $own = $this->addRefueling($ownBike, 'today -3 days', 10100);
         $other = $this->browserInEnglish('other-rider');
-        $token = $this->deleteToken($other, $ownBike, $own);
+        $token = $this->deleteToken($other, $own);
         $other->request('POST', '/dashboard/refueling/'.$this->second->getId().'/delete', ['_token' => $token]);
         self::assertResponseStatusCodeSame(403);
 
@@ -426,9 +424,9 @@ class RefuelingEditDeleteTest extends CatalogueWebTestCase
         return $client->submit($form);
     }
 
-    private function deleteToken(KernelBrowser $client, Bike $bike, Refueling $refueling): string
+    private function deleteToken(KernelBrowser $client, Refueling $refueling): string
     {
-        $crawler = $client->request('GET', '/dashboard/refueling?bike='.$bike->getId());
+        $crawler = $client->request('GET', $this->editUrl($refueling));
         self::assertResponseIsSuccessful();
 
         return (string) $crawler->filter('form[action="/dashboard/refueling/'.$refueling->getId().'/delete"] input[name="_token"]')->attr('value');
@@ -436,7 +434,7 @@ class RefuelingEditDeleteTest extends CatalogueWebTestCase
 
     private function delete(KernelBrowser $client, Refueling $refueling): void
     {
-        $token = $this->deleteToken($client, $this->bike, $refueling);
+        $token = $this->deleteToken($client, $refueling);
         $client->request('POST', '/dashboard/refueling/'.$refueling->getId().'/delete', ['_token' => $token]);
     }
 

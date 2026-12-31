@@ -52,6 +52,7 @@ class BikeQueryController extends AbstractController
         return $this->render('dashboard/bike/show.html.twig', [
             'bike' => $bike,
             'refuelings' => $refuelings,
+            'refuelingMonths' => $refuelingRepo->getMonthlyTotals(null, null, $bike->getId(), $this->getUser(), $refuelings),
             'maintenances' => $maintenances,
             'dueAlerts' => $dueList->needingAttention($dueItems),
             'dueUpcoming' => array_slice($dueItems, 0, self::UPCOMING),

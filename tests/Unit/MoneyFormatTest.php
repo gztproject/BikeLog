@@ -36,6 +36,11 @@ class MoneyFormatTest extends TestCase
         ];
     }
 
+    public function testAPricePerLitreHasThreeDecimals(): void
+    {
+        self::assertSame("1.470\u{00A0}€", (new MoneyExtension())->eurosPerLitre(18.23 / 12.4));
+    }
+
     public function testNoPageOrEmailWritesItsOwnAmounts(): void
     {
         $own = [];
@@ -46,7 +51,7 @@ class MoneyFormatTest extends TestCase
             foreach (explode("\n", $file->getContents()) as $number => $line) {
                 $used += preg_match_all('/\|\s*(?:mail_)?euros\b/', $line);
                 // The unit behind a field that is typed in is not an amount.
-                $line = str_replace('<span class="input-group-text">€</span>', '', $line);
+                $line = str_replace(['<span class="input-group-text">€</span>', "figure(form.price, '€', null)"], '', $line);
                 if (preg_match('/€|&euro;|\bEUR\b|format_currency|(?:cost|costs|price|spend)\s*\|\s*(?:number_format|format_number|round)/i', $line)) {
                     $own[] = $file->getRelativePathname().':'.($number + 1).': '.trim($line);
                 }
