@@ -24,7 +24,7 @@
                 <button type="submit" class="btn btn-danger">
                     <i class="fa fa-trash" aria-hidden="true"></i> {{ 'action.delete.bikeConfirm'|trans }}
                 </button>
-                <a href="{{ path('bike_show', {id: bike.id}) }}" class="btn btn-link">{{ 'action.cancel'|trans }}</a>
+                <a href="{{ path('bike_details', {id: bike.id}) }}" class="btn btn-link">{{ 'action.cancel'|trans }}</a>
             </form>
         </div>
     </section>

@@ -1,0 +1,15 @@
+{#
+    How much is left until something is due, on a small sign: yellow when it is soon, with a red edge when it is overdue.
+    Expects item, a DueItem or one of Bike::getServiceStatuses(). It counts in kilometres or days, whichever decides.
+#}
+{%- if item.dueBy == 'distance' -%}
+    {%- set left = item.remainingDistance -%}
+    {%- set words = left < 0 ? 'label.plate.overKm' : left == 0 ? 'label.plate.now' : 'label.plate.leftKm' -%}
+{%- else -%}
+    {%- set left = item.remainingDays -%}
+    {%- set words = left < 0 ? 'label.plate.overDays' : left == 0 ? 'label.plate.today' : 'label.plate.leftDays' -%}
+{%- endif -%}
+<span class="status-pill status-pill--{{ item.status }}">
+    {{- words|trans({'%count%': left|abs, '%number%': left|abs|number_format}) -}}
+    {%- if item.status == 'warning' %}<span class="sr-only">, {{ 'status.warning'|trans }}</span>{% endif -%}
+</span>

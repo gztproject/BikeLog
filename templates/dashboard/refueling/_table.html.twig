@@ -31,7 +31,7 @@
         {% set vehicle = bike ?? refueling.bike %}
         {% set key = vehicle.id ~ '' %}
         {% if statistics[key] is not defined %}
-            {% set statistics = statistics|merge({(key): vehicle.refuelingStatistics|merge({colour: vehicle_colour(vehicle)})}) %}
+            {% set statistics = statistics|merge({(key): vehicle.refuelingStatistics|merge({colour: vehicle.colour})}) %}
         {% endif %}
         {% set usual = statistics[key] %}
         {% set month = refueling.month %}

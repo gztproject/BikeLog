@@ -17,6 +17,8 @@
 @import "frame";
 @import "vehicle";
 @import "fuel";
+@import "service";
+@import "garage";
 
 body {
     min-height: 100vh;
@@ -407,172 +409,6 @@ a {
     margin-bottom: 0;
 }
 
-.inventory-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1rem;
-}
-
-.bike-card {
-    display: flex;
-    flex-direction: column;
-    min-height: 100%;
-    overflow: hidden;
-    border: var(--line) solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.bike-card__media-link {
-    display: block;
-    background: var(--theme-tint);
-}
-
-.bike-card__image {
-    display: block;
-    width: 100%;
-    height: 15rem;
-    object-fit: cover;
-}
-
-.bike-card__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding: 1.15rem;
-}
-
-.bike-card__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.bike-card__eyebrow {
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.bike-card__title {
-    margin-bottom: 0;
-    font-size: var(--text-large);
-}
-
-.bike-card__title a {
-    color: var(--theme-text);
-}
-
-.bike-card__pill {
-    flex: none;
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.bike-card__facts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.bike-card__fact {
-    min-width: 0;
-}
-
-.bike-card__fact dt {
-    font-size: var(--text-small);
-    font-weight: 400;
-    color: var(--theme-soft);
-}
-
-.bike-card__fact dd {
-    margin-bottom: 0;
-    font-weight: 600;
-    word-break: break-word;
-}
-
-.bike-card__metrics {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.bike-card__metric {
-    min-width: 0;
-    padding: 0.7rem 0.8rem;
-    background: var(--theme-tint);
-    border-radius: var(--radius);
-}
-
-.bike-card__metric span {
-    display: block;
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.bike-card__timeline {
-    display: grid;
-    gap: 0.65rem;
-    margin-bottom: 1rem;
-}
-
-.bike-card__timeline-item {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding-bottom: 0.65rem;
-    border-bottom: 1px solid var(--theme-rule);
-}
-
-.bike-card__timeline-item:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
-}
-
-.bike-card__timeline-item span {
-    color: var(--theme-soft);
-}
-
-.bike-card__timeline-item strong {
-    color: var(--theme-text);
-    text-align: right;
-}
-
-.bike-card__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-top: auto;
-}
-
-.empty-bike-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 20rem;
-    padding: 2rem;
-    text-align: center;
-    color: var(--theme-text);
-    background: var(--theme-tint);
-    border: 2px dashed var(--theme-edge);
-    border-radius: var(--radius);
-}
-
-.empty-bike-card__icon {
-    width: 5rem;
-    height: 5rem;
-    margin-bottom: 1rem;
-}
-
-.empty-bike-card__icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
 .sidebar-card {
     margin-bottom: var(--space);
     padding: var(--space);
@@ -801,10 +637,6 @@ a {
     white-space: nowrap;
 }
 
-.maintenance-main[data-target] {
-    cursor: pointer;
-}
-
 .maintenance-editor-table th,
 .maintenance-editor-table td {
     vertical-align: middle;
@@ -812,152 +644,6 @@ a {
 
 .maintenance-editor-table tfoot td {
     border-top: 1px dashed var(--theme-rule);
-}
-
-.bike-detail__hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 1.25rem;
-    margin-bottom: 1.5rem;
-}
-
-.bike-detail__quick-nav {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.bike-detail__quick-link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.85rem 0.95rem;
-    color: var(--theme-text);
-    background: var(--theme-ground);
-    border: 1px solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.bike-detail__quick-link:hover {
-    color: var(--theme-text);
-    background: var(--theme-ground);
-}
-
-.bike-detail__quick-link span {
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.bike-detail__quick-link strong {
-    font-size: var(--text-base);
-    color: var(--theme-text);
-}
-
-.bike-detail__media,
-.bike-detail__summary,
-.bike-detail__panel {
-    overflow: hidden;
-    background: var(--theme-tint);
-    border: 1px solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.bike-detail__image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 21rem;
-    object-fit: cover;
-}
-
-.bike-detail__summary,
-.bike-detail__panel {
-    padding: 1.15rem;
-}
-
-.bike-detail__meta-grid,
-.bike-detail__facts-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
-}
-
-.bike-detail__meta-grid {
-    margin-bottom: 1rem;
-}
-
-.bike-detail__meta-card,
-.bike-detail__fact,
-.bike-detail__note {
-    padding: 0.85rem 0.9rem;
-    background: var(--theme-ground);
-    border: 1px solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.bike-detail__meta-label,
-.bike-detail__fact span {
-    display: block;
-    margin-bottom: 0.3rem;
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.bike-detail__meta-value,
-.bike-detail__fact strong {
-    display: block;
-    overflow-wrap: anywhere;
-    color: var(--theme-text);
-}
-
-.bike-detail__timeline {
-    display: grid;
-    gap: 0.7rem;
-}
-
-.bike-detail__status-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-top: 1rem;
-}
-
-.bike-detail__section-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-}
-
-.bike-detail__panel--wide {
-    grid-column: span 2;
-}
-
-.bike-detail__panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.bike-detail__note-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
-    margin-top: 0.95rem;
-}
-
-.bike-detail__note strong {
-    display: block;
-    margin-bottom: 0.35rem;
-    color: var(--theme-text);
-}
-
-.bike-detail__note p {
-    margin-bottom: 0;
-    color: var(--theme-soft);
 }
 
 .bike-detail__empty {
@@ -969,10 +655,6 @@ a {
     margin: 0;
     padding: 0;
     list-style: none;
-}
-
-.service-event-list--compact .service-event-list__item {
-    padding: 0.6rem 0;
 }
 
 .service-event-list__item {
@@ -1023,29 +705,6 @@ a {
     margin-left: auto;
 }
 
-.dashboard-due__more > summary {
-    padding: 0.6rem 0;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.dashboard-due {
-    margin-top: 0;
-}
-
-.dashboard-due__subtitle {
-    margin: 1.25rem 0 0.4rem;
-    font-size: var(--text-base);
-    font-weight: 700;
-}
-
-.dashboard-due__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1rem;
-}
-
 .reminder-table {
     margin-bottom: 0;
 }
@@ -1091,12 +750,6 @@ a {
     box-shadow: inset 0 0 0 2.5px var(--theme-over-edge);
 }
 
-.service-interval-table__task {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-}
-
 .workshop-table th,
 .workshop-table td {
     vertical-align: middle;
@@ -1106,22 +759,6 @@ a {
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
-}
-
-.workshop-table__history {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-}
-
-.workshop-table__history-item {
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-    white-space: nowrap;
-}
-
-.workshop-table__subrow td {
-    background: var(--theme-tint);
 }
 
 .workshop-client-panel + .workshop-client-panel {
@@ -1189,41 +826,11 @@ a {
     word-break: break-word;
 }
 
-.part-stat-grid,
 .service-plan-groups {
     display: grid;
     gap: 1rem;
 }
 
-.part-stat-shell {
-    display: grid;
-    gap: 1rem;
-}
-
-.part-stat-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1rem;
-    background: var(--theme-ground);
-    border: 1px solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.part-stat-toolbar > :first-child {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.part-stat-toolbar__label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.part-stat-card,
 .service-plan-group {
     padding: 1rem;
     background: var(--theme-ground);
@@ -1231,9 +838,7 @@ a {
     border-radius: var(--radius);
 }
 
-.part-stat-card__header,
-.service-plan-group__header,
-.part-stat-card__history-header {
+.service-plan-group__header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -1241,27 +846,14 @@ a {
     margin-bottom: 0.85rem;
 }
 
-.part-stat-card__title,
 .service-plan-group__title {
     margin-bottom: 0.2rem;
     color: var(--theme-text);
 }
 
-.part-stat-card__subtitle,
 .service-plan-group__subtitle {
     margin-bottom: 0;
     color: var(--theme-soft);
-}
-
-.part-stat-card__table-shell,
-.part-stat-card__history {
-    margin-top: 1rem;
-}
-
-.part-stat-card__history-header h4 {
-    margin-bottom: 0;
-    font-size: var(--text-base);
-    color: var(--theme-text);
 }
 
 .service-plan-page__grid {
@@ -1363,27 +955,6 @@ a {
         justify-content: flex-start;
     }
 
-    .bike-card__metrics {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .bike-detail__hero,
-    .bike-detail__section-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .bike-detail__panel--wide {
-        grid-column: auto;
-    }
-
-    .bike-detail__quick-nav {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .part-stat-toolbar {
-        flex-direction: column;
-    }
-
     .service-plan-page__grid {
         grid-template-columns: 1fr;
     }
@@ -1399,46 +970,12 @@ a {
         align-items: stretch;
     }
 
-    .bike-card__facts,
-    .bike-card__metrics {
-        grid-template-columns: 1fr;
-    }
-
-    .bike-card__timeline-item {
-        flex-direction: column;
-    }
-
-    .bike-card__timeline-item strong {
-        text-align: left;
-    }
-
-    .bike-card__actions {
-        flex-direction: column;
-    }
-
-    .bike-card__actions .btn {
-        width: 100%;
-    }
-
-    .bike-detail__meta-grid,
-    .bike-detail__facts-grid,
-    .bike-detail__note-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .bike-detail__quick-nav {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .bike-detail__panel-header,
     .service-event-list__title-row,
     .service-event-list__meta {
         flex-direction: column;
     }
 
-    .part-stat-card__header,
-    .service-plan-group__header,
-    .part-stat-card__history-header {
+    .service-plan-group__header {
         flex-direction: column;
     }
 }
@@ -1482,18 +1019,10 @@ a {
 
 /* A wide table scrolls inside its panel; it does not widen the page on a phone. */
 .page-shell,
-.inventory-panel,
-.part-stat-shell,
-.part-stat-shell > *,
-.part-stat-grid > *,
-.part-stat-card > *,
-.service-plan-groups > *,
-.service-plan-page__grid > * {
+ .inventory-panel,
+ .service-plan-groups > *,
+ .service-plan-page__grid > * {
     min-width: 0;
-}
-
-.part-stat-toolbar .form-control {
-    max-width: 100%;
 }
 
 /* Users and the profile page. */
@@ -1623,23 +1152,6 @@ a {
     font-size: var(--text-small);
     font-weight: 600;
     color: var(--theme-danger);
-}
-
-/* The buttons stay in view while a wide list is scrolled sideways. */
-td.entry-actions-cell,
-th.entry-actions-cell {
-    position: sticky;
-    right: 0;
-    z-index: 1;
-    box-shadow: -1px 0 0 var(--theme-rule);
-}
-
-td.entry-actions-cell {
-    background: var(--theme-ground);
-}
-
-.workshop-table__subrow td.entry-actions-cell {
-    background: var(--theme-tint);
 }
 
 /* Deleting stands apart from saving, below the form. */

@@ -1,0 +1,15 @@
+{#
+    When something is due: its day, or its odometer reading and about when that will be. Expects item (DueItem) and
+    today. With full it says both when it is due by both, first the one that comes first.
+#}
+{%- set full = full|default(false) -%}
+{%- set expected = item.dueBy == 'distance' and item.estimatedDays is not null and item.estimatedDays >= 0 ? 'label.aroundDay'|trans({'%date%': item.estimatedDate(today)|date}) : '' -%}
+{%- set day = item.dueDate is null ? '' : item.dueDate|date -%}
+{%- set reading = item.dueOdometer is null ? '' : 'label.atOdometer'|trans({'%km%': item.dueOdometer|number_format}) -%}
+{%- if not full -%}
+    {{- item.dueBy == 'time' ? day : expected ?: reading -}}
+{%- elseif item.dueBy == 'time' -%}
+    {{- day -}}{%- if reading %} {{ 'label.or'|trans }} {{ reading }}{% endif -%}
+{%- else -%}
+    {{- reading -}}{%- if expected %} ({{ expected }}){% endif -%}{%- if day %} {{ 'label.or'|trans }} {{ day }}{% endif -%}
+{%- endif -%}

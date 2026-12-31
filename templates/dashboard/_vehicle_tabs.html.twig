@@ -8,7 +8,7 @@
 <nav class="vehicle-tabs" aria-label="{{ 'label.bike'|trans }}">
     <a class="vehicle-tabs__tab" href="{{ path(list, dates) }}"{% if bike is null %} aria-current="true"{% endif %}>{{ 'label.allTab'|trans }}</a>
     {% for vehicle in vehicles %}
-    <a class="vehicle-tabs__tab" data-vehicle="{{ vehicle_colour(vehicle) }}" href="{{ path(list, dates|merge({bike: vehicle.id})) }}"{% if bike is same as(vehicle) %} aria-current="true"{% endif %}>{{ vehicle.name }}</a>
+    <a class="vehicle-tabs__tab" data-vehicle="{{ vehicle.colour }}" href="{{ path(list, dates|merge({bike: vehicle.id})) }}"{% if bike is same as(vehicle) %} aria-current="true"{% endif %}>{{ vehicle.name }}</a>
     {% endfor %}
 </nav>
 {% endif %}

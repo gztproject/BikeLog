@@ -5,7 +5,7 @@
 {% set tanks = bike.refuelingsInOrder|filter(refueling => refueling.isStatisticallyRelevant(statistics.minimumFuelQuantity))|slice(-7) %}
 {# Small differences stay small: a full column is a tenth of the average, or more when a tank was further off. #}
 {% set most = max(tanks|map(tank => (tank.consumption - average)|abs)|merge([average / 10])) %}
-<div class="average" data-vehicle="{{ vehicle_colour(bike) }}">
+<div class="average" data-vehicle="{{ bike.colour }}">
     <p class="average__figure"><b>{{ average|number_format(2) }}</b> {{ 'label.averageConsumptionUnit'|trans }}</p>
     {% if tanks|length > 1 %}
     <div class="average__chart" role="img" aria-label="{{ 'label.latestConsumption'|trans }}: {{ tanks|map(tank => tank.consumption|number_format(2))|join(', ') }}">

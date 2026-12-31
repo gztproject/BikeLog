@@ -11,6 +11,7 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use App\Bike\VehicleColour;
 use App\Entity\Bike\Bike;
 use App\Entity\Bike\CreateBikeCommand;
 use App\Entity\Model\Model;
@@ -103,6 +104,11 @@ class BikeType extends AbstractType {
 						'inputmode' => 'decimal',
 						'placeholder' => '0.0'
 				]
+		] )
+		->add ( 'colour', ChoiceType::class, [
+				'label' => 'label.colour.colour',
+				'choices' => array_combine ( array_map ( static fn (string $name): string => 'label.colour.' . $name, VehicleColour::NAMES ), array_keys ( VehicleColour::NAMES ) ),
+				'expanded' => true
 		] )
 		->add('picture', FileType::class, [
 				'label' => 'label.picture',

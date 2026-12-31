@@ -78,15 +78,15 @@ final class NavigationTest extends CatalogueWebTestCase
 
         foreach (['/dashboard/refueling', '/dashboard/maintenance'] as $url) {
             $page = $client->request('GET', $url);
-            $names = $page->filter('.fuel-log__vehicle, tbody a[href^="/dashboard/bike/"]')->each(static fn (Crawler $name): string => trim($name->text()));
+            $names = $page->filter('.fuel-log__vehicle, .service-log__vehicle')->each(static fn (Crawler $name): string => trim($name->text()));
             sort($names);
             self::assertSame(['Berlingo', 'Tracer'], $names, $url);
-            self::assertCount($page->filter('thead th')->count(), $page->filter('tbody tr:not(.fuel-log__month)')->first()->children(), $url);
+            self::assertCount($page->filter('thead th')->count(), $page->filter('tbody tr:not(.fuel-log__month):not(.service-log__year)')->first()->children(), $url);
 
             // One vehicle: its name is above the list, not in every row.
             $page = $client->request('GET', $url.'?bike='.$bike->getId());
-            self::assertCount(0, $page->filter('.fuel-log__vehicle, tbody a[href^="/dashboard/bike/"]'), $url);
-            self::assertCount($page->filter('thead th')->count(), $page->filter('tbody tr:not(.fuel-log__month)')->first()->children(), $url);
+            self::assertCount(0, $page->filter('.fuel-log__vehicle, .service-log__vehicle'), $url);
+            self::assertCount($page->filter('thead th')->count(), $page->filter('tbody tr:not(.fuel-log__month):not(.service-log__year)')->first()->children(), $url);
         }
     }
 
@@ -96,7 +96,7 @@ final class NavigationTest extends CatalogueWebTestCase
         $this->addBike('rider', null, 'Berlingo');
         $client = $this->browserInEnglish('rider');
 
-        foreach (['/dashboard/bike/'.$bike->getId(), '/dashboard/refueling?bike='.$bike->getId(), '/dashboard/maintenance?bike='.$bike->getId()] as $url) {
+        foreach (['/dashboard/bike/'.$bike->getId(), '/dashboard/bike/'.$bike->getId().'/fuel', '/dashboard/refueling?bike='.$bike->getId(), '/dashboard/maintenance?bike='.$bike->getId()] as $url) {
             $page = $client->request('GET', $url);
             self::assertSame('/dashboard/refueling/new/'.$bike->getId(), $page->filter('.app-nav__add')->attr('href'), $url);
         }

@@ -146,7 +146,7 @@ class MaintenanceIndexFilterTest extends WebTestCase
     private function listedDates(Crawler $crawler): array
     {
         return $crawler
-            ->filter('table.maintenance-table tr.maintenance-main td:first-child strong')
+            ->filter('.service-log__entry .service-log__date')
             ->each(static fn (Crawler $cell): string => trim($cell->text()));
     }
 

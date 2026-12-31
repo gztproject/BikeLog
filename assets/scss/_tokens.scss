@@ -69,6 +69,13 @@ $btn-font-weight: 600;
     --theme-vehicle-5-text: #a42c74;
     --theme-vehicle-6-text: #032593;
     --theme-on-vehicle: #ffffff;
+    // A tab on the cover of a vehicle that is not the open one.
+    --theme-vehicle-tab: #00000033;
+
+    // The drawing of a vehicle on its colour.
+    --theme-art-dark: #1d1b22;
+    --theme-art-light: #cfccd6;
+    --theme-art-glass: #dfe8f6;
 
     // The figures at the pump stand on white in both themes, as on a pump.
     --theme-sheet: #ffffff;
@@ -115,6 +122,8 @@ $btn-font-weight: 600;
     --theme-danger: #ff9b8f;
     --theme-danger-ground: #34191e;
     --theme-over-edge: #e04257;
+    --theme-art-dark: #0e0d10;
+    --theme-art-light: #a9a5b3;
     --theme-vehicle-1-text: #a3bcff;
     --theme-vehicle-2-text: #ee9fdd;
     --theme-vehicle-3-text: #e6c67e;

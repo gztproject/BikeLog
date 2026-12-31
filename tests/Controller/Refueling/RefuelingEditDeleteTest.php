@@ -44,7 +44,7 @@ class RefuelingEditDeleteTest extends CatalogueWebTestCase
     {
         $rider = $this->browserInEnglish('rider');
         // The list, and the same list on the page of the vehicle.
-        foreach (['/dashboard/refueling?bike='.$this->bike->getId(), '/dashboard/bike/'.$this->bike->getId()] as $list) {
+        foreach (['/dashboard/refueling?bike='.$this->bike->getId(), '/dashboard/bike/'.$this->bike->getId().'/fuel'] as $list) {
             $crawler = $rider->request('GET', $list);
             self::assertResponseIsSuccessful();
             foreach ([$this->first, $this->second, $this->third] as $refueling) {

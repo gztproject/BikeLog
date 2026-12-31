@@ -29,7 +29,7 @@
 {% endmacro %}
 
 {% set edit = edit|default(false) %}
-{% set colour = edit ? figures.colour : vehicle_colour(form.bike.vars.data ?? (form.bike.vars.choices|first).data) %}
+{% set colour = edit ? figures.colour : (form.bike.vars.data ?? (form.bike.vars.choices|first).data).colour %}
 
 {{ form_start(form, {attr: {
     class: 'pump',

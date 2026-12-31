@@ -3,6 +3,7 @@ namespace App\Controller\ServicePlan;
 
 use App\Catalogue\LocalizedCatalogue;
 use App\Catalogue\StandardCatalogue;
+use App\Due\DueList;
 use App\Entity\Bike\Bike;
 use App\Entity\Manufacturer\CreateManufacturerCommand;
 use App\Entity\Manufacturer\Manufacturer;
@@ -49,28 +50,31 @@ class ServicePlanController extends AbstractController
      * ===============================
      */
     #[Route(self::BIKE . '/service-plan', methods: ['GET'], name: 'bike_service_plan')]
-    public function bike(Bike $bike, ModelRepository $models): Response
+    public function bike(Bike $bike, ModelRepository $models, DueList $due): Response
     {
         $this->denyUnlessOwner($bike);
 
-        $statusByTaskId = [];
-        foreach ($bike->getServiceStatuses() as $status) {
-            $statusByTaskId[$status['task']->getId()->toString()] = $status;
-        }
-
         $entries = [];
-        $plannedTaskIds = [];
         foreach ($bike->getServicePlan() as $entry) {
-            $taskId = $entry['task']->getId()->toString();
-            $plannedTaskIds[$taskId] = true;
-            $entries[] = $entry + ['status' => $statusByTaskId[$taskId] ?? null];
+            $entries[$entry['task']->getId()->toString()] = $entry + ['status' => null];
         }
 
-        return $this->render('dashboard/servicePlan/bike.html.twig', [
+        // What is followed goes first, in the same order as on the other pages; then what has no interval, then what is switched off.
+        $followed = [];
+        foreach ($due->forBike($bike) as $item) {
+            if ($item->isService()) {
+                $taskId = $item->task->getId()->toString();
+                $followed[$taskId] = ['status' => $item->serviceStatus] + $entries[$taskId];
+            }
+        }
+        $rest = array_diff_key($entries, $followed);
+
+        return $this->render('dashboard/bike/plan.html.twig', [
             'bike' => $bike,
-            'servicePlanGroups' => $this->groupByComponent($entries),
-            'trackedCount' => count($bike->getTrackedPlanLines()),
-            'availableTaskGroups' => $this->getAvailableTaskGroups($plannedTaskIds),
+            'followed' => $followed,
+            'withoutInterval' => array_filter($rest, static fn (array $entry): bool => $entry['enabled']),
+            'switchedOff' => array_filter($rest, static fn (array $entry): bool => ! $entry['enabled']),
+            'availableTaskGroups' => $this->getAvailableTaskGroups(array_fill_keys(array_keys($entries), true)),
             'availableModels' => $this->getSortedModels($models),
             'kinds' => Bike::KINDS,
             'token' => self::TOKEN,

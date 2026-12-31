@@ -41,27 +41,29 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         [$this->earlier, $this->later] = $entries;
     }
 
-    public function testTheListAndThePageOfAnEntryOfferEditAndDelete(): void
+    public function testEachEntryInAListOpensItsPageWhereItCanBeEditedAndDeleted(): void
     {
         $rider = $this->browserInEnglish('rider');
-        $crawler = $rider->request('GET', '/dashboard/maintenance?bike='.$this->bike->getId());
-        self::assertResponseIsSuccessful();
+        foreach (['/dashboard/maintenance', '/dashboard/maintenance?bike='.$this->bike->getId(), '/dashboard/bike/'.$this->bike->getId().'/services'] as $url) {
+            $crawler = $rider->request('GET', $url);
+            self::assertResponseIsSuccessful($url);
+            self::assertSame(
+                ['/dashboard/maintenance/'.$this->later->getId(), '/dashboard/maintenance/'.$this->earlier->getId()],
+                $crawler->filter('.service-log__open')->each(static fn ($link): string => (string) $link->attr('href')),
+                $url
+            );
+            self::assertCount(0, $crawler->filter('.service-log form, .service-log button'), 'nothing in the list deletes by a slip of the thumb');
+        }
+
         foreach ([$this->earlier, $this->later] as $maintenance) {
+            $crawler = $rider->request('GET', '/dashboard/maintenance/'.$maintenance->getId());
+            self::assertResponseIsSuccessful();
             self::assertCount(1, $crawler->filter('a[href="/dashboard/maintenance/'.$maintenance->getId().'/edit"]'));
             $delete = $crawler->filter('form[action="/dashboard/maintenance/'.$maintenance->getId().'/delete"]');
             self::assertCount(1, $delete);
+            self::assertCount(1, $delete->filter('input[name="_token"]'));
             self::assertStringContainsString('Delete this maintenance entry and its tasks?', (string) $delete->attr('data-confirm'));
         }
-
-        $crawler = $rider->request('GET', '/dashboard/maintenance/'.$this->earlier->getId());
-        self::assertResponseIsSuccessful();
-        self::assertCount(1, $crawler->filter('a[href="/dashboard/maintenance/'.$this->earlier->getId().'/edit"]'));
-        self::assertCount(1, $crawler->filter('form[action="/dashboard/maintenance/'.$this->earlier->getId().'/delete"] input[name="_token"]'));
-
-        $crawler = $rider->request('GET', '/dashboard/bike/'.$this->bike->getId());
-        self::assertResponseIsSuccessful();
-        self::assertCount(2, $crawler->filter('#bike-maintenance a[href$="/edit"]'));
-        self::assertCount(2, $crawler->filter('#bike-maintenance form[action$="/delete"]'));
     }
 
     public function testTheEditPageShowsWhatWasRecorded(): void
@@ -236,11 +238,12 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         $other->request('POST', $this->editUrl($this->earlier), ['maintenance' => ['odometer' => '10301']]);
         self::assertResponseStatusCodeSame(404);
 
-        // With a token of their own, from their own list.
+        // With a token of their own, from an entry of their own.
         $ownBike = $this->addBike('other-rider', null, 'Vespa');
         $this->addService($ownBike, 'today -3 days', 10100, [$this->entityManager()->find(Task::class, $this->oil->getId())]);
         $other = $this->browserInEnglish('other-rider');
-        $token = (string) $other->request('GET', '/dashboard/maintenance?bike='.$ownBike->getId())->filter('form[action$="/delete"] input[name="_token"]')->attr('value');
+        $list = $other->request('GET', '/dashboard/maintenance?bike='.$ownBike->getId());
+        $token = (string) $other->click($list->filter('.service-log__open')->link())->filter('form[action$="/delete"] input[name="_token"]')->attr('value');
         self::assertNotEmpty($token);
         $other->request('POST', '/dashboard/maintenance/'.$this->earlier->getId().'/delete', ['_token' => $token]);
         self::assertResponseStatusCodeSame(404);

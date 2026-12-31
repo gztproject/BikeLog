@@ -30,11 +30,9 @@ Encore
 
     //Maintenance
     .addEntry('js/maintenance/new', './assets/js/maintenance/new.js')
-    .addEntry('js/maintenance/table', './assets/js/maintenance/table.js')
 
     //Bike
     .addEntry('js/bike/new', './assets/js/bike/new.js')
-    .addEntry('js/bike/show', './assets/js/bike/show.js')
 
     //Service plan
     .addEntry('js/servicePlan/editor', './assets/js/servicePlan/editor.js')

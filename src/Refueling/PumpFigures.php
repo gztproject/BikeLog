@@ -2,7 +2,6 @@
 
 namespace App\Refueling;
 
-use App\Bike\VehicleColour;
 use App\Entity\Bike\Bike;
 use App\Entity\Refueling\Refueling;
 
@@ -49,7 +48,7 @@ final class PumpFigures
         $statistics = $bike->getRefuelingStatistics();
 
         return [
-            'colour' => VehicleColour::of($bike),
+            'colour' => $bike->getColour(),
             'previous' => $previous === null ? null : [
                 'odometer' => $previous->getOdometer(),
                 'day' => $previous->getDate()->format('Y-m-d'),

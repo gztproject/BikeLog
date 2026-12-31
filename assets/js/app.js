@@ -42,8 +42,8 @@ require('@mdi/font/css/materialdesignicons.min.css');
         });
 })();
 
-// Among many vehicles the chosen one can be out of sight at first.
-document.querySelectorAll('.vehicle-tabs').forEach((tabs) => {
+// Among many tabs the chosen one can be out of sight at first.
+document.querySelectorAll('.vehicle-tabs, .cover__tabs').forEach((tabs) => {
     const chosen = tabs.querySelector('[aria-current]');
     if (chosen) {
         tabs.scrollLeft = chosen.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - chosen.offsetWidth) / 2;

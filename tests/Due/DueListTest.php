@@ -4,6 +4,7 @@ namespace App\Tests\Due;
 
 use App\Due\DueItem;
 use App\Due\DueList;
+use App\Due\VehicleDue;
 use App\Due\PlanStatusCalculator;
 use App\Entity\Bike\Bike;
 use App\Entity\Bike\CreateBikeCommand;
@@ -186,13 +187,23 @@ class DueListTest extends TestCase
         $titles = static fn (array $items): array => array_map(static fn (DueItem $item): string => $item->plainTitle(), $items);
         self::assertSame(['Task A', 'Task B', 'Task C', 'Task D', 'Registration', 'Insurance'], $titles($attention));
 
-        [$shown, $folded] = $list->inSight($attention, 2);
-        self::assertSame(['Task A', 'Task B', 'Registration', 'Insurance'], $titles($shown));
-        self::assertSame(['Task C', 'Task D'], $titles($folded));
+        // The row of the vehicle: what is most urgent, and never without a reminder that needs attention.
+        $row = new VehicleDue($bike, $attention);
+        self::assertSame(['Task A', 'Registration'], $titles($row->onPhone()));
+        self::assertSame(['Task A', 'Registration', 'Insurance'], $titles($row->inSight()));
+        self::assertSame([true, false], [$row->isOnPhone($attention[0]), $row->isOnPhone($attention[1])]);
 
-        [$shown, $folded] = $list->inSight($attention, 6);
-        self::assertCount(6, $shown);
-        self::assertSame([], $folded);
+        // Without reminders the first few tasks fill the row.
+        $row = new VehicleDue($bike, array_slice($attention, 0, 4));
+        self::assertSame(['Task A'], $titles($row->onPhone()));
+        self::assertSame(['Task A', 'Task B', 'Task C'], $titles($row->inSight()));
+
+        // A reminder on top is shown once, and the next one that is pressing beside it.
+        $row = new VehicleDue($bike, array_slice($attention, 4));
+        self::assertSame(['Registration', 'Insurance'], $titles($row->onPhone()));
+        self::assertSame(['Registration', 'Insurance'], $titles($row->inSight()));
+
+        self::assertSame([[], []], [(new VehicleDue($bike, []))->onPhone(), (new VehicleDue($bike, []))->inSight()]);
     }
 
     public function testAVehicleWithLittleHistoryGetsNoGuessedDate(): void

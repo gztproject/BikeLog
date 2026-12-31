@@ -233,6 +233,14 @@ class Model extends AggregateBase {
 
 	/**
 	 *
+	 * @return bool
+	 */
+	public function hasPicture(): bool {
+		return trim ( ( string ) $this->pictureFilename ) !== "";
+	}
+
+	/**
+	 *
 	 * @return string
 	 */
 	public function getPictureFilename(): string {

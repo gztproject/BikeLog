@@ -19,6 +19,7 @@ final class ListFilterTest extends CatalogueWebTestCase
     {
         $bike = $this->addBike('rider', null);
         $this->addRefueling($bike, '-5 days', 20000);
+        $this->addService($bike, '-4 days', 20010, [$this->addTask('Oil change')]);
         $page = $this->browserInEnglish('rider')->request('GET', $url);
         self::assertResponseIsSuccessful();
 

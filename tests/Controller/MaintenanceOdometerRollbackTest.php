@@ -166,7 +166,7 @@ class MaintenanceOdometerRollbackTest extends WebTestCase
             self::assertArrayHasKey($taskName, $statuses);
             self::assertSame($expectedRemaining, $statuses[$taskName]['remainingDistance']);
             self::assertSame('distance', $statuses[$taskName]['dueBy']);
-            self::assertStringContainsString('Due in '.number_format($expectedRemaining).' km', $servicePlan);
+            self::assertStringContainsString(number_format($expectedRemaining).' km left', $servicePlan);
         }
     }
 

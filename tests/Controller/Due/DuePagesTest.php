@@ -6,92 +6,106 @@ use App\Tests\Support\CatalogueWebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
- * What is due, on the dashboard and on the page of a vehicle: tasks of the
- * service plan and reminders in one list.
+ * What is due: one row for each vehicle on Home, and the whole list on the
+ * page of a vehicle, tasks of the service plan and reminders together.
  */
 class DuePagesTest extends CatalogueWebTestCase
 {
-    public function testTheDashboardShowsWhatNeedsAttentionOnEveryVehicle(): void
+    public function testHomeHasARowForEveryVehicleWithWhatIsMostUrgent(): void
     {
         [$bike, $car] = $this->garage();
+        $this->addBike('rider', null, 'Vespa');
         $rider = $this->browser('rider');
 
-        $panel = $rider->request('GET', '/dashboard?_locale=en')->filter('#dashboard-due');
+        $page = $rider->request('GET', '/dashboard?_locale=en');
         self::assertResponseIsSuccessful();
-        self::assertSame("What's due", $panel->filter('.inventory-panel__title')->text());
-        self::assertSame('3', $panel->filter('.inventory-panel__badge')->text());
+        self::assertSame("What's due", $page->filter('h1')->text());
+        // The vehicle that needs something soonest is on top, the one with nothing to follow at the end.
+        self::assertSame(['Tracer', 'Family car', 'Vespa'], $page->filter('.book h2')->each(static fn (Crawler $name): string => $name->text()));
 
-        $attention = $panel->filter('.service-event-list')->eq(0)->filter('.due-item');
+        [$tracer, $family, $vespa] = $page->filter('.book')->each(static fn (Crawler $row): Crawler => $row);
+        self::assertSame('Lubricate chain | overdue by 1,200 km', $this->lines($tracer)[0]);
+        self::assertSame('Replace engine oil | 6,000 km left', $this->lines($tracer)[1]);
+        self::assertSame(['Vignette | overdue by 3 days', 'Registration | 12 days left, Due soon', 'Insurance | 120 days left'], $this->lines($family));
+        self::assertStringContainsString('Nothing to follow yet', $vespa->text());
+
+        // What needs doing leads to where it is written down; what is not due yet leads nowhere.
         self::assertSame(
-            [
-                'Lubricate chain | Overdue | Tracer | Overdue by 1,200 km (due at 10,800 km)',
-                'Vignette | Overdue | Family car | Overdue by 3 days',
-                'Registration | Due soon | Family car | Due in 12 days',
-            ],
-            $attention->each(fn (Crawler $item): string => $this->summary($item))
+            ['/dashboard/reminder/'.$this->reminderId($car, 'Vignette').'/done', '/dashboard/reminder/'.$this->reminderId($car, 'Registration').'/done'],
+            $family->filter('.book__what a')->each(static fn (Crawler $link): string => (string) $link->attr('href'))
         );
-        // What needs doing can be done from here.
-        self::assertSame('/dashboard/reminder/'.$this->reminderId($car, 'Vignette').'/done', $attention->eq(1)->selectLink('Done')->attr('href'));
-        self::assertStringStartsWith('/dashboard/maintenance/new/'.$bike->getId().'?task=', $attention->eq(0)->selectLink('Log the service')->attr('href'));
+        self::assertStringStartsWith('/dashboard/maintenance/new/'.$bike->getId().'?task=', $tracer->filter('.book__what a')->attr('href'));
+        foreach (['.book__open' => '/dashboard/bike/', '.book__refuel' => '/dashboard/refueling/new/', '.book__service' => '/dashboard/maintenance/new/'] as $link => $url) {
+            self::assertSame($url.$bike->getId(), $tracer->filter($link)->attr('href'));
+        }
 
-        $comingUp = $panel->filter('.service-event-list')->eq(1)->filter('.due-item');
-        self::assertSame('Coming up', $panel->filter('.dashboard-due__subtitle')->text());
-        $lines = $comingUp->each(fn (Crawler $item): string => $this->summary($item));
-        self::assertCount(2, $lines);
-        self::assertSame('Insurance | On schedule | Family car | Due in 120 days', $lines[0]);
+        // Somebody else sees none of it.
+        $other = $this->browser('other-rider')->request('GET', '/dashboard?_locale=en');
+        self::assertCount(0, $other->filter('.book'));
+        self::assertStringContainsString('You have no vehicles yet.', $other->filter('main')->text());
+        self::assertCount(1, $other->filter('main a[href="/dashboard/bike/new"]'));
+    }
+
+    public function testHomeSaysAboutWhenADistanceWillBeReached(): void
+    {
+        $this->garage();
+        $when = $this->browser('rider')->request('GET', '/dashboard?_locale=en')->filter('.book')->first()->filter('.book__when');
+
         // 2,000 km in the two months since it was bought: 6,000 km are about half a year away.
-        self::assertMatchesRegularExpression('/^Replace engine oil \| On schedule \| Tracer \| Due in 6,000 km \(due at 18,000 km\) \| expected around \d{1,2}\. \d{1,2}\. \d{4}$/', $lines[1]);
-        self::assertSame(1, preg_match('/(\d{1,2}\. \d{1,2}\. \d{4})$/', $lines[1], $shown));
+        self::assertSame(1, preg_match('/^around (\d{1,2}\. \d{1,2}\. \d{4})$/', $when->eq(1)->text(), $shown), $when->eq(1)->text());
         $expected = \DateTimeImmutable::createFromFormat('!j. n. Y', $shown[1]);
         self::assertInstanceOf(\DateTimeImmutable::class, $expected);
         self::assertGreaterThan(new \DateTimeImmutable('today +150 days'), $expected);
         self::assertLessThan(new \DateTimeImmutable('today +200 days'), $expected);
-        self::assertCount(0, $comingUp->filter('a.btn'), 'nothing to do about those yet');
-
-        // Somebody else sees none of it.
-        $other = $this->browser('other-rider');
-        $text = $other->request('GET', '/dashboard?_locale=en')->filter('#dashboard-due')->text();
-        self::assertStringNotContainsString('Vignette', $text);
-        self::assertStringContainsString('Nothing is being followed yet.', $text);
+        // What is behind already has no such day.
+        self::assertSame('at 10,800 km', $when->eq(0)->text());
     }
 
-    public function testTheDashboardSpeaksSlovenian(): void
+    public function testHomeSpeaksSlovenian(): void
     {
         $this->garage();
         $rider = $this->browser('rider');
 
-        $panel = $rider->request('GET', '/dashboard?_locale=sl')->filter('#dashboard-due');
-        self::assertSame('Kaj je na vrsti', $panel->filter('.inventory-panel__title')->text());
-        $text = $panel->text();
-        self::assertStringContainsString('Mazanje verige', $text, 'the task has a Slovenian name');
-        self::assertStringContainsString('Zapadlo', $text);
-        self::assertStringContainsString('Kmalu zapade', $text);
-        self::assertStringContainsString('Sledi', $text);
-        self::assertStringContainsString('Opravljeno', $text);
-        self::assertStringContainsString('Vnesi servis', $text);
-        foreach (['label.', 'title.', 'body.', 'action.', 'status.'] as $leftover) {
+        $page = $rider->request('GET', '/dashboard?_locale=sl');
+        self::assertSame('Kaj je na vrsti', $page->filter('h1')->text());
+        $text = $page->filter('main')->text();
+        foreach (['Mazanje verige', '1,200 km čez rok', '3 dni čez rok', 'še 12 dni', 'še 120 dni', 'Natoči', 'Zadnji vnosi'] as $expected) {
+            self::assertStringContainsString($expected, $text);
+        }
+        foreach (['label.', 'title.', 'body.', 'action.', 'status.', 'menu.'] as $leftover) {
             self::assertStringNotContainsString($leftover, $text);
         }
-        self::assertStringContainsString('Opomniki', $rider->getCrawler()->filter('nav')->text());
+        self::assertStringContainsString('Opomniki', $page->filter('nav')->text());
     }
 
-    public function testTheDashboardSaysSoWhenNothingIsDue(): void
+    /**
+     * @dataProvider daysInSlovenian
+     */
+    public function testTheSignCountsDaysTheSlovenianWay(int $days, string $expected): void
     {
-        $car = $this->addBike('rider', null, 'Family car');
-        $rider = $this->browser('rider');
-
-        $panel = $rider->request('GET', '/dashboard?_locale=en')->filter('#dashboard-due');
-        self::assertStringContainsString('Nothing is being followed yet.', $panel->text());
-        self::assertCount(0, $panel->filter('.due-item'));
-
-        $this->addReminder($car, 'Insurance', 'today +120 days');
-        $panel = $this->browser('rider')->request('GET', '/dashboard?_locale=en')->filter('#dashboard-due');
-        self::assertStringContainsString('Nothing is due. Everything you follow is on schedule.', $panel->text());
-        self::assertSame('0', $panel->filter('.inventory-panel__badge')->text());
-        self::assertCount(1, $panel->filter('.due-item'), 'it is announced under "coming up"');
+        $this->addReminder($this->addBike('rider', null, 'Vespa'), 'Zavarovanje', sprintf('today %+d days', $days));
+        $sign = $this->browser('rider')->request('GET', '/dashboard?_locale=sl')->filter('.book .status-pill');
+        self::assertStringStartsWith($expected, $sign->text());
     }
 
-    public function testALongListOnTheDashboardFoldsServiceTasksAwayButNoReminder(): void
+    /**
+     * @return array<string, array{int, string}>
+     */
+    public static function daysInSlovenian(): array
+    {
+        return [
+            'one left' => [1, 'še 1 dan'],
+            'two left' => [2, 'še 2 dneva'],
+            'three left' => [3, 'še 3 dni'],
+            'five left' => [5, 'še 5 dni'],
+            'today' => [0, 'danes'],
+            'one over' => [-1, '1 dan čez rok'],
+            'two over' => [-2, '2 dneva čez rok'],
+            'five over' => [-5, '5 dni čez rok'],
+        ];
+    }
+
+    public function testARowStaysShortButNeverHidesAReminderThatIsDue(): void
     {
         $model = $this->addModel('Tracer');
         foreach (range(1, 8) as $number) {
@@ -100,16 +114,15 @@ class DuePagesTest extends CatalogueWebTestCase
         $bike = $this->addBike('rider', $model, 'Tracer');
         $this->addService($bike, 'today -20 days', 12000, []);       // 2,000 km on: all eight are overdue
         $this->addReminder($bike, 'Registration', 'today -1 day');
-        $rider = $this->browser('rider');
 
-        $panel = $rider->request('GET', '/dashboard?_locale=en')->filter('#dashboard-due');
-        self::assertSame('9', $panel->filter('.inventory-panel__badge')->text());
-        $inSight = $panel->filter('.service-event-list')->eq(0)->filter('.due-item strong')->each(static fn (Crawler $title): string => trim($title->text()));
-        self::assertCount(7, $inSight);
-        self::assertContains('Registration', $inSight, 'a reminder is never folded away');
-        self::assertSame('Show 2 more', trim($panel->filter('details.dashboard-due__more summary')->text()));
-        self::assertCount(2, $panel->filter('details.dashboard-due__more .due-item'));
-        self::assertCount(0, $panel->filter('details.dashboard-due__more .due-item--reminder'));
+        $row = $this->browser('rider')->request('GET', '/dashboard?_locale=en')->filter('.book');
+        $items = $row->filter('.book__item');
+        self::assertCount(3, $items);
+        $onPhone = $row->filter('.book__item:not(.book__item--wide) .book__what')->each(static fn (Crawler $title): string => $title->text());
+        self::assertCount(2, $onPhone);
+        self::assertContains('Registration', $onPhone);
+        self::assertSame('+7 more', $row->filter('.book__more--phone')->text());
+        self::assertSame('+6 more', $row->filter('.book__more--wide')->text());
     }
 
     public function testTheVehiclePageListsServiceTasksAndRemindersTogether(): void
@@ -120,21 +133,19 @@ class DuePagesTest extends CatalogueWebTestCase
 
         $crawler = $rider->request('GET', '/dashboard/bike/'.$bike->getId().'?_locale=en');
         self::assertResponseIsSuccessful();
-        $items = $crawler->filter('.due-item')->each(fn (Crawler $item): string => $this->summary($item));
-        self::assertContains('Lubricate chain | Overdue | Overdue by 1,200 km (due at 10,800 km)', $items);
-        self::assertContains('Technical inspection | Due soon | Due in 5 days', $items);
-        self::assertCount(1, preg_grep('/^Replace engine oil \| On schedule \| Due in 6,000 km \(due at 18,000 km\) \| expected around /', $items));
-        self::assertNotContains('Vignette | Overdue | Overdue by 3 days', $items, 'that one belongs to the car');
-        self::assertLessThan(array_search('Technical inspection | Due soon | Due in 5 days', $items, true), array_search('Lubricate chain | Overdue | Overdue by 1,200 km (due at 10,800 km)', $items, true));
+        $rows = $crawler->filter('.due-row');
+        self::assertSame(['Lubricate chain', 'Technical inspection', 'Replace engine oil'], $rows->filter('.due-row__what')->each(static fn (Crawler $title): string => $title->text()));
+        self::assertSame(['overdue by 1,200 km', '5 days left, Due soon', '6,000 km left'], $rows->filter('.status-pill')->each(static fn (Crawler $sign): string => $sign->text()));
+        self::assertSame(['Log the service', 'Done'], $rows->filter('a.btn')->each(static fn (Crawler $link): string => $link->text()), 'nothing to do about the oil yet');
+        self::assertSame((new \DateTimeImmutable('today +5 days'))->format('j. n. Y'), $rows->eq(1)->filter('.due-row__when')->text());
+        self::assertMatchesRegularExpression('/^at 18,000 km \(around \d{1,2}\. \d{1,2}\. \d{4}\)$/', $rows->eq(2)->filter('.due-row__when')->text());
 
         self::assertCount(1, $crawler->filter('a[href="/dashboard/reminder?bike='.$bike->getId().'"]'));
         self::assertCount(1, $crawler->filter('a[href="/dashboard/reminder/new?bike='.$bike->getId().'"]'));
 
         // A car without a plan still has its reminders.
         $crawler = $rider->request('GET', '/dashboard/bike/'.$car->getId());
-        $items = $crawler->filter('.due-item')->each(fn (Crawler $item): string => $this->summary($item));
-        self::assertContains('Vignette | Overdue | Overdue by 3 days', $items);
-        self::assertContains('Registration | Due soon | Due in 12 days', $items);
+        self::assertSame(['Vignette', 'Registration', 'Insurance'], $crawler->filter('.due-row__what')->each(static fn (Crawler $title): string => $title->text()));
     }
 
     public function testLogTheServiceOpensTheFormWithThatTask(): void
@@ -142,12 +153,15 @@ class DuePagesTest extends CatalogueWebTestCase
         [$bike] = $this->garage();
         $rider = $this->browser('rider');
 
-        $crawler = $rider->request('GET', '/dashboard?_locale=en');
-        $form = $rider->click($crawler->filter('#dashboard-due .due-item')->eq(0)->selectLink('Log the service')->link());
-        self::assertResponseIsSuccessful();
-        $chosen = $form->filter('tr.maintenance-task-row td.taskInput select option[selected]');
-        self::assertCount(1, $chosen);
-        self::assertSame('Lubricate chain', trim($chosen->text()));
+        $home = $rider->request('GET', '/dashboard?_locale=en');
+        $page = $rider->request('GET', '/dashboard/bike/'.$bike->getId());
+        foreach ([$home->filter('.book__what')->selectLink('Lubricate chain'), $page->selectLink('Log the service')] as $link) {
+            $form = $rider->click($link->link());
+            self::assertResponseIsSuccessful();
+            $chosen = $form->filter('tr.maintenance-task-row td.taskInput select option[selected]');
+            self::assertCount(1, $chosen);
+            self::assertSame('Lubricate chain', trim($chosen->text()));
+        }
 
         // Anything else in that place is ignored.
         foreach (['nonsense', '00000000-0000-0000-0000-000000000000'] as $task) {
@@ -193,15 +207,10 @@ class DuePagesTest extends CatalogueWebTestCase
     }
 
     /**
-     * Title, status and what the first line under it says, without the date in brackets.
+     * @return string[] each item of a row: what it is, and what its sign says
      */
-    private function summary(Crawler $item): string
+    private function lines(Crawler $row): array
     {
-        $parts = [trim($item->filter('.service-event-list__title-row strong')->text()), trim($item->filter('.status-pill')->text())];
-        foreach ($item->filter('.service-event-list__meta')->first()->filter('span') as $span) {
-            $parts[] = trim((string) preg_replace('/\s+/', ' ', preg_replace('/\s*\(due on [0-9. ]+\)/', '', $span->textContent)));
-        }
-
-        return implode(' | ', $parts);
+        return $row->filter('.book__item')->each(static fn (Crawler $item): string => $item->filter('.book__what')->text().' | '.$item->filter('.status-pill')->text());
     }
 }

@@ -24,9 +24,13 @@ class VehiclePlanTest extends CatalogueWebTestCase
         $rider = $this->browser('rider');
         $crawler = $rider->request('GET', $base.'/service-plan?_locale=en');
         self::assertResponseIsSuccessful();
-        $plan = $crawler->filter('.service-plan-page__main')->text();
-        self::assertStringContainsString('2 tracked tasks', $plan);
-        self::assertStringContainsString('Due in 6,000 km', $plan);
+        $tasks = $crawler->filter('.plan .fold__head > b')->each(static fn ($name): string => $name->text());
+        self::assertEqualsCanonicalizing(['Lubricate chain', 'Replace engine oil'], $tasks);
+        self::assertSame($rider->request('GET', $base)->filter('.due-row__what')->each(static fn ($name): string => $name->text()), $tasks, 'the same order as on the overview');
+        $plan = $crawler->filter('.plan')->text();
+        self::assertStringContainsString('Every 6,000 km or 12 months', $plan);
+        self::assertStringContainsString('Due at 16,000 km', $plan);
+        self::assertStringContainsString('800 km left', $plan);
         self::assertStringNotContainsString('Set for this vehicle', $plan, 'nothing is marked while it only follows the model');
         $token = $crawler->filter('input[name="_token"]')->first()->attr('value');
 
@@ -45,12 +49,15 @@ class VehiclePlanTest extends CatalogueWebTestCase
         );
         self::assertSame(6000, $this->reload(Model::class, $model)->getPlanLineFor($this->reload(Task::class, $oil))->getDistance());
 
-        $plan = $rider->request('GET', $base.'/service-plan')->filter('.service-plan-page__main')->text();
-        self::assertStringContainsString('1 tracked tasks', $plan);
-        self::assertStringContainsString('Due in 4,000 km', $plan);
+        $crawler = $rider->request('GET', $base.'/service-plan')->filter('.plan');
+        self::assertSame(['Replace engine oil'], $crawler->filter('.fold__head > b')->each(static fn ($name): string => $name->text()));
+        self::assertSame(['Lubricate chain'], $crawler->filter('.plan__off > span')->each(static fn ($name): string => $name->text()));
+        $plan = $crawler->text();
+        self::assertStringContainsString('Every 4,000 km or 12 months', $plan);
+        self::assertStringContainsString('Due at 14,000 km', $plan);
         self::assertStringContainsString('Set for this vehicle', $plan);
         self::assertStringContainsString('Model: 6,000 km or 12 months', $plan);
-        self::assertStringContainsString('Not followed on this vehicle.', $plan);
+        self::assertStringContainsString('Not followed on this vehicle', $plan);
 
         // A refused change keeps what was there.
         $rider->request('POST', $base.'/service-plan/task/'.$oil->getId(), ['_token' => $token, 'action' => 'save', 'distance' => '', 'months' => '']);
@@ -149,18 +156,19 @@ class VehiclePlanTest extends CatalogueWebTestCase
         self::assertSame([], $car->getServiceStatuses());
 
         foreach ([
-            $base, $base.'/service-plan', '/dashboard/bike', '/dashboard', '/dashboard/maintenance', '/dashboard/refueling',
+            $base, $base.'/fuel', $base.'/services', $base.'/service-plan', $base.'/details', '/dashboard/bike', '/dashboard', '/dashboard/maintenance', '/dashboard/refueling',
             '/dashboard/maintenance/new/'.$bike->getId(), '/dashboard/refueling/new/'.$bike->getId(),
         ] as $url) {
             $crawler = $rider->request('GET', $url);
             self::assertResponseIsSuccessful($url);
         }
 
-        $plan = $rider->request('GET', $base.'/service-plan')->filter('.service-plan-page__main')->text();
+        $plan = $rider->request('GET', $base.'/service-plan')->filter('.plan')->text();
         self::assertStringContainsString('This vehicle has no model, so it has no service plan.', $plan);
-        $page = $rider->request('GET', $base)->filter('.bike-detail-page')->text();
-        self::assertStringContainsString('No model', $page);
-        self::assertStringContainsString('Replace engine oil', $page, 'the oil change it had stays in its history');
+        self::assertStringContainsString('No model', $rider->request('GET', $base.'/details')->filter('.facts')->text());
+        foreach ([$base => '.stamps', $base.'/services' => '.service-log'] as $url => $list) {
+            self::assertStringContainsString('Replace engine oil', $rider->request('GET', $url)->filter($list)->text(), 'the oil change it had stays in its history');
+        }
 
         // And back onto a model.
         $rider->request('POST', $base.'/vehicle', ['_token' => $token, 'kind' => 'motorcycle', 'model' => $model->getId()->toString()]);

@@ -2,53 +2,18 @@
 
 {% block body_id 'maintenance_index' %}
 
-{% block javascripts %}
-    {{ parent() }}
-    {{ encore_entry_script_tags('js/maintenance/table') }}
-{% endblock %}
-
 {% block main %}
-<section class="page-shell">
-    {{ include('dashboard/_log_tabs.html.twig', {current: 'maintenance_index', bike: bike ?? null}, with_context = false) }}
+    {{ include('dashboard/_log_tabs.html.twig', {current: 'maintenance_index', bike: bike}, with_context = false) }}
 
-    <div class="dashboard-page__header">
-        <div>
-            {% if bike %}
-                <span class="dashboard-page__eyebrow">{% if bike.manufacturerName %}{{ bike.manufacturerName }} · {% endif %}{{ bike.year }}</span>
-            {% endif %}
-            <h1 class="page-shell__title">{{ 'title.maintenance'|trans }}</h1>
-            {% if bike %}
-                <p class="dashboard-page__intro">{{ 'body.bikeShow.maintenance'|trans }}</p>
-            {% endif %}
-        </div>
-        <div class="dashboard-page__header-actions">
-            <a
-                href="{{ bike ? path('maintenance_new_id', { 'id': bike.id }) : path('maintenance_new') }}"
-                class="btn btn-success dashboard-page__primary-action"
-            >
-                <i class="fa fa-wrench" aria-hidden="true"></i> {{ 'action.add.maintenance'|trans }}
-            </a>
-        </div>
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.maintenance'|trans }}</h1>
+        <a class="btn btn-outline-secondary" href="{{ bike ? path('maintenance_new_id', {id: bike.id}) : path('maintenance_new') }}">{{ 'action.add.maintenance'|trans }}</a>
     </div>
 
-    {{ include('dashboard/_vehicle_tabs.html.twig', {list: 'maintenance_index', bike: bike ?? null}, with_context = false) }}
+    {{ include('dashboard/_vehicle_tabs.html.twig', {list: 'maintenance_index', bike: bike}, with_context = false) }}
     {{ include('common/filters/_period.html.twig') }}
 
-    <section class="inventory-panel">
-        <div class="inventory-panel__header">
-            <div>
-                <h2 class="inventory-panel__title">{{ 'title.maintenance'|trans }}</h2>
-                <p class="inventory-panel__subtitle">{{ bike ? bike.name : ('label.visibleOnThisPage'|trans) }}</p>
-            </div>
-            <span class="inventory-panel__badge">{{ maintenances|length|number_format }} {{ 'label.visibleOnThisPage'|trans|lower }}</span>
-        </div>
-
-        {{ include('dashboard/maintenance/_table.html.twig', {
-            maintenances : maintenances,
-            bike : bike ?? null
-        }, with_context = false) }}
-    </section>
+    {{ include('dashboard/maintenance/_table.html.twig', {maintenances: maintenances, years: years, bike: bike}, with_context = false) }}
 
     {{ knp_pagination_render(maintenances) }}
-</section>
 {% endblock %}

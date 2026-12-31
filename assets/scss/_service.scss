@@ -1,0 +1,164 @@
+// The list of services. It is laid out like the list of refuellings in _fuel.scss.
+
+.service-log {
+    container-type: inline-size;
+}
+
+.service-log__table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+
+    th,
+    td {
+        padding: 0.6rem 0.5rem;
+        text-align: left;
+        vertical-align: baseline;
+    }
+
+    thead th {
+        font-size: var(--text-small);
+        font-weight: 400;
+        color: var(--theme-soft);
+    }
+
+    .service-log__amount {
+        text-align: right;
+        white-space: nowrap;
+    }
+}
+
+.service-log__year th {
+    font-weight: 600;
+    background: var(--theme-tint);
+
+    span:last-child {
+        float: right;
+    }
+}
+
+.service-log__entry {
+    position: relative;
+    border-bottom: 1px solid var(--theme-rule);
+
+    &:hover {
+        background: var(--theme-tint);
+    }
+}
+
+// The whole line opens the service.
+.service-log__open {
+    font-weight: 700;
+    white-space: nowrap;
+
+    &,
+    &:hover {
+        color: inherit;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+
+    &:focus-visible {
+        outline: 0;
+
+        &::after {
+            outline: 3px solid var(--theme-text);
+            outline-offset: -3px;
+        }
+    }
+}
+
+.service-log__vehicle {
+    font-weight: 600;
+    color: var(--vehicle-text);
+}
+
+.service-log__cost {
+    font-weight: 700;
+}
+
+.service-log__comment {
+    display: block;
+    color: var(--theme-soft);
+}
+
+@container (max-width: 47.99rem) {
+    .service-log__table {
+        &,
+        tbody {
+            display: block;
+        }
+
+        // The headings stay for who has the list read out.
+        thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        td,
+        .service-log__date {
+            padding: 0;
+        }
+    }
+
+    .service-log__year {
+        &,
+        th {
+            display: block;
+        }
+    }
+
+    // What was done            | cost
+    // date, vehicle, odometer, where
+    .service-log__entry {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        gap: 0.1rem 0.75rem;
+        padding: 0.6rem 0.25rem;
+    }
+
+    .service-log__tasks {
+        grid-area: 1 / 1 / 2 / 4;
+        font-weight: 600;
+    }
+
+    .service-log__comment {
+        font-weight: 400;
+    }
+
+    .service-log__cost {
+        grid-area: 1 / 4;
+    }
+
+    .service-log__date {
+        grid-area: 2 / 1;
+    }
+
+    .service-log__open {
+        font-weight: 400;
+        color: var(--theme-soft);
+    }
+
+    .service-log__vehicle {
+        grid-area: 2 / 2 / 3 / 4;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .service-log__odometer {
+        grid-area: 2 / 4;
+        color: var(--theme-soft);
+    }
+
+    .service-log__workshop,
+    .service-log__time {
+        display: none;
+    }
+}

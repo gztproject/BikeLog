@@ -1,4 +1,10 @@
 title:
+  latestEntries: Latest entries
+  latestServices: Latest services
+  allTogether: All vehicles together
+  costsSincePurchase: Costs since you bought it
+  changePlan: Change the plan
+  notFollowed: Not followed on this vehicle
   new:
     bike: New vehicle
     refueling: New refuelling
@@ -56,6 +62,41 @@ title:
   
 
 label:
+  every: Every
+  done: Done
+  service: Service
+  more: "+%count% more"
+  total: Total
+  perKilometre: Per kilometre
+  costsInYear: Costs in %year%
+  servicesCount: "%count% service|%count% services"
+  lastTime: last on %date%
+  neverRecorded: not recorded yet
+  onAverageEvery: On average every
+  planned: Planned every
+  actually: actually every
+  atOdometer: at %km% km
+  aroundDay: around %date%
+  onDay: on
+  plate:
+    leftKm: "%number% km left"
+    overKm: overdue by %number% km
+    leftDays: "%number% day left|%number% days left"
+    overDays: overdue by %number% day|overdue by %number% days
+    today: today
+    now: now
+  colour:
+    colour: Colour in BikeLog
+    blue: Blue
+    plum: Plum
+    ochre: Ochre
+    green: Dark green
+    pink: Pink
+    navy: Dark blue
+  entry:
+    refueling: Refuelling
+    maintenance: Service
+    reminder: Reminder
   update:
     bike: Update vehicle
     refueling: Update refuelling
@@ -276,6 +317,9 @@ label:
 
 
 action:
+  refuel: Refuel
+  choosePeriod: Choose a period
+  followAgain: Follow it again
   add:
     bike: Add vehicle
     refueling: Add refuelling
@@ -373,6 +417,15 @@ update:
     cache: Clear the cache
 
 body:
+  vehicle:
+    nothingFollowed: Nothing is being followed on this vehicle yet. Add a reminder, or set up its
+    noConsumption: Consumption shows after a full tank of at least %threshold% l.
+    oneTank: This average comes from one tank only.
+    countedFromPurchase: No service is recorded yet, so it is counted from the purchase.
+  vehicles:
+    empty: You have no vehicles yet. Add the first one and start logging.
+    nothingFollowed: Nothing to follow yet
+    noEntries: Nothing is logged yet.
   dashboard:
     summary: Your vehicles, what they need next, and what you logged last.
     inventory: Mileage, fuel and service figures for each vehicle.
@@ -415,6 +468,7 @@ body:
     noPartStats: No part-level service history is available yet.
     noPartHistory: No maintenance entries have been recorded for this part yet.
   servicePlan:
+    howToChange: Tap a task to change how often it is due on this vehicle.
     bike: The model's plan as it applies to this vehicle. Change an interval, switch off what this vehicle does not have, or add tasks of its own.
     bikeCurrent: The model's tasks together with this vehicle's own changes.
     model: What is due how often on this model. Every vehicle of this model follows it unless its owner changes a line for that vehicle.
@@ -550,6 +604,12 @@ status:
 
   
 menu:
+  vehicle:
+    overview: Overview
+    fuel: Fuel
+    services: Services
+    plan: Plan
+    details: Details
   main: Main menu
   home: Home
   log: History

@@ -1,0 +1,60 @@
+{#
+    One task of a vehicle's service plan: where it stands, and behind that its interval to change.
+    Expects bike, entry (Bike::getServicePlan(), with the status from Bike::getServiceStatuses() or null) and token.
+#}
+{% set status = entry.status %}
+<li>
+    <details class="fold">
+        <summary class="fold__head">
+            <b>{{ entry.task|localized }}</b>
+            {% if status %}
+            {{ include('due/_plate.html.twig', {item: status}, with_context = false) }}
+            {% else %}
+            <span class="status-pill">{{ 'label.notTracked'|trans }}</span>
+            {% endif %}
+            {% if status %}
+            <span class="fold__more">
+                {{- 'label.every'|trans }} {{ include('servicePlan/_interval.html.twig', {distance: status.distance, months: status.months}, with_context = false) }}
+                {%- if status.lastServiceDate %}, {{ 'label.lastTime'|trans({'%date%': status.lastServiceDate|date}) }}{% else %}, {{ 'label.neverRecorded'|trans }}{% endif -%}
+            </span>
+            <span class="used used--{{ status.status }}" aria-hidden="true"><span class="used__part" style="width: {{ (status.used * 100)|round }}%"></span></span>
+            {% endif %}
+        </summary>
+        <div class="fold__body">
+            {% if entry.task.description is not empty %}<p>{{ entry.task.description }}</p>{% endif %}
+            {% if status %}
+            <p>
+                {% if status.dueOdometer is not null %}{{ 'label.dueAt'|trans }} {{ status.dueOdometer|number_format }} km{% endif %}
+                {%- if status.dueOdometer is not null and status.dueDate is not null %}, {{ 'label.or'|trans }} {% endif %}
+                {%- if status.dueDate is not null %}{{ (status.dueOdometer is null ? 'label.dueOn' : 'label.onDay')|trans }} {{ status.dueDate|date }}{% endif %}.
+                {% if status.usesPurchaseBaseline %}{{ 'body.vehicle.countedFromPurchase'|trans }}{% endif %}
+                {% if entry.line.notes is not empty %}{{ entry.line.notes }}{% endif %}
+            </p>
+            {% endif %}
+            {% if entry.source == 'bike' %}
+            <p>
+                {{ 'label.bikeOverride'|trans }}.
+                {% if entry.modelLine %}
+                {{ 'label.modelSays'|trans }} {{ include('servicePlan/_interval.html.twig', {distance: entry.modelLine.distance, months: entry.modelLine.months}, with_context = false) }}.
+                {% endif %}
+            </p>
+            {% endif %}
+            <form method="post" action="{{ path('bike_plan_task', {id: bike.id, task: entry.task.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                {{ include('dashboard/bike/_plan_fields.html.twig', {id: 'plan-' ~ entry.task.id, line: entry.line}, with_context = false) }}
+                <div class="plan__actions">
+                    <button type="submit" name="action" value="save" class="btn btn-vehicle">{{ 'action.saveForBike'|trans }}</button>
+                    <a class="btn btn-outline-secondary" href="{{ path('maintenance_new_id', {id: bike.id, task: entry.task.id}) }}">{{ 'action.logService'|trans }}</a>
+                    {% if entry.source == 'bike' and entry.modelLine %}
+                    <button type="submit" name="action" value="reset" formnovalidate class="btn btn-outline-secondary">{{ 'action.useModelDefault'|trans }}</button>
+                    {% endif %}
+                    {% if entry.modelLine %}
+                    <button type="submit" name="action" value="disable" formnovalidate class="btn btn-outline-danger">{{ 'action.switchOffTask'|trans }}</button>
+                    {% else %}
+                    <button type="submit" name="action" value="reset" formnovalidate class="btn btn-outline-danger">{{ 'action.removeFromPlan'|trans }}</button>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </details>
+</li>

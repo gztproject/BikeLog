@@ -16,6 +16,8 @@ class CreateBikeCommand
 	public $vin;
 	public $pictureFilename;
 	public $fuelTanksize;
+	/** One of the keys of VehicleColour::NAMES; without one the vehicle gets the next that is free. */
+	public $colour;
 	
 	
 	public function __get($name) {

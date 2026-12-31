@@ -1,4 +1,10 @@
 title:
+  latestEntries: Zadnji vnosi
+  latestServices: Zadnji servisi
+  allTogether: Vsa vozila skupaj
+  costsSincePurchase: Stroški od nakupa
+  changePlan: Sprememba plana
+  notFollowed: Ne velja za to vozilo
   new:
     bike: Novo vozilo
     refueling: Novo točenje
@@ -56,6 +62,41 @@ title:
   
 
 label:
+  every: Na
+  done: Opravljeno
+  service: Servis
+  more: še %count%
+  total: Skupaj
+  perKilometre: Na kilometer
+  costsInYear: Stroški %year%
+  servicesCount: "%count% servis|%count% servisa|%count% servisi|%count% servisov"
+  lastTime: zadnjič %date%
+  neverRecorded: še ni zabeleženo
+  onAverageEvery: V povprečju na
+  planned: Po planu na
+  actually: dejansko na
+  atOdometer: pri %km% km
+  aroundDay: okoli %date%
+  onDay: dne
+  plate:
+    leftKm: še %number% km
+    overKm: "%number% km čez rok"
+    leftDays: še %number% dan|še %number% dneva|še %number% dni|še %number% dni
+    overDays: "%number% dan čez rok|%number% dneva čez rok|%number% dni čez rok|%number% dni čez rok"
+    today: danes
+    now: zdaj
+  colour:
+    colour: Barva v BikeLogu
+    blue: Modra
+    plum: Slivova
+    ochre: Oker
+    green: Temno zelena
+    pink: Rožnata
+    navy: Temno modra
+  entry:
+    refueling: Točenje
+    maintenance: Servis
+    reminder: Opomnik
   update:
     bike: Posodobi vozilo
     refueling: Posodobi točenje
@@ -276,6 +317,9 @@ label:
 
 
 action:
+  refuel: Natoči
+  choosePeriod: Izberi obdobje
+  followAgain: Znova spremljaj
   add:
     bike: Dodaj vozilo
     refueling: Dodaj točenje
@@ -373,6 +417,15 @@ update:
     cache: Počisti predpomnilnik
 
 body:
+  vehicle:
+    nothingFollowed: Na tem vozilu še nič ne spremljate. Dodajte opomnik ali uredite
+    noConsumption: Poraba se izpiše po polnem točenju vsaj %threshold% l.
+    oneTank: To povprečje je izračunano iz enega samega točenja.
+    countedFromPurchase: Servis še ni zabeležen, zato se šteje od nakupa.
+  vehicles:
+    empty: Nimate še nobenega vozila. Dodajte prvo in začnite z vnosi.
+    nothingFollowed: Še brez opomnikov in plana
+    noEntries: Ni še nobenega vnosa.
   dashboard:
     summary: Vaša vozila, kaj potrebujejo in kaj ste nazadnje vnesli.
     inventory: Kilometri, gorivo in servisi za vsako vozilo.
@@ -415,6 +468,7 @@ body:
     noPartStats: Podatki za statistiko delov še niso na voljo.
     noPartHistory: Za ta del še ni zabeleženih servisnih vnosov.
   servicePlan:
+    howToChange: Tapnite opravilo, da spremenite, kako pogosto je na vrsti za to vozilo.
     bike: Plan modela, kot velja za to vozilo. Spremenite interval, izključite, česar to vozilo nima, ali dodajte njegova lastna opravila.
     bikeCurrent: Opravila modela skupaj s spremembami za to vozilo.
     model: Kaj je na tem modelu na vrsti in kako pogosto. Velja za vsa vozila tega modela, razen kjer lastnik vrstico spremeni za svoje vozilo.
@@ -548,6 +602,12 @@ status:
   overdue: Zapadlo
 
 menu:
+  vehicle:
+    overview: Pregled
+    fuel: Gorivo
+    services: Servisi
+    plan: Plan
+    details: Podatki
   main: Glavni meni
   home: Domov
   log: Dnevnik

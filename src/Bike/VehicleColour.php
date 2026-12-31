@@ -8,21 +8,32 @@ use App\Entity\Bike\Bike;
  * Each vehicle of a garage has its own colour, so that it is recognised before
  * its name is read. The colours are in assets/scss/_tokens.scss.
  *
- * They are given out in the order the vehicles were added; after the last one
- * they start over.
+ * A new vehicle gets one that is not taken yet; its owner can choose another.
  */
 final class VehicleColour
 {
-    public const COUNT = 6;
+    /** number => what it is called: label.colour.… */
+    public const NAMES = [
+        1 => 'blue',
+        2 => 'plum',
+        3 => 'ochre',
+        4 => 'green',
+        5 => 'pink',
+        6 => 'navy',
+    ];
 
     /**
-     * @return int from 1 to COUNT
+     * The first colour that the fewest of these vehicles have.
+     *
+     * @param iterable<Bike> $bikes
      */
-    public static function of(Bike $bike): int
+    public static function next(iterable $bikes): int
     {
-        $bikes = $bike->getOwner()->getBikes()->toArray();
-        usort($bikes, static fn (Bike $a, Bike $b): int => [$a->getCreatedOn()->getTimestamp(), (string) $a->getId()] <=> [$b->getCreatedOn()->getTimestamp(), (string) $b->getId()]);
+        $taken = array_fill_keys(array_keys(self::NAMES), 0);
+        foreach ($bikes as $bike) {
+            ++$taken[$bike->getColour()];
+        }
 
-        return ((int) array_search($bike, $bikes, true)) % self::COUNT + 1;
+        return (int) array_search(min($taken), $taken, true);
     }
 }

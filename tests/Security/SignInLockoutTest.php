@@ -83,7 +83,7 @@ final class SignInLockoutTest extends WebTestCase
         $this->submitSignIn($client, 'lockout-rider', self::PLACEHOLDER_PASSWORD);
         self::assertResponseRedirects('/dashboard');
 
-        $client->request('GET', '/dashboard');
+        $client->request('GET', '/dashboard/bike/'.$bikeId.'/details');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString(self::VIN, $client->getResponse()->getContent());
 
@@ -112,6 +112,9 @@ final class SignInLockoutTest extends WebTestCase
         );
 
         $client->request('GET', '/dashboard');
+        self::assertResponseRedirects('/login');
+
+        $client->request('GET', '/dashboard/bike/'.$bikeId.'/details');
         self::assertResponseRedirects('/login');
         self::assertStringNotContainsString(self::VIN, (string) $client->getResponse()->getContent());
 

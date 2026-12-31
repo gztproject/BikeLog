@@ -175,9 +175,9 @@ class ReminderPagesTest extends CatalogueWebTestCase
         self::assertStringContainsString('Costs recorded with reminders: 312.40', $page);
 
         // The cost counts on the vehicle.
-        $vehicle = $rider->request('GET', '/dashboard/bike/'.$bike->getId())->filter('.page-shell')->text();
-        self::assertStringContainsString('Other costs', $vehicle);
-        self::assertStringContainsString('312.40', $vehicle);
+        $costs = $rider->request('GET', '/dashboard/bike/'.$bike->getId().'/details')->filter('.facts')->last()->filter('div')->each(static fn ($line): string => $line->filter('dt')->text().' '.$line->filter('dd')->text());
+        self::assertContains("Reminders 312.40\u{00A0}€", $costs);
+        self::assertContains("Total 312.40\u{00A0}€", $costs);
         self::assertSame(312.4, $this->reload(Bike::class, $bike)->getTotalRunningCosts());
     }
 
