@@ -35,11 +35,11 @@ class BikeType extends AbstractType {
 		] )->add ( 'purchaseDate', DateTimePickerType::class, [
 				'label' => 'label.purchaseDate',
 				'widget' => 'single_text',
-				'format' => 'dd. MM. yyyy',
+				'format' => DateTimePickerType::FORMAT,
 				// prevents rendering it as type="date", to avoid HTML5 date pickers
 				'html5' => false,
 				'attr' => [
-						'placeholder' => 'DD. MM. YYYY',
+						'placeholder' => DateTimePickerType::PLACEHOLDER,
 						'autocomplete' => 'off'
 				]
 		] )->add ( 'vin', TextType::class, [ 

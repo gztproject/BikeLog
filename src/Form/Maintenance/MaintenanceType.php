@@ -35,7 +35,7 @@ class MaintenanceType extends AbstractType {
 				'choice_label' => 'name',
 				'expanded' => false,
 				'multiple' => false,
-				'label' => 'label.workshop',
+				'label' => 'label.workshop.workshop',
 				'query_builder' => function (WorkshopRepository $repository) use ($options) {
 					$qb = $repository->createQueryBuilder ( 'w' );
 					return $qb->leftJoin ( 'w.clients', 'wc' )->where ( $qb->expr ()->eq ( 'wc.id', '?1' ) )->setParameter ( '1', $options ["user"] );
@@ -54,11 +54,11 @@ class MaintenanceType extends AbstractType {
 		] )->add ( 'date', DateTimePickerType::class, [ 
 				'label' => 'label.date',
 				'widget' => 'single_text',
-				'format' => 'dd. MM. yyyy',
+				'format' => DateTimePickerType::FORMAT,
 				// prevents rendering it as type="date", to avoid HTML5 date pickers
 				'html5' => false,
 				'attr' => [
-						'placeholder' => 'DD. MM. YYYY',
+						'placeholder' => DateTimePickerType::PLACEHOLDER,
 						'autocomplete' => 'off'
 				]
 		] )->add ( 'odometer', NumberType::class, [ 

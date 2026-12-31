@@ -50,6 +50,8 @@ class BikeCommandController extends AbstractController {
 			$em->persist ( $bike );
 			$em->flush ();
 
+			$this->addFlash ( 'success', 'flash.bike.saved' );
+
 			return $this->redirectToRoute ( 'bike_show', array (
 					'id' => $bike->getId ()
 			) );

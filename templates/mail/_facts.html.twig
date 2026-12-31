@@ -16,11 +16,11 @@
             {{ 'label.dueIn'|trans }} {{ item.remainingDays|format_number }} {{ 'label.days'|trans }}
         {%- else -%}
             {{ 'label.overdueBy'|trans }} {{ (0 - item.remainingDays)|format_number }} {{ 'label.days'|trans }}
-        {%- endif %} ({{ 'label.dueOn'|trans|lower }} {{ item.dueDate|format_date('long') }})
+        {%- endif %} ({{ 'label.dueOn'|trans|lower }} {{ item.dueDate|date }})
     {%- endset -%}
     {%- set facts = facts|merge([fact]) -%}
 {%- elseif item.estimatedDays is not null and item.estimatedDays >= 0 -%}
-    {%- set fact -%}{{ 'label.expectedAround'|trans }} {{ item.estimatedDate(today)|format_date('long') }}{%- endset -%}
+    {%- set fact -%}{{ 'label.expectedAround'|trans }} {{ item.estimatedDate(today)|date }}{%- endset -%}
     {%- set facts = facts|merge([fact]) -%}
 {%- endif -%}
 {{- facts|join(' · ')|raw -}}

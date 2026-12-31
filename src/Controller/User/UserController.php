@@ -22,7 +22,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
 class UserController extends AbstractController
 {
-    private const USERNAME_TAKEN_MESSAGE = 'This username is already used by another account.';
+    private const USERNAME_TAKEN_MESSAGE = 'flash.user.usernameTaken';
     
     /**
      * Lists all Users.
@@ -34,9 +34,14 @@ class UserController extends AbstractController
     #[Route('/admin/user', methods: ['GET'], name: 'admin_user_index')]
     public function index(UserRepository $users): Response
     {
-        $myUsers = $users->findBy(['isActive' => TRUE], ['username' => 'DESC']);
-        
-        return $this->render('admin/user/index.html.twig', ['users' => $myUsers]);
+        return $this->render('admin/user/index.html.twig', [
+            'users' => $users->findBy(['isActive' => true], ['username' => 'ASC']),
+            // Accounts that never signed in by design, such as the one the migrations write as, are not people to restore.
+            'deleted' => array_values(array_filter(
+                $users->findBy(['isActive' => false], ['username' => 'ASC']),
+                static fn (User $user): bool => $user->getUpdatedBy() !== null
+            )),
+        ]);
     }
     
     #[Route('/admin/user/new', methods: ['GET', 'POST'], name: 'admin_user_new')]
@@ -104,7 +109,7 @@ class UserController extends AbstractController
             }
             
             // ... do any other work - like sending them an email, etc
-            $this->addFlash('success', 'user.saved_successfully');
+            $this->addFlash('success', 'flash.user.created');
             
             return $this->redirectToRoute('admin_user_index');
         }
@@ -215,7 +220,7 @@ class UserController extends AbstractController
                 return $this->redirectToRoute($request->attributes->get('_route'), ['id' => $user->getId()]);
             }
             
-            $this->addFlash('success', 'user.updated_successfully');
+            $this->addFlash('success', 'flash.user.updated');
             
             return $this->redirectToRoute('admin_user_show', ['id' => $user->getId()]);
         
@@ -247,13 +252,47 @@ class UserController extends AbstractController
         if (!$this->isCsrfTokenValid('delete', $request->request->get('token'))) {
             return $this->redirectToRoute('admin_user_index');
         }
-                        
-        $em = $doctrine->getManager();
-        $em->remove($user);
-        $em->flush();
-        
-        $this->addFlash('success', 'user.deleted_successfully');
-        
+
+        $current = $this->getUser();
+        if (! $current instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
+        // Whoever deletes an account stays, so there is always an administrator left to sign in.
+        if ($current->getId()->equals($user->getId())) {
+            $this->addFlash('danger', 'flash.user.cannotDeleteSelf');
+
+            return $this->redirectToRoute('admin_user_show', ['id' => $user->getId()]);
+        }
+
+        // The account is switched off, not removed: the vehicles and the
+        // history of this user, and everything they created, refer to it.
+        $user->deactivate($current);
+        $doctrine->getManager()->flush();
+
+        $this->addFlash('success', 'flash.user.deleted');
+
+        return $this->redirectToRoute('admin_user_index');
+    }
+
+    /**
+     * Gives a deleted user their account back.
+     */
+    #[Route('/admin/user/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}/restore', methods: ['POST'], name: 'admin_user_restore')]
+    #[IsGranted('ROLE_ADMIN')]
+    public function restore(Request $request, User $user, ManagerRegistry $doctrine): Response
+    {
+        $current = $this->getUser();
+        if (! $current instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if ($this->isCsrfTokenValid('delete', $request->request->get('token')) && ! $user->isEnabled()) {
+            $user->restore($current);
+            $doctrine->getManager()->flush();
+            $this->addFlash('success', 'flash.user.restored');
+        }
+
         return $this->redirectToRoute('admin_user_index');
     }
 }

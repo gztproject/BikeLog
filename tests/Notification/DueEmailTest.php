@@ -38,6 +38,11 @@ class DueEmailTest extends NotificationTestCase
         self::assertSame('rider@example.test', $mails[0]->getTo()[0]->getAddress());
         self::assertSame('bikelog@example.test', $mails[0]->getFrom()[0]->getAddress());
         self::assertStringContainsString('Due in 20 days', (string) $mails[0]->getTextBody());
+        // The date the Slovenian way, 31. 12. 2026, in an English email as well.
+        $due = (new \DateTimeImmutable('today +20 days'))->format('j. n. Y');
+        self::assertStringContainsString('(due on '.$due.')', (string) $mails[0]->getTextBody());
+        self::assertStringContainsString($due, (string) $mails[0]->getHtmlBody());
+        self::assertStringNotContainsString((new \DateTimeImmutable('today +20 days'))->format('F'), (string) $mails[0]->getTextBody());
         self::assertStringContainsString('Registration', (string) $mails[0]->getHtmlBody());
         self::assertStringContainsString('1 email(s) sent, 0 failed.', $run->getDisplay());
 

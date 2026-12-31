@@ -26,7 +26,7 @@
     <section class="inventory-panel">
         <div class="form-section">
             <p class="text-muted">
-                {% if reminder.dueDate %}{{ 'label.dueOn'|trans }} {{ reminder.dueDate|date('Y-m-d') }}{% endif %}
+                {% if reminder.dueDate %}{{ 'label.dueOn'|trans }} {{ reminder.dueDate|date }}{% endif %}
                 {% if reminder.dueDate and reminder.dueOdometer is not null %} · {% endif %}
                 {% if reminder.dueOdometer is not null %}{{ 'label.dueAt'|trans }} {{ reminder.dueOdometer|number_format }} km{% endif %}
                 {% if item %}<span class="status-pill status-pill--{{ item.status }}">{{ ('status.' ~ item.status)|trans }}</span>{% endif %}
@@ -53,4 +53,9 @@
         </div>
     </section>
 </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('js/common/datePicker') }}
 {% endblock %}

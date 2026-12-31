@@ -359,6 +359,30 @@ class User extends AggregateBase implements UserInterface, PasswordAuthenticated
 		$this->emailYearlyOverview = $yearlyOverview;
 		$this->locale = $locale;
 	}
+	/**
+	 * Deleting a user: the account is switched off and everything it
+	 * recorded stays. The vehicles, the history and the rows this user
+	 * created all point at the account, so the row itself has to stay.
+	 *
+	 * @param User $user who deletes it
+	 */
+	public function deactivate(User $user): void {
+		parent::updateBase ( $user );
+		$this->isActive = false;
+		$this->emailReminders = false;
+		$this->emailMonthlyOverview = false;
+		$this->emailYearlyOverview = false;
+	}
+	/**
+	 * Undoes deactivate(). The email choices stay off: the user switches
+	 * them on again.
+	 *
+	 * @param User $user who restores it
+	 */
+	public function restore(User $user): void {
+		parent::updateBase ( $user );
+		$this->isActive = true;
+	}
 	public function wantsEmailReminders(): bool {
 		return ( bool ) $this->emailReminders;
 	}

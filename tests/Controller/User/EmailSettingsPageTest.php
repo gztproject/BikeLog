@@ -130,6 +130,42 @@ class EmailSettingsPageTest extends CatalogueWebTestCase
         self::assertStringContainsString('MAILER_DSN', $crawler->filter('.notifications-page__not-configured')->text());
     }
 
+    public function testAnAccountAnAdministratorAddsStartsWithEveryEmailOff(): void
+    {
+        $admin = $this->browser('admin');
+        $crawler = $admin->request('GET', '/admin/user/new?_locale=en');
+        self::assertResponseIsSuccessful();
+
+        // The form that adds a user offers no email switches: only the user turns them on.
+        $form = null;
+        foreach ($crawler->filter('form') as $index => $node) {
+            $candidate = $crawler->filter('form')->eq($index)->form();
+            if ([] !== array_filter(array_keys($candidate->getValues()), static fn (string $name): bool => str_ends_with($name, '[username]'))) {
+                $form = $candidate;
+            }
+        }
+        self::assertNotNull($form);
+        self::assertSame([], array_values(array_filter(array_keys($form->getValues()), static fn (string $name): bool => 1 === preg_match('/email[A-Z]|reminder|overview/i', $name))));
+        foreach (['[username]' => 'newcomer', '[email]' => 'newcomer@example.test', '[firstName]' => 'New', '[lastName]' => 'Comer', '[password][first]' => 'placeholder-created-1A!', '[password][second]' => 'placeholder-created-1A!'] as $suffix => $value) {
+            $name = current(array_filter(array_keys($form->getValues()), static fn (string $name): bool => str_ends_with($name, $suffix)));
+            self::assertNotFalse($name, $suffix);
+            $form[$name] = $value;
+        }
+        $admin->submit($form);
+        self::assertResponseRedirects();
+
+        $newcomer = $this->user('newcomer');
+        self::assertFalse($newcomer->wantsEmailReminders());
+        self::assertFalse($newcomer->wantsMonthlyOverview());
+        self::assertFalse($newcomer->wantsYearlyOverview());
+        self::assertFalse($newcomer->wantsAnyEmail());
+
+        $crawler = $this->browser('newcomer')->request('GET', self::URL);
+        self::assertResponseIsSuccessful();
+        self::assertCount(3, $crawler->filter('form.notifications-form input[type=checkbox]'));
+        self::assertCount(0, $crawler->filter('form.notifications-form input[type=checkbox][checked]'));
+    }
+
     public function testTheRemindersPageOffersEmailUntilItIsSwitchedOn(): void
     {
         $client = $this->browser('rider');

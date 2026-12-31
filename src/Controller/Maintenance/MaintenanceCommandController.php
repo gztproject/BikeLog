@@ -12,13 +12,33 @@ use App\Entity\Maintenance\CreateMaintenanceCommand;
 use App\Entity\MaintenanceTask\CreateMaintenanceTaskCommand;
 use App\Entity\Task\Task;
 use App\Form\Maintenance\MaintenanceType;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Doctrine\Persistence\ManagerRegistry;
 
 class MaintenanceCommandController extends AbstractController {
     #[Route('/dashboard/maintenance/new', methods: ['GET', 'POST'], name: 'maintenance_new')]
-    public function new(): Response {
-        throw new BadRequestHttpException("Maintenance has to be on a specific bike.");
+    public function new(ManagerRegistry $doctrine): Response {
+		// Maintenance is always on one vehicle: its tasks and its odometer depend on which.
+		$bikes = $doctrine->getRepository ( Bike::class )->findBy ( [ 
+				'owner' => $this->getUser ()
+		], [ 
+				'nickname' => 'ASC'
+		] );
+
+		if ($bikes === [ ]) {
+			$this->addFlash ( 'info', 'flash.bike.addFirst' );
+
+			return $this->redirectToRoute ( 'bike_new' );
+		}
+
+		if (count ( $bikes ) === 1) {
+			return $this->redirectToRoute ( 'maintenance_new_id', [ 
+					'id' => $bikes [0]->getId ()
+			] );
+		}
+
+		return $this->render ( 'dashboard/maintenance/choose_bike.html.twig', [ 
+				'bikes' => $bikes
+		] );
     }
     
 	#[Route('/dashboard/maintenance/new/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}', methods: ['GET', 'POST'], name: 'maintenance_new_id')]
@@ -75,6 +95,8 @@ class MaintenanceCommandController extends AbstractController {
 			$em->persist ( $maintenance );
 			$em->persist ( $bike );
 			$em->flush ();
+
+			$this->addFlash ( 'success', 'flash.maintenance.saved' );
 
 			return $this->redirectToRoute ( 'maintenance_show', array (
 					'id' => $maintenance->getId ()

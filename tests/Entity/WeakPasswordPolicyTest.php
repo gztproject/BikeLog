@@ -268,7 +268,8 @@ class WeakPasswordPolicyTest extends KernelTestCase
         try {
             $passport = $authenticator->authenticate($request);
             $event = new CheckPassportEvent($authenticator, $passport);
-            (new UserCheckerListener(self::getContainer()->get('security.user_checker')))->preCheckCredentials($event);
+            // The checker the sign-in of the application uses: it refuses accounts that were deleted.
+            (new UserCheckerListener(new \App\Security\UserChecker()))->preCheckCredentials($event);
             (new CheckCredentialsListener(self::getContainer()->get('security.password_hasher_factory')))->checkPassport($event);
 
             $badge = $passport->getBadge(PasswordCredentials::class);

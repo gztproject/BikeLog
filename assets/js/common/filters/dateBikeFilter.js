@@ -1,6 +1,6 @@
 import 'eonasdan-bootstrap-datetimepicker';
 import moment from 'moment';
-const { createDateTimePickerOptions } = require('../dateTimePickerOptions');
+const { createDateTimePickerOptions, DATE_FORMAT } = require('../dateTimePickerOptions');
 const { buildFilterUrl, parseFilterState } = require('./dateBikeFilterState');
 
 function redirectWithFilters(updates) {
@@ -24,7 +24,7 @@ $(function () {
 
     $('#dateFieldFrom').datetimepicker(
         createDateTimePickerOptions({
-            format: 'DD. MM. YYYY',
+            format: DATE_FORMAT,
             showTodayButton: true,
             showClear: true,
         })
@@ -32,7 +32,7 @@ $(function () {
 
     $('#dateFieldTo').datetimepicker(
         createDateTimePickerOptions({
-            format: 'DD. MM. YYYY',
+            format: DATE_FORMAT,
             showTodayButton: true,
             showClear: true,
             useCurrent: false,

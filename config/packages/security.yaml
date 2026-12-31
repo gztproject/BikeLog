@@ -22,6 +22,8 @@ security:
         main:
             lazy: true
             provider: sql_db_provider
+            # A deleted account is switched off, not removed; this keeps it out.
+            user_checker: App\Security\UserChecker
 
             # this firewall applies to all URLs
             pattern: ^/

@@ -1,0 +1,31 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'maintenance_choose_bike' %}
+
+{% block main %}
+<section class="page-shell">
+    <div class="dashboard-page__header">
+        <div>
+            <span class="dashboard-page__eyebrow">{{ 'title.new.maintenance'|trans }}</span>
+            <h1 class="page-shell__title">{{ 'title.chooseVehicle'|trans }}</h1>
+            <p class="dashboard-page__intro">{{ 'body.maintenance.chooseVehicle'|trans }}</p>
+        </div>
+    </div>
+
+    <div class="vehicle-choice">
+        {% for bike in bikes %}
+            <a class="vehicle-choice__item" href="{{ path('maintenance_new_id', {id: bike.id}) }}">
+                <i class="fa {{ bike.kind == 'car' ? 'fa-car' : 'fa-motorcycle' }}" aria-hidden="true"></i>
+                <span class="vehicle-choice__name">{{ bike.name }}</span>
+                <span class="vehicle-choice__odometer">{{ bike.odometer|number_format }} km</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ path('maintenance_index') }}" class="btn btn-link">
+            <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
+        </a>
+    </div>
+</section>
+{% endblock %}

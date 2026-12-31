@@ -40,8 +40,10 @@ class DuePagesTest extends CatalogueWebTestCase
         self::assertCount(2, $lines);
         self::assertSame('Insurance | On schedule | Family car | Due in 120 days', $lines[0]);
         // 2,000 km in the two months since it was bought: 6,000 km are about half a year away.
-        self::assertMatchesRegularExpression('/^Replace engine oil \| On schedule \| Tracer \| Due in 6,000 km \(due at 18,000 km\) \| expected around \d{4}-\d{2}-\d{2}$/', $lines[1]);
-        $expected = new \DateTimeImmutable(substr($lines[1], -10));
+        self::assertMatchesRegularExpression('/^Replace engine oil \| On schedule \| Tracer \| Due in 6,000 km \(due at 18,000 km\) \| expected around \d{1,2}\. \d{1,2}\. \d{4}$/', $lines[1]);
+        self::assertSame(1, preg_match('/(\d{1,2}\. \d{1,2}\. \d{4})$/', $lines[1], $shown));
+        $expected = \DateTimeImmutable::createFromFormat('!j. n. Y', $shown[1]);
+        self::assertInstanceOf(\DateTimeImmutable::class, $expected);
         self::assertGreaterThan(new \DateTimeImmutable('today +150 days'), $expected);
         self::assertLessThan(new \DateTimeImmutable('today +200 days'), $expected);
         self::assertCount(0, $comingUp->filter('a.btn'), 'nothing to do about those yet');
@@ -197,7 +199,7 @@ class DuePagesTest extends CatalogueWebTestCase
     {
         $parts = [trim($item->filter('.service-event-list__title-row strong')->text()), trim($item->filter('.status-pill')->text())];
         foreach ($item->filter('.service-event-list__meta')->first()->filter('span') as $span) {
-            $parts[] = trim((string) preg_replace('/\s+/', ' ', preg_replace('/\s*\(due on [0-9-]+\)/', '', $span->textContent)));
+            $parts[] = trim((string) preg_replace('/\s+/', ' ', preg_replace('/\s*\(due on [0-9. ]+\)/', '', $span->textContent)));
         }
 
         return implode(' | ', $parts);

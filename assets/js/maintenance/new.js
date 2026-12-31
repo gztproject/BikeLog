@@ -1,7 +1,7 @@
 import 'eonasdan-bootstrap-datetimepicker';
 import moment from 'moment';
 
-const { createDateTimePickerOptions } = require('../common/dateTimePickerOptions');
+const { createDateTimePickerOptions, DATE_FORMAT } = require('../common/dateTimePickerOptions');
 const {
     calculateMaintenanceDraftSummary,
     canRemoveMaintenanceTask,
@@ -105,7 +105,7 @@ function removeMaintenanceTaskForm(index) {
 $(function () {
     $('#maintenance_date').datetimepicker(
         createDateTimePickerOptions({
-            format: 'DD. MM. YYYY',
+            format: DATE_FORMAT,
         })
     );
 

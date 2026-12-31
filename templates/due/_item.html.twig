@@ -41,11 +41,11 @@
                 {% else %}
                     {{ 'label.overdueBy'|trans }} {{ (item.remainingDays * -1)|number_format }} {{ 'label.days'|trans }}
                 {% endif %}
-                ({{ 'label.dueOn'|trans|lower }} {{ item.dueDate|date('Y-m-d') }})
+                ({{ 'label.dueOn'|trans|lower }} {{ item.dueDate|date }})
             </span>
         {% elseif item.estimatedDays is not null and item.estimatedDays >= 0 %}
             {# Only a distance says when: the date is a guess from how much the vehicle is used. #}
-            <span>{{ 'label.expectedAround'|trans }} {{ item.estimatedDate(today)|date('Y-m-d') }}</span>
+            <span>{{ 'label.expectedAround'|trans }} {{ item.estimatedDate(today)|date }}</span>
         {% endif %}
     </div>
     {% if showDetails and item.isService %}
@@ -55,7 +55,7 @@
             {% if status.hasRecordedService %}
                 <span>
                     {{ 'label.lastServiceEntry'|trans }}
-                    {% if status.lastServiceDate %}{{ status.lastServiceDate|date('Y-m-d') }}{% endif %}{% if status.lastServiceOdometer %} · {{ status.lastServiceOdometer|number_format }} km{% endif %}
+                    {% if status.lastServiceDate %}{{ status.lastServiceDate|date }}{% endif %}{% if status.lastServiceOdometer %} · {{ status.lastServiceOdometer|number_format }} km{% endif %}
                 </span>
             {% else %}
                 <span>{{ 'label.purchaseBaseline'|trans }}</span>

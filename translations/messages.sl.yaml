@@ -43,6 +43,11 @@ title:
   remindersFinished: Zaključeni
   reminderDone: Opravljeno
   notifications: E-poštna obvestila
+  admin: Administracija
+  edit_user: Urejanje uporabnika %username%
+  activeUsers: Uporabniki
+  deletedUsers: Izbrisani uporabniki
+  chooseVehicle: Katero vozilo?
   
 
 label:
@@ -89,7 +94,7 @@ label:
   username: Uporabniško ime
   password: Geslo
   repeatPassword: Ponovi geslo
-  oldPassword: Staro geslo
+  oldPassword: Trenutno geslo
   rememberMe: Zapomni si me
   date: Datum
   datetime: Datum
@@ -133,8 +138,6 @@ label:
   unspecifiedCosts: Neopredeljeni stroški
   cost: Strošek
   save_and_create_new: Shrani in ustvari novo
-  images: Slike
-  userData: Podatki
   workshop:
     workshop: Delavnica
     mine: Moje 
@@ -180,6 +183,7 @@ label:
     on_target: V okviru plana
     not_enough_history: Premalo zgodovine
     not_tracked: Ni spremljano
+    heading: Glede na načrt
   everyKm: Na (km)
   everyMonths: Na (mesecev)
   planNotes: Opombe
@@ -245,6 +249,14 @@ label:
   emailMonthlyOverview: Mesečni pregled
   emailYearlyOverview: Letni pregled
   emailLanguage: Jezik sporočil
+  clear: Počisti
+  current_password: Trenutno geslo
+  new_password: Novo geslo
+  new_password_confirm: Ponovite novo geslo
+  maintenanceTask: Opravila
+  administrator: Administrator
+  role: Vloga
+  userDeleted: Izbrisan
 
 
 action:
@@ -273,7 +285,6 @@ action:
   backToList: Nazaj na seznam
   cancel: Prekliči
   back_to_list: Nazaj na seznam
-  edit_contents: Uredi vsebino
   update:
     check: Preveri posodobitve
   fillPlan: Dodaj manjkajoča opravila
@@ -286,6 +297,8 @@ action:
   logService: Vnesi servis
   setAgain: Ponovno nastavi
   showMore: Pokaži še %count%
+  show_user: Prikaži uporabnika
+  restoreUser: Obnovi
 
 update:
   channel:
@@ -397,7 +410,8 @@ body:
     switchedOff: Na tem vozilu se ne spremlja.
     vehicle: Model določa, kateremu servisnemu planu to vozilo sledi.
   delete:
-    userModal: Ali ste prepričani da želite izbrisati uporabnika?
+    userModal: Uporabnik se ne bo mogel več prijaviti. Njegova vozila in zgodovina ostanejo, račun pa lahko obnovite na seznamu uporabnikov.
+    userConfirm: Izbrišem uporabnika %username%? Ne bo se mogel več prijaviti. Njegova vozila in zgodovina ostanejo.
   admin:
     catalogue: Deli in opravila, iz katerih so sestavljeni servisni plani in vnosi servisov.
     servicePlans: Kaj je treba opraviti in kako pogosto, po modelih. Nov model lahko začnete iz predloge ali iz plana drugega modela.
@@ -427,6 +441,11 @@ body:
     notConfigured: Ta strežnik še ni nastavljen za pošiljanje e-pošte, zato se ne pošlje nič, ne glede na vašo izbiro.
     notConfiguredAdmin: Nastavite MAILER_DSN v .env.local in dodajte dnevno opravilo cron; oboje je opisano v README.
     daily: E-pošta se pošilja enkrat na dan. Kar zapade po razdalji, je tako sveže kot vaš zadnji vnos števca.
+  users:
+    intro: Vsi, ki se lahko prijavijo v ta BikeLog.
+    deleted: Ti računi se ne morejo prijaviti. Kar so zabeležili, ostane.
+  maintenance:
+    chooseVehicle: Od vozila so odvisna opravila na izbiro in stanje števca.
 
 flash:
   servicePlan:
@@ -468,15 +487,27 @@ flash:
     vehicleFirst: Najprej dodajte vozilo; opomnik pripada vozilu.
   notifications:
     saved: Nastavitve e-pošte so shranjene.
+  user:
+    created: Uporabnik dodan.
+    updated: Spremembe shranjene.
+    deleted: Uporabnik izbrisan. Ne more se več prijaviti; kar je zabeležil, ostane.
+    restored: Uporabnik obnovljen. Spet se lahko prijavi.
+    cannotDeleteSelf: Svojega računa ne morete izbrisati.
+    usernameTaken: To uporabniško ime že uporablja drug račun. Izbrisani uporabniki obdržijo svoje uporabniško ime.
+  bike:
+    saved: Vozilo dodano.
+    addFirst: Najprej dodajte vozilo; servis se vedno zabeleži na eno od njih.
+  maintenance:
+    saved: Servis shranjen.
+  refueling:
+    saved: Točenje shranjeno.
+    savedWithConsumption: "Točenje shranjeno. Ta rezervoar: %consumption% l/100 km."
 
 status:
   ok: V planu
   warning: Kmalu zapade
   overdue: Zapadlo
 
-user:
-  updated_successfuly: Spremembe uspešno shranjene.
-  
 menu:
   home: Domov
   admin: Administrator

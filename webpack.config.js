@@ -22,6 +22,7 @@ Encore
     //Common
     //  ->filters
     .addEntry('js/common/filters/dateBikeFilter', './assets/js/common/filters/dateBikeFilter.js')
+    .addEntry('js/common/datePicker', './assets/js/common/datePicker.js')
 
     //Refueling
     .addEntry('js/refueling/new', './assets/js/refueling/new.js')

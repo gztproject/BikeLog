@@ -54,14 +54,14 @@
         							{{ 'label.overdueBy'|trans }} {{ (status.remainingDays * -1)|number_format }} {{ 'label.days'|trans }}
         						{% endif %}
                             </strong>
-    						<small class="text-muted">{{ 'label.dueOn'|trans }} {{ status.dueDate|date('Y-m-d') }}</small>
+    						<small class="text-muted">{{ 'label.dueOn'|trans }} {{ status.dueDate|date }}</small>
     					{% endif %}
                     </div>
 				</td>
 				<td>
                     <div class="workshop-table__stack">
     					{% if status.hasRecordedService %}
-                            <strong>{{ status.lastServiceDate|date('Y-m-d') }}</strong>
+                            <strong>{{ status.lastServiceDate|date }}</strong>
                             <small class="text-muted">{{ status.lastServiceOdometer|number_format }} km</small>
     					{% else %}
                             <strong>{{ 'label.notRecorded'|trans }}</strong>

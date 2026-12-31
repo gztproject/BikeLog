@@ -49,7 +49,7 @@
                         <span>{{ 'label.lastService'|trans }}</span>
                         <strong>
                             {% if part.lastServiceDate %}
-                                {{ part.lastServiceDate|date('Y-m-d') }}
+                                {{ part.lastServiceDate|date }}
                             {% else %}
                                 {{ 'label.notRecorded'|trans }}
                             {% endif %}
@@ -95,7 +95,7 @@
                                     <th scope="col">{{ 'label.task'|trans }}</th>
                                     <th scope="col">{{ 'label.expectedInterval'|trans }}</th>
                                     <th scope="col">{{ 'label.actualInterval'|trans }}</th>
-                                    <th scope="col">{{ 'label.performance'|trans }}</th>
+                                    <th scope="col">{{ 'label.performance.heading'|trans }}</th>
                                     <th scope="col">{{ 'label.remaining'|trans }}</th>
                                 </tr>
                             </thead>

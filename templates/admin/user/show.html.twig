@@ -1,66 +1,78 @@
-{% extends 'admin/layout.html.twig' %}
+{% extends 'dashboard/layout.html.twig' %}
 
 {% block body_id 'admin_user_show' %}
 
 {% block main %}
-    <h1>{{ user.fullName }}</h1>
-
-    <p class="user-email">
-        <span class="email"><i class="fa fa-envelope"></i> {{ user.email }}</span>
-    </p>
-    <div class="row">
-        <div class="col-8">
-            <div class="card text-white bg-primary mb-3"> 
-            <div class="card-header">
-                    <strong>{{ 'label.userData'|trans }}</strong>
-                </div>    
-                <div class="card-body">                    
-                    <strong>{{ 'label.username'|trans }}</strong>: {{ user.username }} 
-                        
-                </div>
-            </div>
+{% set own = app.user and app.user.id == user.id %}
+<section class="page-shell user-profile-page">
+    <div class="dashboard-page__header">
+        <div>
+            <span class="dashboard-page__eyebrow">{{ own ? 'menu.user'|trans : 'title.list.users'|trans }}</span>
+            <h1 class="page-shell__title">{{ user.fullName }}</h1>
+            {% if not user.isEnabled %}
+                <p class="dashboard-page__intro"><span class="status-pill status-pill--overdue">{{ 'label.userDeleted'|trans }}</span></p>
+            {% endif %}
         </div>
-        <div class="col-4">
-            <div class="card text-white bg-primary mb-3"> 
-            <div class="card-header">
-                    <strong>{{ 'label.images'|trans }}</strong>
-                </div>    
-                <div class="card-body"> 
-                    <div class="row">
-                        <div class="col-6">
-                            {{ "label.profilePicture"|trans }}
-                        </div>                       
-                    </div>                 
-                    <div class="row">  
-                        <div class="col-6">
-                            
-                        </div>
-                        <div class="col-6">
-                            <img src="{{ asset(user.profilePictureFilename) }}" alt="Profile picture" width="100%">
-                        </div>
-                    </div>  
-                </div>
-            </div>
-            
+        <div class="dashboard-page__header-actions">
+            {% if user.isEnabled %}
+            <a href="{{ path(is_granted('ROLE_ADMIN') and not own ? 'admin_user_edit' : 'user_edit', {id: user.id}) }}" class="btn btn-primary">
+                <i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit'|trans }}
+            </a>
+            {% endif %}
+            {% if own %}
+            <a href="{{ path('user_notifications') }}" class="btn btn-outline-secondary">
+                <i class="fa fa-envelope" aria-hidden="true"></i> {{ 'menu.notifications'|trans }}
+            </a>
+            {% endif %}
+            {% if is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('admin_user_index') }}" class="btn btn-outline-secondary">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'title.list.users'|trans }}
+            </a>
+            {% endif %}
         </div>
     </div>
-{% endblock %}
 
-{% block sidebar %}
-    <div class="section">
-        <a href="{{ path('admin_user_edit', {id: user.id}) }}" class="btn btn-sm btn-block btn-success">
-            <i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit_contents'|trans }}
-        </a>
-    </div>
+    <section class="inventory-panel">
+        <div class="user-profile">
+            {% if user.profilePictureFilename is not empty %}
+                <img class="user-profile__picture" src="{{ asset(user.profilePictureFilename) }}" alt="{{ 'label.profilePicture'|trans }}">
+            {% endif %}
+            <dl class="user-profile__facts">
+                <div class="user-profile__fact">
+                    <dt>{{ 'label.username'|trans }}</dt>
+                    <dd>{{ user.username }}</dd>
+                </div>
+                <div class="user-profile__fact">
+                    <dt>{{ 'label.email'|trans }}</dt>
+                    <dd>{{ user.email }}</dd>
+                </div>
+                {% if user.mobile is not empty %}
+                <div class="user-profile__fact">
+                    <dt>{{ 'label.mobile'|trans }}</dt>
+                    <dd>{{ user.mobile }}</dd>
+                </div>
+                {% endif %}
+                {% if user.isAdmin %}
+                <div class="user-profile__fact">
+                    <dt>{{ 'label.role'|trans }}</dt>
+                    <dd>{{ 'label.administrator'|trans }}</dd>
+                </div>
+                {% endif %}
+            </dl>
+        </div>
+    </section>
 
-    <div class="section">
+    {# Only an administrator may delete an account, and never their own: whoever deletes stays to sign in. #}
+    {% if is_granted('ROLE_ADMIN') and not own and user.isEnabled %}
+    <section class="inventory-panel user-profile-page__delete">
+        <div class="inventory-panel__header">
+            <div>
+                <h2 class="inventory-panel__title">{{ 'action.delete.user'|trans }}</h2>
+                <p class="inventory-panel__subtitle">{{ 'body.delete.userModal'|trans }}</p>
+            </div>
+        </div>
         {{ include('admin/user/_delete_form.html.twig', {user: user}, with_context = false) }}
-    </div>
-    
-    {{ parent() }}
-{% endblock %}
-
-{% block javascripts %}
-    {{ parent() }}
-    {{ encore_entry_script_tags('js/user/showUser') }}
+    </section>
+    {% endif %}
+</section>
 {% endblock %}

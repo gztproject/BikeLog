@@ -37,10 +37,10 @@ class RefuelingType extends AbstractType {
 		$builder->add ( 'datetime', DateTimePickerType::class, [ 
 				'label' => 'label.datetime',
 				'widget' => 'single_text',
-				'format' => 'dd. MM. yyyy',
+				'format' => DateTimePickerType::FORMAT,
 				'html5' => false,
 				'attr' => [
-						'placeholder' => 'DD. MM. YYYY',
+						'placeholder' => DateTimePickerType::PLACEHOLDER,
 						'autocomplete' => 'off'
 				]
 		] )->add ( 'odometer', NumberType::class, [ 

@@ -1,7 +1,7 @@
 import 'eonasdan-bootstrap-datetimepicker';
 import moment from 'moment';
 
-const { createDateTimePickerOptions } = require('../common/dateTimePickerOptions');
+const { createDateTimePickerOptions, DATE_FORMAT } = require('../common/dateTimePickerOptions');
 
 function parseInteger(value) {
     if (value === '' || value === null || value === undefined) {
@@ -85,7 +85,7 @@ function getSelectedDate($dateField) {
         return null;
     }
 
-    const parsedDate = moment(rawValue, ['DD. MM. YYYY', moment.ISO_8601], true);
+    const parsedDate = moment(rawValue, [DATE_FORMAT, 'DD. MM. YYYY', moment.ISO_8601], true);
 
     return parsedDate.isValid() ? parsedDate : null;
 }
@@ -292,7 +292,7 @@ $(function () {
 
     $datePicker.datetimepicker(
         createDateTimePickerOptions({
-            format: 'DD. MM. YYYY',
+            format: DATE_FORMAT,
         })
     );
     $datePicker.data('DateTimePicker').date(moment());

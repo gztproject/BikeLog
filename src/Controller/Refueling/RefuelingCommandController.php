@@ -11,23 +11,24 @@ use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Form\Refueling\RefuelingType;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormError;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class RefuelingCommandController extends AbstractController {
 	#[Route('/dashboard/refueling/new', methods: ['GET', 'POST'], name: 'refueling_new')]
-    public function new(Request $request, ManagerRegistry $doctrine): Response {
+    public function new(Request $request, ManagerRegistry $doctrine, TranslatorInterface $translator): Response {
 		$crc = new CreateRefuelingCommand ();
-		return $this->compileForm ( $crc, $request, $doctrine );
+		return $this->compileForm ( $crc, $request, $doctrine, $translator );
 	}
 
 	#[Route('/dashboard/refueling/new/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}', methods: ['GET', 'POST'], name: 'refueling_new_id')]
-	public function new_with_id(Request $request, Bike $bike, ManagerRegistry $doctrine): Response {
+	public function new_with_id(Request $request, Bike $bike, ManagerRegistry $doctrine, TranslatorInterface $translator): Response {
 		if ($bike->getOwner () != $this->getUser ())
 			throw $this->createAccessDeniedException("Bikes can only be shown to their owners.");
 
 		$crc = new CreateRefuelingCommand ();
 		$crc->bike = $bike;
 
-		return $this->compileForm ( $crc, $request, $doctrine );
+		return $this->compileForm ( $crc, $request, $doctrine, $translator );
 	}
 
 	/**
@@ -36,7 +37,7 @@ class RefuelingCommandController extends AbstractController {
 	 * @param Request $request
 	 * @return Response
 	 */
-	private function compileForm(CreateRefuelingCommand $crc, Request $request, ManagerRegistry $doctrine): Response {
+	private function compileForm(CreateRefuelingCommand $crc, Request $request, ManagerRegistry $doctrine, TranslatorInterface $translator): Response {
 		$crc->isTankFull = true;
 		$crc->isNotBreakingContinuum = true;
 
@@ -91,6 +92,12 @@ class RefuelingCommandController extends AbstractController {
 					$em->persist ( $bike );
 				}
 				$em->flush ();
+
+				// Says what this tank came to, when there is a fill-up before it to measure from.
+				$consumption = $refueling->getConsumption ();
+				$this->addFlash ( 'success', $consumption === null ? $translator->trans ( 'flash.refueling.saved' ) : $translator->trans ( 'flash.refueling.savedWithConsumption', [ 
+						'%consumption%' => (new \NumberFormatter ( $request->getLocale (), \NumberFormatter::DECIMAL ))->format ( round ( $consumption, 2 ) )
+				] ) );
 
 				return $this->redirectToRoute ( 'refueling_index', ["bike"=>$bike->getId()] );
 			} catch ( \Exception $exception ) {

@@ -8,6 +8,10 @@ twig:
         workshopsDropDown: '@App\Service\WorkshopList'
     form_themes:
                 - "bootstrap_3_layout.html.twig"
+    # Every date is shown the Slovenian way, 31. 12. 2026, in both languages:
+    # write {{ day|date }} and leave the format out.
+    date:
+        format: 'j. n. Y'
 
 when@test:
     twig:

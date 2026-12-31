@@ -1,12 +1,12 @@
 import 'eonasdan-bootstrap-datetimepicker';
 import moment from 'moment';
 
-const { createDateTimePickerOptions } = require('../common/dateTimePickerOptions');
+const { createDateTimePickerOptions, DATE_FORMAT } = require('../common/dateTimePickerOptions');
 
 $(function () {
     $('#bike_purchaseDate').datetimepicker(
         createDateTimePickerOptions({
-            format: 'DD. MM. YYYY',
+            format: DATE_FORMAT,
         })
     );
 

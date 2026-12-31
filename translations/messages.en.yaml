@@ -43,6 +43,11 @@ title:
   remindersFinished: Finished
   reminderDone: Done
   notifications: Email notifications
+  admin: Administration
+  edit_user: Edit user %username%
+  activeUsers: Users
+  deletedUsers: Deleted users
+  chooseVehicle: Which vehicle?
   
 
 label:
@@ -116,6 +121,7 @@ label:
     on_target: On target
     not_enough_history: Not enough history
     not_tracked: Not tracked
+    heading: Against the plan
   units:
     bikes: bikes
     services: services
@@ -236,6 +242,21 @@ label:
   emailMonthlyOverview: Monthly overview
   emailYearlyOverview: Yearly overview
   emailLanguage: Language of the emails
+  clear: Clear
+  create:
+    maintenance: Create maintenance
+  save:
+    maintenance: Save maintenance
+  save_and_create_new: Save and add another
+  current_password: Current password
+  new_password: New password
+  new_password_confirm: Repeat the new password
+  oldPassword: Current password
+  maintenanceTask: Tasks
+  unspecifiedCosts: Unspecified costs
+  administrator: Administrator
+  role: Role
+  userDeleted: Deleted
 
 
 action:
@@ -276,6 +297,8 @@ action:
   logService: Log the service
   setAgain: Set again
   showMore: Show %count% more
+  show_user: Show user
+  restoreUser: Restore
 
 update:
   channel:
@@ -387,7 +410,8 @@ body:
     switchedOff: Not followed on this vehicle.
     vehicle: The model decides which service plan this vehicle follows.
   delete:
-    userModal: Do you really want to delete the user?
+    userModal: The user will no longer be able to sign in. Their vehicles and history are kept, and the account can be restored from the list of users.
+    userConfirm: Delete the user %username%? They will no longer be able to sign in. Their vehicles and history are kept.
   admin:
     catalogue: The parts and tasks that service plans and maintenance entries are made of.
     servicePlans: What is due how often, per model. A new model can start from a template or from the plan of another model.
@@ -417,6 +441,11 @@ body:
     notConfigured: This server is not set up to send email yet, so nothing is sent whatever you choose here.
     notConfiguredAdmin: Set MAILER_DSN in .env.local and add the daily cron job; the README describes both.
     daily: Email is sent once a day. What is due by distance is as fresh as your last odometer entry.
+  users:
+    intro: Everyone who can sign in to this BikeLog.
+    deleted: These accounts cannot sign in. What they recorded is kept.
+  maintenance:
+    chooseVehicle: The tasks on offer and the odometer depend on the vehicle.
 
 flash:
   servicePlan:
@@ -458,6 +487,21 @@ flash:
     vehicleFirst: Add a vehicle first; a reminder belongs to one.
   notifications:
     saved: Your email settings are saved.
+  user:
+    created: User added.
+    updated: Changes saved.
+    deleted: User deleted. They can no longer sign in; what they recorded is kept.
+    restored: User restored. They can sign in again.
+    cannotDeleteSelf: You cannot delete your own account.
+    usernameTaken: This username is already used by another account. Deleted users keep their username.
+  bike:
+    saved: Vehicle added.
+    addFirst: Add a vehicle first; maintenance is always recorded on one.
+  maintenance:
+    saved: Maintenance saved.
+  refueling:
+    saved: Refuelling saved.
+    savedWithConsumption: "Refuelling saved. This tank: %consumption% l/100 km."
 
 status:
   ok: On schedule

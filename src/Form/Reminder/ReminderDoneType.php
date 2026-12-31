@@ -5,6 +5,7 @@ use App\Entity\Reminder\Reminder;
 use App\Entity\Reminder\ReminderDoneCommand;
 use App\Entity\Reminder\ReminderEvent;
 use Symfony\Component\Form\AbstractType;
+use App\Form\Type\DateTimePickerType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
@@ -28,6 +29,11 @@ class ReminderDoneType extends AbstractType
         $builder->add('date', DateType::class, [
             'label' => 'label.doneOn',
             'widget' => 'single_text',
+            // Typed and shown as 31. 12. 2026, with the app's own calendar instead of the browser's.
+            'html5' => false,
+            'format' => DateTimePickerType::FORMAT,
+            'attr' => ['class' => 'js-date-picker', 'placeholder' => DateTimePickerType::PLACEHOLDER, 'autocomplete' => 'off'],
+            'invalid_message' => 'reminder.date_invalid',
             'input' => 'datetime_immutable',
             'constraints' => [new NotNull(['message' => 'reminder.done_date_required'])],
         ])->add('cost', NumberType::class, [
@@ -51,6 +57,11 @@ class ReminderDoneType extends AbstractType
         ])->add('nextDueDate', DateType::class, [
             'label' => 'label.nextDueOn',
             'widget' => 'single_text',
+            // Typed and shown as 31. 12. 2026, with the app's own calendar instead of the browser's.
+            'html5' => false,
+            'format' => DateTimePickerType::FORMAT,
+            'attr' => ['class' => 'js-date-picker', 'placeholder' => DateTimePickerType::PLACEHOLDER, 'autocomplete' => 'off'],
+            'invalid_message' => 'reminder.date_invalid',
             'input' => 'datetime_immutable',
             'required' => false,
             'help' => 'help.reminder.next',

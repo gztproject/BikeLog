@@ -38,3 +38,7 @@ reminder:
   repeat_too_long: That is too long between two reminders.
   done_date_required: Say on which day it was done.
   next_before_done: The next date has to be after the day it was done.
+  date_invalid: Enter the date as day. month. year, for example 31. 12. 2026.
+
+message:
+  invalid_image: Choose a JPEG or PNG image.

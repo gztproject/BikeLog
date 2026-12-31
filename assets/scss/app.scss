@@ -1657,3 +1657,133 @@ nav.dev {
     margin: 0.35rem 0 0;
     font-size: 0.9rem;
 }
+
+/* A wide table scrolls inside its panel; it does not widen the page on a phone. */
+.page-shell,
+.inventory-panel,
+.part-stat-shell,
+.part-stat-shell > *,
+.part-stat-grid > *,
+.part-stat-card > *,
+.service-plan-page__grid > * {
+    min-width: 0;
+}
+
+.part-stat-toolbar .form-control {
+    max-width: 100%;
+}
+
+/* Users and the profile page. */
+.user-admin-page .inventory-panel + .inventory-panel,
+.user-profile-page .inventory-panel + .inventory-panel {
+    margin-top: 1rem;
+}
+
+.user-table {
+    margin-bottom: 0;
+}
+
+.user-table th,
+.user-table td {
+    vertical-align: middle;
+}
+
+.user-table .status-pill {
+    margin-left: 0.4rem;
+}
+
+.user-profile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: flex-start;
+}
+
+.user-profile__picture {
+    width: 6.5rem;
+    height: 6.5rem;
+    object-fit: cover;
+    border: 1px solid var(--theme-border);
+    border-radius: 50%;
+}
+
+.user-profile__facts {
+    display: grid;
+    flex: 1 1 16rem;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.9rem 1.5rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.user-profile__fact dt {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--theme-muted);
+}
+
+.user-profile__fact dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Choosing the vehicle before logging maintenance. */
+.vehicle-choice {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0;
+}
+
+.vehicle-choice__item {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.1rem;
+    color: var(--theme-body-text);
+    background: color-mix(in srgb, var(--theme-surface-soft) 88%, transparent);
+    border: 1px solid var(--theme-border);
+    border-radius: 0.95rem;
+}
+
+.vehicle-choice__item:hover,
+.vehicle-choice__item:focus {
+    color: var(--theme-body-text);
+    background: var(--theme-hover);
+    border-color: var(--theme-link);
+}
+
+.vehicle-choice__item .fa {
+    font-size: 1.4rem;
+    color: var(--theme-link);
+}
+
+.vehicle-choice__name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--theme-heading);
+}
+
+.vehicle-choice__odometer {
+    color: var(--theme-muted);
+}
+
+/* Sign-in: readable in both themes. */
+.login-card__title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--theme-heading);
+}
+
+.login-card .form-check-label {
+    cursor: pointer;
+}
+
+/* Labels for screen readers are positioned; inside a wide table they must stay
+   in the box that scrolls, or they widen the whole page on a phone. */
+.table-responsive,
+[class*='table-responsive-'],
+.inventory-panel__table-scroll {
+    position: relative;
+}

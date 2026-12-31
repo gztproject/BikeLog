@@ -42,10 +42,13 @@ class ReminderPagesTest extends CatalogueWebTestCase
         self::assertSame(['Family car'], $crawler->filter('#reminder_bike option')->each(static fn (Crawler $option): string => $option->text()), 'with one vehicle there is nothing to choose');
         self::assertSame('30', $crawler->filter('#reminder_warnDays')->attr('value'));
 
-        $due = (new \DateTimeImmutable('today +20 days'))->format('Y-m-d');
+        $day = new \DateTimeImmutable('today +20 days');
+        // Typed and shown the Slovenian way, 31. 12. 2026, in English as well.
+        $typed = $day->format('j. n. Y');
+        $due = $day->format('Y-m-d');
         $rider->submit($crawler->selectButton('Save')->form(), [
             'reminder[title]' => 'Registration',
-            'reminder[dueDate]' => $due,
+            'reminder[dueDate]' => $typed,
             'reminder[repeatEvery]' => '1',
             'reminder[repeatUnit]' => Reminder::UNIT_YEARS,
             'reminder[warnDays]' => '30',
@@ -63,7 +66,8 @@ class ReminderPagesTest extends CatalogueWebTestCase
         $row = $rider->request('GET', '/dashboard/reminder')->filter('.reminder-table tbody tr')->first()->text();
         self::assertStringContainsString('Registration', $row);
         self::assertStringContainsString('Family car', $row);
-        self::assertStringContainsString($due, $row);
+        self::assertStringContainsString($typed, $row);
+        self::assertStringNotContainsString($due, $row);
         self::assertStringContainsString('every year', $row);
         self::assertStringContainsString('Due soon', $row);
         // A phone gets the same reminder as a card, with the same buttons.
@@ -111,7 +115,7 @@ class ReminderPagesTest extends CatalogueWebTestCase
 
         $crawler = $rider->submit($crawler->selectButton('Save')->form(), $fields + [
             'reminder[title]' => 'Registration',
-            'reminder[dueDate]' => '2030-01-01',
+            'reminder[dueDate]' => '01. 01. 2030',
             'reminder[warnDays]' => '30',
         ]);
 
@@ -141,13 +145,13 @@ class ReminderPagesTest extends CatalogueWebTestCase
 
         $crawler = $rider->request('GET', '/dashboard/reminder/'.$reminder->getId().'/done?_locale=en');
         self::assertResponseIsSuccessful();
-        $next = $due->modify('+1 year')->format('Y-m-d');
-        self::assertSame((new \DateTimeImmutable('today'))->format('Y-m-d'), $crawler->filter('#reminder_done_date')->attr('value'));
+        $next = $due->modify('+1 year')->format('j. n. Y');
+        self::assertSame((new \DateTimeImmutable('today'))->format('j. n. Y'), $crawler->filter('#reminder_done_date')->attr('value'));
         self::assertSame($next, $crawler->filter('#reminder_done_nextDueDate')->attr('value'), 'the next date is offered, a year after the one it was due on');
         self::assertStringContainsString('Due soon', $crawler->filter('.reminder-page')->text());
 
         // A next date that is not after the day it was done is refused.
-        $refused = $rider->submit($crawler->selectButton('Done')->form(), ['reminder_done[nextDueDate]' => (new \DateTimeImmutable('today'))->format('Y-m-d')]);
+        $refused = $rider->submit($crawler->selectButton('Done')->form(), ['reminder_done[nextDueDate]' => (new \DateTimeImmutable('today'))->format('j. n. Y')]);
         self::assertStringContainsString('The next date has to be after the day it was done.', $refused->filter('form')->text());
         self::assertCount(0, $this->entityManager()->getRepository(ReminderEvent::class)->findAll());
 
@@ -160,7 +164,7 @@ class ReminderPagesTest extends CatalogueWebTestCase
 
         $saved = $this->reload(Reminder::class, $reminder);
         self::assertTrue($saved->isActive());
-        self::assertSame($next, $saved->getDueDate()->format('Y-m-d'));
+        self::assertSame($next, $saved->getDueDate()->format('j. n. Y'));
         self::assertCount(1, $saved->getEvents());
         self::assertSame([312.4, 10450, 'Policy 123'], [$saved->getLastEvent()->getCost(), $saved->getLastEvent()->getOdometer(), $saved->getLastEvent()->getNotes()]);
         self::assertSame(10000, $saved->getBike()->getOdometer(), 'the odometer of the vehicle comes from its fuel and service entries only');
@@ -198,7 +202,7 @@ class ReminderPagesTest extends CatalogueWebTestCase
         $finished = $crawler->filter('.reminder-table--finished tbody tr');
         self::assertCount(1, $finished);
         self::assertStringContainsString('Sell the old tyres', $finished->text());
-        self::assertStringContainsString((new \DateTimeImmutable('today'))->format('Y-m-d'), $finished->text());
+        self::assertStringContainsString((new \DateTimeImmutable('today'))->format('j. n. Y'), $finished->text());
 
         // Done twice is not possible.
         $rider->request('GET', '/dashboard/reminder/'.$reminder->getId().'/done');
@@ -208,7 +212,7 @@ class ReminderPagesTest extends CatalogueWebTestCase
         $crawler = $rider->click($rider->request('GET', '/dashboard/reminder')->selectLink('Set again')->link());
         self::assertStringContainsString('This reminder is finished. Saving it makes it due again.', $crawler->filter('.reminder-page')->text());
         $again = (new \DateTimeImmutable('today +200 days'))->format('Y-m-d');
-        $rider->submit($crawler->selectButton('Save')->form(), ['reminder[dueDate]' => $again]);
+        $rider->submit($crawler->selectButton('Save')->form(), ['reminder[dueDate]' => (new \DateTimeImmutable('today +200 days'))->format('j. n. Y')]);
         self::assertSame(['Reminder saved.'], $this->flashes($rider));
 
         $saved = $this->reload(Reminder::class, $reminder);
@@ -272,7 +276,7 @@ class ReminderPagesTest extends CatalogueWebTestCase
         $values = $form->getPhpValues();
         $values['reminder']['bike'] = (string) $bike->getId();
         $values['reminder']['title'] = 'Planted';
-        $values['reminder']['dueDate'] = '2030-01-01';
+        $values['reminder']['dueDate'] = '1. 1. 2030';
         $other->request('POST', '/dashboard/reminder/new', $values);
         self::assertSame(200, $other->getResponse()->getStatusCode());
         self::assertCount(1, $this->entityManager()->getRepository(Reminder::class)->findAll());

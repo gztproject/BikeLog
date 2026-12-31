@@ -28,6 +28,14 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class DateTimePickerType extends AbstractType
 {
+    /**
+     * How a date is typed in and shown in a form: 31. 12. 2026, the same as
+     * everywhere else in the app. "05. 01. 2026" is read as well.
+     */
+    public const FORMAT = 'd. M. yyyy';
+
+    public const PLACEHOLDER = 'D. M. YYYY';
+
     private $formatConverter;
 
     public function __construct(MomentFormatConverter $converter)

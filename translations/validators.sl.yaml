@@ -38,3 +38,7 @@ reminder:
   repeat_too_long: Razmik med ponovitvama je predolg.
   done_date_required: Vpišite, kdaj je bilo opravljeno.
   next_before_done: Naslednji rok mora biti po dnevu, ko je bilo opravljeno.
+  date_invalid: Vnesite datum kot dan. mesec. leto, na primer 31. 12. 2026.
+
+message:
+  invalid_image: Izberite sliko JPEG ali PNG.
