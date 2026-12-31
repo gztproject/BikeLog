@@ -67,7 +67,7 @@ jobs:
         run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Lint Twig templates
-        run: php bin/console lint:twig templates/dashboard/bike/show.html.twig templates/dashboard/refueling/index.html.twig templates/dashboard/maintenance/index.html.twig templates/admin/servicePlan/model.html.twig
+        run: php bin/console lint:twig templates
 
       - name: Lint YAML config
         run: php bin/console lint:yaml translations/messages.en.yaml translations/messages.sl.yaml config/packages config/routes
