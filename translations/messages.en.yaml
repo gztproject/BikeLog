@@ -119,6 +119,9 @@ label:
   general: General
   performanceOver: Overperforming
   performanceUnder: Underperforming
+  partlyFilled: Partly filled, counts with the next full tank
+  measuringStarts: Measuring starts here
+  tooLittleToCompare: Too little fuel to compare
   performance:
     overperforming: Overperforming
     underperforming: Underperforming
@@ -391,16 +394,14 @@ body:
     upcoming: The next service events sorted by urgency, including due mileage and dates.
     alerts: Overdue work and weak fuel statistics that need attention first.
     serviceIntervals: Current service intervals with history pulled from recent maintenance entries.
-    refueling: Refueling history with averages based on full, meaningful samples instead of tiny top-ups.
+    refueling: Refuelling history. Consumption is measured from one full tank to the next.
     maintenance: Workshop history, time spent, and costs recorded for this bike.
     sidebar: Log fuel, add maintenance, or jump straight into the service schedule from here.
     noAlerts: No active alerts. This bike is currently on schedule.
     noUpcomingEvents: No service intervals are configured for this bike.
     usingPurchaseBaseline: When a task has never been recorded, the purchase date or purchase odometer is used as the starting point.
-    refuelingThreshold: Fuel averages ignore partial or very small fills below %threshold% l.
-    refuelingPending: Fuel averages need a full refueling of at least %threshold% l before they become reliable.
+    refuelingPending: Consumption shows once the tank has been filled to the top twice, with no refuelling skipped in between.
     refuelingSingleSample: Fuel averages are currently based on a single qualified full refueling.
-    refuelingFiltered: "%count% small or partial refuelings were excluded from the fuel averages."
     noPartStats: No part-level service history is available yet.
     noPartHistory: No maintenance entries have been recorded for this part yet.
   servicePlan:
@@ -569,7 +570,7 @@ help:
  refuelingOdometerMinimum: Minimum odometer for this entry
  refuelingOdometerValid: Odometer is in range. Minimum expected value
  refuelingOdometerTooLow: Odometer is too low for this bike. Minimum expected value
- refuelingTankFull: Keep this checked for full-tank entries so fuel averages stay reliable.
+ refuelingTankFull: Untick this when you did not fill the tank to the top. Its litres are then counted together with the next full tank.
  refuelingContinuum: Keep continuity enabled when this entry belongs directly after the previous refueling.
  bike:
    model: The model supplies the service plan. Leave it empty for a vehicle you only keep a fuel log for.

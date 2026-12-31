@@ -1,4 +1,14 @@
-{% set hasBikeFuelBaseline = bike is not null and bike.qualifiedRefuelings > 0 %}
+{% macro comparison(difference, worseTone) %}
+    {% set better = difference|round(2) %}
+    {% if better > 0 %}
+        <span class="status-pill status-pill--ok">{{ 'label.performanceOver'|trans }}</span>
+    {% elseif better < 0 %}
+        <span class="status-pill status-pill--{{ worseTone }}">{{ 'label.performanceUnder'|trans }}</span>
+    {% else %}
+        <span class="status-pill status-pill--info">{{ 'status.ok'|trans }}</span>
+    {% endif %}
+{% endmacro %}
+{% set usual = bike is null ? null : bike.refuelingStatistics %}
 
 <div class="table-responsive-xl {% if scrollable|default(false) %}inventory-panel__table-scroll{% else %}inventory-panel__table-shell{% endif %}">
 	<table class="table table-hover table-bordered workshop-table workshop-table--refueling">
@@ -25,37 +35,31 @@
 				<td>{{ refueling.fuelQuantity|number_format(2) }} l</td>
 				<td>{{ refueling.price|euros }}</td>
 				<td>
-                    {% set consumptionTone = hasBikeFuelBaseline ? (refueling.consumption < bike.averageConsumption ? 'ok' : (refueling.consumption > bike.averageConsumption ? 'overdue' : 'info')) : 'info' %}
+                    {% set comparable = usual is not null and usual.qualifiedRefuelings > 0 and refueling.isStatisticallyRelevant(usual.minimumFuelQuantity) %}
                     <div class="workshop-table__stack">
-                        <strong>{{ refueling.consumption|number_format(2) }} l/100km</strong>
-                        <span class="status-pill status-pill--{{ consumptionTone }}">
-                            {% if not hasBikeFuelBaseline %}
-                                {{ 'label.notRecorded'|trans }}
-                            {% elseif refueling.consumption < bike.averageConsumption %}
-                                {{ 'label.performanceOver'|trans }}
-                            {% elseif refueling.consumption > bike.averageConsumption %}
-                                {{ 'label.performanceUnder'|trans }}
-                            {% else %}
-                                {{ 'status.ok'|trans }}
+                        {% if refueling.consumption is null %}
+                            <span>–</span>
+                            <small class="text-muted">{{ (refueling.isTankFull ? 'label.measuringStarts' : 'label.partlyFilled')|trans }}</small>
+                        {% else %}
+                            <strong>{{ refueling.consumption|number_format(2) }} l/100km</strong>
+                            {% if comparable %}
+                                {{ _self.comparison(usual.averageConsumption - refueling.consumption, 'overdue') }}
+                            {% elseif usual is not null %}
+                                <small class="text-muted">{{ 'label.tooLittleToCompare'|trans }}</small>
                             {% endif %}
-                        </span>
+                        {% endif %}
                     </div>
                 </td>
 				<td>
-                    {% set rangeTone = hasBikeFuelBaseline ? (refueling.range > bike.averageRange ? 'ok' : (refueling.range < bike.averageRange ? 'warning' : 'info')) : 'info' %}
                     <div class="workshop-table__stack">
-                        <strong>{{ refueling.range|number_format(2) }} km</strong>
-                        <span class="status-pill status-pill--{{ rangeTone }}">
-                            {% if not hasBikeFuelBaseline %}
-                                {{ 'label.notRecorded'|trans }}
-                            {% elseif refueling.range > bike.averageRange %}
-                                {{ 'label.performanceOver'|trans }}
-                            {% elseif refueling.range < bike.averageRange %}
-                                {{ 'label.performanceUnder'|trans }}
-                            {% else %}
-                                {{ 'status.ok'|trans }}
+                        {% if not refueling.range %}
+                            <span>–</span>
+                        {% else %}
+                            <strong>{{ refueling.range|number_format(2) }} km</strong>
+                            {% if comparable %}
+                                {{ _self.comparison(refueling.range - usual.averageRange, 'warning') }}
                             {% endif %}
-                        </span>
+                        {% endif %}
                     </div>
                 </td>
 				<td>

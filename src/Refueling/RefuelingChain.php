@@ -12,10 +12,10 @@ use Doctrine\ORM\EntityManagerInterface;
 /**
  * Keeps the refuellings of a vehicle chained in the order they happened.
  *
- * Each refuelling points at the one before it; the distance between the two
- * gives the consumption of the tank. A refuelling that does not follow on
- * from the one before ("something was not recorded in between") starts a new
- * chain and points at nothing. When one is added for a past day, corrected
+ * Each refuelling points at the one before it. Consumption is measured along
+ * these links, from one full tank to the next. A refuelling that does not
+ * follow on from the one before ("something was not recorded in between")
+ * starts a new chain and points at nothing. When one is added for a past day, corrected
  * or removed, the links around it have to move with it, and the vehicle has
  * to know which one is the latest.
  */

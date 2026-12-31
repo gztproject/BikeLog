@@ -73,10 +73,9 @@ class OverviewBuilder
             $refuelings++;
             $fuel += $refueling->getFuelQuantity();
             $fuelCost += $refueling->getPrice();
-            if ($refueling->isValid()) {
-                $measuredFuel += $refueling->getFuelQuantity();
-                $measuredDistance += (int) $refueling->getDistance();
-            }
+            // Fuel of a full tank is measured from the previous full one, also when that was before the period.
+            $measuredFuel += $refueling->getMeasuredFuel() ?? 0.0;
+            $measuredDistance += $refueling->getMeasuredDistance() ?? 0;
         }
 
         $maintenanceCost = 0.0;

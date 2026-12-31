@@ -181,6 +181,9 @@ label:
   general: Splošno
   performanceOver: Nad pričakovanji
   performanceUnder: Pod pričakovanji
+  partlyFilled: Delno točenje, upošteva se pri naslednjem polnem
+  measuringStarts: Merjenje se začne tu
+  tooLittleToCompare: Premalo goriva za primerjavo
   performance:
     overperforming: Nad pričakovanji
     underperforming: Pod pričakovanji
@@ -391,16 +394,14 @@ body:
     upcoming: Naslednji servisni dogodki, urejeni po nujnosti, z datumom ali kilometrino zapadlosti.
     alerts: Najprej izpostavljena zapadla opravila in nezanesljiva statistika točenj.
     serviceIntervals: Trenutni servisni intervali z zgodovino iz zadnjih zabeleženih servisov.
-    refueling: Zgodovina točenj z izračuni, ki ignorirajo drobna ali delna točenja.
+    refueling: Zgodovina točenj. Poraba se meri od enega polnega rezervoarja do naslednjega.
     maintenance: Zgodovina delavnice, porabljen čas in stroški za ta motor.
     sidebar: Dodajte točenje, servis ali skočite neposredno na servisni plan.
     noAlerts: Ni aktivnih opozoril. Motor je trenutno v planu.
     noUpcomingEvents: Za ta motor ni nastavljenih servisnih intervalov.
     usingPurchaseBaseline: Če opravilo še ni bilo zabeleženo, se kot izhodišče uporabi datum ali kilometrina nakupa.
-    refuelingThreshold: Povprečja goriva ignorirajo delna ali zelo majhna točenja pod %threshold% l.
-    refuelingPending: Za zanesljivo statistiko potrebujete polno točenje vsaj %threshold% l.
+    refuelingPending: Poraba se izpiše, ko rezervoar dvakrat natočite do vrha in vmes ne izpustite nobenega točenja.
     refuelingSingleSample: Povprečja goriva trenutno temeljijo le na enem ustreznem polnem točenju.
-    refuelingFiltered: "Iz povprečij goriva je bilo izločenih %count% majhnih ali delnih točenj."
     noPartStats: Podatki za statistiko delov še niso na voljo.
     noPartHistory: Za ta del še ni zabeleženih servisnih vnosov.
   servicePlan:
@@ -567,7 +568,7 @@ help:
  refuelingOdometerMinimum: Najmanjši števec za ta vnos
  refuelingOdometerValid: Števec je v veljavnem območju. Najmanj pričakovana vrednost
  refuelingOdometerTooLow: Števec je prenizek za ta motor. Najmanj pričakovana vrednost
- refuelingTankFull: Pustite označeno pri polnem točenju, da ostane statistika porabe zanesljiva.
+ refuelingTankFull: Odznačite, če niste natočili do vrha. Litri se potem upoštevajo skupaj z naslednjim polnim rezervoarjem.
  refuelingContinuum: Pustite kontinuiteto vključeno, ko točenje neposredno sledi prejšnjemu vnosu.
  bike:
    model: Model določa servisni plan. Pustite prazno pri vozilu, za katero vodite samo evidenco goriva.

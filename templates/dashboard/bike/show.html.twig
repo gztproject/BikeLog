@@ -253,7 +253,7 @@
                                 <strong>{{ 'title.refueling'|trans }}</strong>
                                 <span class="status-pill status-pill--info">{{ 'status.warning'|trans }}</span>
                             </div>
-                            <div class="service-event-list__meta">{{ 'body.bikeShow.refuelingPending'|trans({'%threshold%': refuelingStats.minimumFuelQuantity|number_format(2)}) }}</div>
+                            <div class="service-event-list__meta">{{ 'body.bikeShow.refuelingPending'|trans }}</div>
                         </li>
                     {% elseif refuelingStats.qualifiedRefuelings == 1 %}
                         <li class="service-event-list__item service-event-list__item--info">
@@ -386,7 +386,7 @@
         {% if totalAlertCount > 0 %}
             {{ totalAlertCount|number_format }} {{ 'label.alertsOpen'|trans }}
         {% elseif refuelingStats.qualifiedRefuelings == 0 %}
-            {{ 'body.bikeShow.refuelingPending'|trans({'%threshold%': refuelingStats.minimumFuelQuantity|number_format(2)}) }}
+            {{ 'body.bikeShow.refuelingPending'|trans }}
         {% elseif refuelingStats.qualifiedRefuelings == 1 %}
             {{ 'body.bikeShow.refuelingSingleSample'|trans }}
         {% elseif hasFuelAlerts %}

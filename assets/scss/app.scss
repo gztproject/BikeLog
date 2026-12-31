@@ -36,6 +36,8 @@ $web-font-path: 'data:text/css;base64,';
     --theme-accent-soft: rgba(249, 115, 22, 0.12);
     --theme-success: #0b6e4f;
     --theme-success-soft: rgba(11, 110, 79, 0.1);
+    --theme-danger: #b42318;
+    --theme-danger-soft: rgba(248, 113, 113, 0.14);
     --theme-hover: rgba(16, 42, 67, 0.06);
     --theme-shadow: 0 20px 48px rgba(15, 23, 42, 0.08);
     --theme-shadow-soft: 0 12px 30px rgba(15, 23, 42, 0.18);
@@ -64,6 +66,8 @@ $web-font-path: 'data:text/css;base64,';
     --theme-accent-soft: rgba(245, 158, 11, 0.14);
     --theme-success: #3ecf8e;
     --theme-success-soft: rgba(62, 207, 142, 0.12);
+    --theme-danger: #ff9b8f;
+    --theme-danger-soft: rgba(248, 113, 113, 0.14);
     --theme-hover: rgba(159, 179, 200, 0.12);
     --theme-shadow: 0 24px 60px rgba(2, 6, 23, 0.4);
     --theme-shadow-soft: 0 16px 40px rgba(2, 6, 23, 0.45);
@@ -822,11 +826,11 @@ nav.dev {
 }
 
 .location-status.status-ready {
-    color: #0b6e4f;
+    color: var(--theme-success);
 }
 
 .location-status.status-error {
-    color: #b42318;
+    color: var(--theme-danger);
 }
 
 .refueling-mileage-assistant {
@@ -1222,8 +1226,8 @@ nav.dev {
 }
 
 .status-pill--overdue {
-    color: #b42318;
-    background: rgba(248, 113, 113, 0.14);
+    color: var(--theme-danger);
+    background: var(--theme-danger-soft);
 }
 
 .service-interval-table__task {

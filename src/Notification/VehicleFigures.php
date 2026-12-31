@@ -17,7 +17,7 @@ final class VehicleFigures
      * @param float $fuel litres
      * @param float $fuelCost
      * @param int $refuelings
-     * @param float|null $consumption l/100 km; null when the period has no refuelling to tell it from
+     * @param float|null $consumption l/100 km; null when no full tank in the period tells it
      * @param float $maintenanceCost
      * @param int $maintenances
      * @param float $otherCost what the reminders marked done in the period cost
