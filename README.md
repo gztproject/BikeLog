@@ -43,3 +43,13 @@ The home page and each vehicle's page show one list of what is due: the tasks of
 Production installs should be git clones with `origin` reaching GitHub. Tagging a SemVer release (`X.Y.Z` or `X.Y.Z-rc.N`) runs CI and creates a GitHub Release. Admins can check and apply updates from **Administrator → Updates**, which force-checkouts the selected tag, reinstalls PHP/JS dependencies, runs migrations, and clears the cache via `Update.sh`. The web user needs `git`, `php`, `composer`, `npm`, and `node` on `PATH`.
 
 Keep production settings in `.env.local` (untracked). A force-checkout resets tracked files such as `.env`.
+
+A failed update leaves the server on the release it was running:
+
+- Only one update runs at a time, whether it was started from the page or from a shell.
+- Before any file changes, `Update.sh` checks that the server can run the release: PHP version and extensions, and a Composer dry run. A failed check changes nothing.
+- The database is dumped to `var/update-backups/` first when `mariadb-dump`, `mysqldump` or `pg_dump` is installed for the configured database. The files are readable by the web user only and the newest three are kept. Without a dump tool the update says so and carries on; a dump that fails stops the update before it starts (`UPDATE_WITHOUT_DB_BACKUP=1 bash Update.sh` skips the dump).
+- If a step after the checkout fails, the previous commit, `vendor/`, `public/build/`, `public/bundles/` and `.env.local.php` are put back. Migrations that already ran are not reverted and the database is not restored; the output names them and the dump.
+- The output is also written to `var/log/update.log`, and the update carries on when the page or terminal that started it goes away.
+
+The update that first brings these checks to a server is still run by the `Update.sh` of the release installed before it.

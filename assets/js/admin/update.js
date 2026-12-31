@@ -1,4 +1,13 @@
-const STEPS = ['requirements', 'fetch', 'checkout', 'composer', 'frontend', 'migrate', 'cache'];
+const {
+    describeBrokenStream,
+    describeFailure,
+    describeStartError,
+    describeSuccess,
+    failureLevel,
+    fill,
+} = require('./updateResult');
+
+const STEPS = ['requirements', 'fetch', 'preflight', 'backup', 'checkout', 'composer', 'frontend', 'migrate', 'cache'];
 
 const $panel = $('#admin-update-panel');
 const statusUrl = $panel.data('status-url');
@@ -10,11 +19,32 @@ const startFailed = $panel.data('start-failed');
 const upToDate = $panel.data('up-to-date');
 const noneLabel = $panel.data('none');
 const availableTemplate = $panel.data('available');
+const confirmTemplate = $panel.data('confirm');
+const rollingBack = $panel.data('rolling-back');
+// The words for every way a run can end.
+const TEXTS = {
+    startFailed,
+    startFailedStatus: $panel.data('start-failed-status'),
+    startFailedHint: $panel.data('start-failed-hint'),
+    startFailedForbidden: $panel.data('start-failed-forbidden'),
+    alreadyRunning: $panel.data('already-running'),
+    connectionLost: $panel.data('connection-lost'),
+    updated: $panel.data('result-updated'),
+    unchanged: $panel.data('result-unchanged'),
+    rolledBack: $panel.data('result-rolled-back'),
+    rollbackFailed: $panel.data('result-rollback-failed'),
+    migrations: $panel.data('result-migrations'),
+    backup: $panel.data('result-backup'),
+    noBackup: $panel.data('result-no-backup'),
+};
 
 let running = false;
 let outcome = 'idle';
 let canStart = false;
 let currentStep = null;
+// The release the page offers, and the one that was running when the update started.
+let targetVersion = '';
+let installedVersion = '';
 
 const $channelButtons = $panel.find('.js-update-channel');
 const $channelWarning = $panel.find('.js-update-channel-warning');
@@ -37,6 +67,7 @@ const $progressValue = $panel.find('.js-update-progress-value');
 const $progressBar = $panel.find('.js-update-progress-bar');
 const $progressLabel = $panel.find('.js-update-progress-label');
 const $runningNotice = $panel.find('.js-update-running-notice');
+const $result = $panel.find('.js-update-result');
 const $log = $panel.find('.js-update-log');
 const $reloadButton = $panel.find('.js-update-reload');
 const $retryButton = $panel.find('.js-update-retry');
@@ -106,6 +137,8 @@ function render(data) {
     $notes.html(data.notesHtml || '');
 
     const available = Boolean(data.updateAvailable);
+    targetVersion = available ? String(data.latestVersion || '') : '';
+    installedVersion = String(data.currentVersion || '');
     canStart = available && Boolean(data.canUpdate);
     $discardWarning.prop('hidden', !available);
     $targetWarning.prop('hidden', !(available && data.prerelease));
@@ -152,7 +185,7 @@ function setProgress(progress, message) {
     const text = `${value}%`;
     $progressValue.text(text);
     $progressBar.css('width', text).text(text).attr('aria-valuenow', String(value));
-    $progressLabel.text(message || '');
+    $progressLabel.text(message || '').prop('hidden', !message);
 }
 
 function markStep(step, failed = false) {
@@ -188,8 +221,9 @@ function markStep(step, failed = false) {
 function resetProgress() {
     currentStep = null;
     $panel.find('[data-step]').attr('data-state', 'pending');
-    $progressBar.addClass('progress-bar-animated progress-bar-striped').removeClass('bg-danger bg-success');
+    $progressBar.addClass('progress-bar-animated progress-bar-striped').removeClass('bg-danger bg-success bg-warning');
     $runningNotice.prop('hidden', false);
+    $result.prop('hidden', true).empty();
     setProgress(0, '');
 }
 
@@ -198,37 +232,80 @@ function appendLog(message) {
     $log.scrollTop($log[0].scrollHeight);
 }
 
+// The outcome in words, above the steps: one paragraph per line.
+function showResult(lines, level) {
+    const paragraphs = lines
+        .filter((line) => line && String(line).trim() !== '')
+        .map((line) => $('<p>').text(line));
+
+    $result
+        .empty()
+        .append(paragraphs)
+        .removeClass('alert-danger alert-warning alert-success')
+        .addClass(`alert-${level}`)
+        .prop('hidden', paragraphs.length === 0);
+}
+
 function fail(message) {
     outcome = 'failed';
     markStep(currentStep, true);
     appendLog(message);
-    $progressBar.removeClass('progress-bar-animated').addClass('bg-danger');
+    showResult(String(message).split('\n'), 'danger');
+    $progressBar.removeClass('progress-bar-animated bg-warning').addClass('bg-danger');
     $runningNotice.prop('hidden', true);
+}
+
+function stepLabel(step) {
+    const $item = step ? $panel.find('[data-step]').filter((index, item) => $(item).data('step') === step) : $();
+    return $item.length ? $item.first().text().trim() : '';
 }
 
 function handleEvent(event) {
     switch (event.type) {
     case 'meta':
+        installedVersion = event.currentVersion || installedVersion;
         appendLog(`Updating from ${event.currentVersion} to ${event.targetVersion}.`);
         break;
     case 'progress':
+        if (event.step === 'rollback') {
+            // A step failed and the script is restoring the previous release:
+            // keep that step marked, the bar turns to a warning.
+            markStep(currentStep, true);
+            $progressBar.addClass('bg-warning');
+            setProgress(event.progress, rollingBack || event.message);
+            appendLog(event.message);
+            break;
+        }
         markStep(event.step);
         setProgress(event.progress, event.message);
         break;
     case 'output':
         appendLog(event.channel === 'stderr' ? `[stderr] ${event.message}` : event.message);
         break;
-    case 'complete':
+    case 'complete': {
         outcome = 'success';
         markStep('done');
-        setProgress(100, event.message);
-        $progressBar.removeClass('progress-bar-animated').addClass('bg-success');
+        // The words are in the result box.
+        setProgress(100, '');
+        $progressBar.removeClass('progress-bar-animated bg-warning').addClass('bg-success');
         $runningNotice.prop('hidden', true);
+        showResult(describeSuccess(event, TEXTS, targetVersion), 'success');
         break;
-    case 'failed':
+    }
+    case 'failed': {
+        const lines = describeFailure(event, TEXTS, installedVersion, stepLabel);
+        if (event.step) {
+            currentStep = event.step;
+        }
         fail(event.message || startFailed);
-        setProgress(event.progress, event.message);
+        // The words are in the result box; the line under the bar would only
+        // repeat them.
+        setProgress(event.progress, '');
+        if (lines.length > 0) {
+            showResult(lines, failureLevel(event));
+        }
         break;
+    }
     default:
         appendLog(JSON.stringify(event));
         break;
@@ -257,7 +334,13 @@ async function stream() {
     });
 
     if (!response.ok) {
-        throw new Error(startFailed);
+        throw new Error(describeStartError(response.status, TEXTS));
+    }
+
+    if (response.redirected || !(response.headers.get('Content-Type') || '').includes('ndjson')) {
+        // Not the update stream: most likely the login page after the session
+        // ended.
+        throw new Error([startFailed, TEXTS.startFailedForbidden].filter(Boolean).join('\n'));
     }
 
     if (!response.body || typeof response.body.getReader !== 'function') {
@@ -290,6 +373,10 @@ async function start() {
         return;
     }
 
+    if (confirmTemplate && !window.confirm(fill(confirmTemplate, { __VERSION__: targetVersion }))) {
+        return;
+    }
+
     running = true;
     outcome = 'running';
     lock(true);
@@ -301,8 +388,13 @@ async function start() {
 
     try {
         await stream();
+        if (outcome === 'running') {
+            // The response ended without a final event: the web server or PHP
+            // worker was restarted mid-update, or the connection dropped.
+            fail(TEXTS.connectionLost || startFailed);
+        }
     } catch (error) {
-        fail(error.message || startFailed);
+        fail(describeBrokenStream(error, outcome === 'running' && $log.text() !== '', TEXTS));
     } finally {
         running = false;
         lock(false);

@@ -4,12 +4,16 @@ namespace App\Tests\Controller;
 
 use App\Entity\User\CreateUserCommand;
 use App\Entity\User\User;
+use App\Update\UpdateRunner;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Process\Process;
+use Symfony\Contracts\Cache\CacheInterface;
 
 class UpdatePageTest extends WebTestCase
 {
@@ -79,6 +83,46 @@ class UpdatePageTest extends WebTestCase
         $this->assertSelectorExists('.js-update-badge');
     }
 
+    public function testThePageCanSayHowAnUpdateEnded(): void
+    {
+        $this->client->loginUser($this->createUser('update-admin-result', true));
+
+        $crawler = $this->client->request('GET', '/admin/update');
+
+        $this->assertResponseIsSuccessful();
+        self::assertSame(
+            ['requirements', 'fetch', 'preflight', 'backup', 'checkout', 'composer', 'frontend', 'migrate', 'cache'],
+            $crawler->filter('.update-steps [data-step]')->each(static fn ($item): string => (string) $item->attr('data-step')),
+            'The steps in the order Update.sh reports them.',
+        );
+        $this->assertSelectorExists('.js-update-result[hidden]');
+
+        $panel = $crawler->filter('#admin-update-panel');
+        foreach ([
+            'data-start-failed-status' => '__STATUS__',
+            'data-start-failed-hint' => 'Update.sh',
+            'data-start-failed-forbidden' => null,
+            'data-already-running' => null,
+            'data-connection-lost' => 'var/log/update.log',
+            'data-confirm' => '__VERSION__',
+            'data-rolling-back' => null,
+            'data-result-updated' => '__VERSION__',
+            'data-result-unchanged' => '__VERSION__',
+            'data-result-rolled-back' => '__STEP__',
+            'data-result-rollback-failed' => '__STEP__',
+            'data-result-migrations' => null,
+            'data-result-backup' => 'var/update-backups',
+            'data-result-no-backup' => null,
+        ] as $attribute => $expected) {
+            $text = (string) $panel->attr($attribute);
+            self::assertNotSame('', $text, $attribute);
+            self::assertDoesNotMatchRegularExpression('/^update\.[A-Za-z.]+$/', $text, $attribute.' is not translated.');
+            if (null !== $expected) {
+                self::assertStringContainsString($expected, $text, $attribute);
+            }
+        }
+    }
+
     public function testUserCannotOpenThePageOrChangeTheChannel(): void
     {
         $this->client->loginUser($this->createUser('update-user', false));
@@ -128,6 +172,11 @@ class UpdatePageTest extends WebTestCase
 
     public function testUpdateCannotStartOutsideProductionOrWithoutAToken(): void
     {
+        // The real decision on where updates may run, with nothing behind it:
+        // if that decision ever goes wrong, this test must fail, not update
+        // the checkout it runs in or ask GitHub for a release.
+        $runner = $this->useRunnerThatCannotStart();
+        $this->offerRelease('99.0.0');
         $this->client->loginUser($this->createUser('update-admin-run', true));
 
         $this->client->request('POST', '/admin/update');
@@ -139,6 +188,136 @@ class UpdatePageTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(400);
         $this->assertStringContainsString('prod', (string) $this->client->getResponse()->getContent());
+        self::assertSame([], $runner->started);
+    }
+
+    public function testASecondUpdateIsAnsweredWithConflictWhileOneIsRunning(): void
+    {
+        $runner = $this->useRunnerThatStartsNothing();
+        $this->offerRelease('99.0.0');
+        $this->client->loginUser($this->createUser('update-admin-conflict', true));
+        $token = $this->token();
+
+        $running = static::getContainer()->get(LockFactory::class)->createLock('admin-update', null);
+        self::assertTrue($running->acquire());
+        try {
+            $this->client->request('POST', '/admin/update', ['token' => $token]);
+        } finally {
+            $running->release();
+        }
+
+        $this->assertResponseStatusCodeSame(409);
+        self::assertSame(['error' => 'running'], json_decode((string) $this->client->getResponse()->getContent(), true));
+        self::assertSame([], $runner->started, 'Nothing was started while the lock was held.');
+    }
+
+    public function testTheLockIsGivenBackWhenThereIsNothingToInstall(): void
+    {
+        $this->useRunnerThatStartsNothing();
+        $this->offerRelease(null);
+        $this->client->loginUser($this->createUser('update-admin-nothing', true));
+        $token = $this->token();
+
+        // Twice: the first refusal must not leave the lock behind.
+        foreach ([1, 2] as $attempt) {
+            $this->client->request('POST', '/admin/update', ['token' => $token]);
+
+            $this->assertResponseStatusCodeSame(400, 'Attempt '.$attempt);
+            $this->assertStringContainsString('must be newer', (string) $this->client->getResponse()->getContent());
+        }
+    }
+
+    public function testTheLockIsGivenBackWhenTheUpdateCannotBeStarted(): void
+    {
+        $runner = $this->useRunnerThatStartsNothing();
+        $this->offerRelease('99.0.0');
+        $this->client->loginUser($this->createUser('update-admin-broken', true));
+        $token = $this->token();
+        $this->client->catchExceptions(true);
+
+        foreach ([1, 2] as $attempt) {
+            $this->client->request('POST', '/admin/update', ['token' => $token]);
+
+            $this->assertResponseStatusCodeSame(500, 'Attempt '.$attempt);
+        }
+
+        self::assertSame(['99.0.0', '99.0.0'], $runner->started, 'Both attempts got past the lock, for the offered release.');
+    }
+
+    /**
+     * Lets the test environment get as far as starting an update, and records
+     * instead of starting one. The same kernel then has to serve every request
+     * of the test.
+     */
+    private function useRunnerThatStartsNothing(): UpdateRunner
+    {
+        $runner = new class extends UpdateRunner {
+            /** @var list<string> */
+            public array $started = [];
+
+            public function __construct()
+            {
+            }
+
+            public function isAllowed(): bool
+            {
+                return true;
+            }
+
+            public function createProcess(string $version): Process
+            {
+                $this->started[] = $version;
+
+                throw new \LogicException('A test never starts Update.sh.');
+            }
+        };
+
+        $this->client->disableReboot();
+        static::getContainer()->set(UpdateRunner::class, $runner);
+
+        return $runner;
+    }
+
+    /**
+     * The runner as the application builds it, deciding by the environment
+     * the test runs in, except that it has no script to start.
+     */
+    private function useRunnerThatCannotStart(): UpdateRunner
+    {
+        $environment = (string) static::getContainer()->getParameter('kernel.environment');
+        $runner = new class($environment, sys_get_temp_dir().'/bikelog-no-such-install') extends UpdateRunner {
+            /** @var list<string> */
+            public array $started = [];
+
+            public function createProcess(string $version): Process
+            {
+                $this->started[] = $version;
+
+                throw new \LogicException('A test never starts Update.sh.');
+            }
+        };
+
+        $this->client->disableReboot();
+        static::getContainer()->set(UpdateRunner::class, $runner);
+
+        return $runner;
+    }
+
+    /**
+     * What the release check answers, so the test never asks GitHub.
+     */
+    private function offerRelease(?string $version): void
+    {
+        /** @var CacheInterface $cache */
+        $cache = static::getContainer()->get('cache.app');
+        $release = null === $version
+            ? ['empty' => true]
+            : ['version' => $version, 'url' => 'https://github.com/gztproject/BikeLog/releases/tag/'.$version, 'notes' => '', 'prerelease' => false];
+
+        foreach (['stable', 'prerelease'] as $channel) {
+            $cache->delete('app.update.release.'.$channel);
+            $cache->get('app.update.release.'.$channel, static fn (): array => $release);
+        }
     }
 
     private function token(): string

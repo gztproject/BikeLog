@@ -6,21 +6,20 @@ use App\Update\ReleaseChecker;
 use App\Update\UpdateChannel;
 use App\Update\UpdateChannelStore;
 use App\Update\UpdatePolicy;
+use App\Update\UpdateRunner;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\Process\Process;
+use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_ADMIN')]
 class UpdateController extends AbstractController
 {
-    private const PROGRESS_PREFIX = '__BL_PROGRESS__|';
-
     #[Route(path: '/admin/update', methods: ['GET'], name: 'admin_update')]
     public function index(): Response
     {
@@ -49,70 +48,42 @@ class UpdateController extends AbstractController
     }
 
     #[Route(path: '/admin/update', methods: ['POST'], name: 'admin_update_run')]
-    public function run(Request $request, ReleaseChecker $checker, UpdatePolicy $policy): StreamedResponse
+    public function run(Request $request, ReleaseChecker $checker, UpdatePolicy $policy, UpdateRunner $runner, LockFactory $locks): Response
     {
         $this->assertCsrf($request);
 
-        if ('prod' !== $this->getParameter('kernel.environment')) {
+        if (!$runner->isAllowed()) {
             throw new BadRequestHttpException('Updates can only run in the prod environment.');
         }
 
-        $status = $checker->status(false);
-        $version = $policy->versionToInstall($status);
-        $currentVersion = $status->currentVersion;
-        $process = $this->createUpdateProcess($version);
+        // A second click, a second tab or a second administrator must not start
+        // another Update.sh while one is checking out and installing. Update.sh
+        // holds a lock of its own as well, which also covers a run from a shell.
+        $lock = $locks->createLock('admin-update', null);
+        if (!$lock->acquire()) {
+            return $this->json(['error' => 'running'], Response::HTTP_CONFLICT);
+        }
 
-        $response = new StreamedResponse(function () use ($process, $version, $currentVersion): void {
-            $this->prepareStream();
+        try {
+            $status = $checker->status(false);
+            $version = $policy->versionToInstall($status);
+            $currentVersion = $status->currentVersion;
+            $process = $runner->createProcess($version);
+        } catch (\Throwable $exception) {
+            $lock->release();
 
-            $emit = function (array $payload): void {
-                $this->emitStreamEvent($payload);
-            };
+            throw $exception;
+        }
 
-            $emit([
-                'type' => 'meta',
-                'currentVersion' => $currentVersion,
-                'targetVersion' => $version,
-            ]);
-
-            $buffers = [
-                Process::OUT => '',
-                Process::ERR => '',
-            ];
-
-            $process->run(function (string $type, string $chunk) use (&$buffers, $emit): void {
-                $buffers[$type] .= $chunk;
-
-                while (false !== ($position = strpos($buffers[$type], "\n"))) {
-                    $line = rtrim(substr($buffers[$type], 0, $position), "\r");
-                    $buffers[$type] = substr($buffers[$type], $position + 1);
-                    $this->streamProcessLine($line, $type, $emit);
-                }
-            });
-
-            foreach ($buffers as $type => $buffer) {
-                $line = trim($buffer);
-                if ('' !== $line) {
-                    $this->streamProcessLine($line, $type, $emit);
-                }
+        $response = new StreamedResponse(function () use ($runner, $process, $version, $currentVersion, $lock): void {
+            try {
+                $this->prepareStream();
+                $runner->stream($process, $currentVersion, $version, function (array $event): void {
+                    $this->emitStreamEvent($event);
+                });
+            } finally {
+                $lock->release();
             }
-
-            if ($process->isSuccessful()) {
-                $emit([
-                    'type' => 'complete',
-                    'progress' => 100,
-                    'step' => 'done',
-                    'message' => 'Update completed.',
-                ]);
-
-                return;
-            }
-
-            $emit([
-                'type' => 'failed',
-                'progress' => 100,
-                'message' => sprintf('Update failed with exit code %s.', $process->getExitCode() ?? 'unknown'),
-            ]);
         });
 
         $response->headers->set('Content-Type', 'application/x-ndjson; charset=utf-8');
@@ -129,18 +100,6 @@ class UpdateController extends AbstractController
         }
     }
 
-    private function createUpdateProcess(string $version): Process
-    {
-        $projectDir = (string) $this->getParameter('kernel.project_dir');
-        $process = new Process(
-            ['bash', $projectDir.'/Update.sh', '-v', $version],
-            $projectDir
-        );
-        $process->setTimeout(null);
-
-        return $process;
-    }
-
     private function prepareStream(): void
     {
         ignore_user_abort(true);
@@ -152,33 +111,6 @@ class UpdateController extends AbstractController
         while (ob_get_level() > 0) {
             @ob_end_flush();
         }
-    }
-
-    private function streamProcessLine(string $line, string $channel, callable $emit): void
-    {
-        if ('' === trim($line)) {
-            return;
-        }
-
-        if (str_starts_with($line, self::PROGRESS_PREFIX)) {
-            $parts = explode('|', $line, 4);
-            if (4 === count($parts) && is_numeric($parts[1])) {
-                $emit([
-                    'type' => 'progress',
-                    'progress' => max(0, min(100, (int) $parts[1])),
-                    'step' => $parts[2],
-                    'message' => $parts[3],
-                ]);
-
-                return;
-            }
-        }
-
-        $emit([
-            'type' => 'output',
-            'channel' => Process::ERR === $channel ? 'stderr' : 'stdout',
-            'message' => $line,
-        ]);
     }
 
     private function emitStreamEvent(array $payload): void

@@ -15,6 +15,20 @@
 	data-up-to-date="{{ 'update.upToDate'|trans }}"
 	data-none="{{ 'update.none'|trans }}"
 	data-available="{{ 'update.available'|trans({'%version%': '__VERSION__'}) }}"
+	data-start-failed-status="{{ 'update.startFailedStatus'|trans({'%status%': '__STATUS__'}) }}"
+	data-start-failed-hint="{{ 'update.startFailedHint'|trans }}"
+	data-start-failed-forbidden="{{ 'update.startFailedForbidden'|trans }}"
+	data-already-running="{{ 'update.alreadyRunning'|trans }}"
+	data-connection-lost="{{ 'update.connectionLost'|trans }}"
+	data-confirm="{{ 'update.confirm'|trans({'%version%': '__VERSION__'}) }}"
+	data-rolling-back="{{ 'update.rollingBack'|trans }}"
+	data-result-updated="{{ 'update.result.updated'|trans({'%version%': '__VERSION__'}) }}"
+	data-result-unchanged="{{ 'update.result.unchanged'|trans({'%version%': '__VERSION__'}) }}"
+	data-result-rolled-back="{{ 'update.result.rolledBack'|trans({'%step%': '__STEP__', '%version%': '__VERSION__'}) }}"
+	data-result-rollback-failed="{{ 'update.result.rollbackFailed'|trans({'%step%': '__STEP__'}) }}"
+	data-result-migrations="{{ 'update.result.migrations'|trans }}"
+	data-result-backup="{{ 'update.result.backup'|trans }}"
+	data-result-no-backup="{{ 'update.result.noBackup'|trans }}"
 >
 	<h1 class="page-shell__title">
 		{{ 'title.update'|trans }}
@@ -88,9 +102,12 @@
 		</div>
 		<p class="js-update-progress-label"></p>
 		<p class="js-update-running-notice">{{ 'update.running'|trans }}</p>
+		<div class="alert update-result js-update-result" role="alert" hidden></div>
 		<ol class="update-steps">
 			<li data-step="requirements" data-state="pending">{{ 'update.step.requirements'|trans }}</li>
 			<li data-step="fetch" data-state="pending">{{ 'update.step.fetch'|trans }}</li>
+			<li data-step="preflight" data-state="pending">{{ 'update.step.preflight'|trans }}</li>
+			<li data-step="backup" data-state="pending">{{ 'update.step.backup'|trans }}</li>
 			<li data-step="checkout" data-state="pending">{{ 'update.step.checkout'|trans }}</li>
 			<li data-step="composer" data-state="pending">{{ 'update.step.composer'|trans }}</li>
 			<li data-step="frontend" data-state="pending">{{ 'update.step.frontend'|trans }}</li>

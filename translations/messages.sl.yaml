@@ -306,9 +306,26 @@ update:
   prodOnly: Posodobitve je mogoče zagnati samo v produkciji.
   reload: Naloži novo različico
   retry: Poskusi znova
+  startFailedStatus: "Posodobitve ni bilo mogoče začeti: strežnik je odgovoril s HTTP %status%."
+  startFailedHint: "Namestitev je morda nepopolna, na primer po prekinjeni posodobitvi. Posodobitev dokončajte na strežniku v ukazni lupini: sudo -u www-data -H bash Update.sh"
+  startFailedForbidden: Seja se je morda iztekla. Znova naložite stran, se prijavite in poskusite znova.
+  alreadyRunning: Druga posodobitev že poteka. Počakajte, da se konča, in nato preverite znova.
+  connectionLost: Povezava s strežnikom se je prekinila, preden je posodobitev sporočila rezultat. Posodobitev morda še poteka; njen izpis se nadaljuje v var/log/update.log na strežniku. Čez minuto znova naložite stran in preverite, katera različica je nameščena.
+  confirm: "Namestim različico %version% zdaj? Med posodobitvijo BikeLog ni na voljo."
+  rollingBack: Korak ni uspel. Vračam nameščeno različico…
+  result:
+    updated: "BikeLog je posodobljen na različico %version%."
+    unchanged: "Posodobitev se ni začela in nič ni bilo spremenjeno. BikeLog še vedno teče v različici %version%."
+    rolledBack: "Posodobitev ni uspela pri koraku »%step%« in je bila razveljavljena. BikeLog znova teče v različici %version%."
+    rollbackFailed: "Posodobitev ni uspela pri koraku »%step%«, razveljavitve pa ni bilo mogoče dokončati. Namestitev je morda nepopolna. Popravite jo na strežniku v ukazni lupini z Update.sh; v dnevniku piše, kaj je še treba narediti."
+    migrations: Migracije podatkovne baze nove različice so se morda že izvedle. Niso bile razveljavljene in baza ni bila obnovljena, zato se morda ne ujema več z nameščeno različico.
+    backup: Varnostna kopija podatkovne baze izpred posodobitve je na strežniku v var/update-backups.
+    noBackup: Pred posodobitvijo ni bila narejena varnostna kopija podatkovne baze.
   step:
     requirements: Preveri zahteve
     fetch: Prenesi oznake
+    preflight: Preveri, ali strežnik lahko poganja izdajo
+    backup: Naredi varnostno kopijo podatkovne baze
     checkout: Preklopi na izdajo
     composer: Namesti PHP odvisnosti
     frontend: Zgradi vmesnik
