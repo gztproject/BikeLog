@@ -1,58 +1,43 @@
 {% extends 'dashboard/layout.html.twig' %}
 
 {% block body_id 'reminder_done' %}
+{% block body_class 'has-action' %}
 
 {% block main %}
-<section class="page-shell reminder-page">
-    <div class="dashboard-page__header">
+<div class="reminder-page">
+{{ form_start(form, {attr: {class: 'entry', autocomplete: 'off', 'data-vehicle': reminder.bike.colour}}) }}
+    {{ include('form/_head.html.twig', {title: reminder.title, vehicle: reminder.bike.name, back_url: path('reminder_index')}, with_context = false) }}
+    {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
+
+    <div class="columns columns--even">
         <div>
-            <span class="dashboard-page__eyebrow">{{ reminder.bike.name }}</span>
-            <h1 class="page-shell__title">{{ reminder.title }} · {{ 'title.reminderDone'|trans }}</h1>
-            <p class="dashboard-page__intro">
-                {% if reminder.repeatMonths %}
-                    {{ 'body.reminder.doneRepeating'|trans }}
-                {% else %}
-                    {{ 'body.reminder.doneOnce'|trans }}
-                {% endif %}
-            </p>
+            <div class="list-head">
+                <h2>{{ 'title.reminderDone'|trans }}</h2>
+                {{ include('due/_plate.html.twig', {item: item}, with_context = false) }}
+            </div>
+            <div class="fields">
+                {{ form_row(form.date) }}
+                {{ form_row(form.odometer, {unit: 'km'}) }}
+                {{ form_row(form.cost, {wide: true, unit: '€'}) }}
+                {{ form_row(form.notes, {wide: true}) }}
+            </div>
         </div>
-        <div class="dashboard-page__header-actions">
-            <a href="{{ path('reminder_index') }}" class="btn btn-outline-secondary">
-                <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'title.reminders'|trans }}
-            </a>
+        <div>
+            <div class="list-head">
+                <h2>{{ 'title.nextTime'|trans }}</h2>
+            </div>
+            <div class="fields">
+                {{ form_row(form.nextDueDate) }}
+                {{ form_row(form.nextDueOdometer, {unit: 'km'}) }}
+            </div>
+            <p class="fine-print">{{ (reminder.repeatMonths ? 'body.reminder.doneRepeating' : 'body.reminder.doneOnce')|trans }}</p>
+            <div class="entry__save">
+                <button type="submit" class="btn btn-vehicle">{{ 'action.markDone'|trans }}</button>
+            </div>
         </div>
     </div>
-
-    <section class="inventory-panel">
-        <div class="form-section">
-            <p class="text-muted">
-                {% if reminder.dueDate %}{{ 'label.dueOn'|trans }} {{ reminder.dueDate|date }}{% endif %}
-                {% if reminder.dueDate and reminder.dueOdometer is not null %} · {% endif %}
-                {% if reminder.dueOdometer is not null %}{{ 'label.dueAt'|trans }} {{ reminder.dueOdometer|number_format }} km{% endif %}
-                {% if item %}<span class="status-pill status-pill--{{ item.status }}">{{ ('status.' ~ item.status)|trans }}</span>{% endif %}
-            </p>
-            {{ form_start(form, {'attr': {'class': 'service-plan-form reminder-form'}}) }}
-            {{ form_errors(form) }}
-            <div class="form-row">
-                <div class="col-md-4">{{ form_row(form.date) }}</div>
-                <div class="col-md-4">{{ form_row(form.cost) }}</div>
-                <div class="col-md-4">{{ form_row(form.odometer) }}</div>
-            </div>
-            {{ form_row(form.notes) }}
-            <div class="form-row">
-                <div class="col-md-4">{{ form_row(form.nextDueDate) }}</div>
-                <div class="col-md-4">{{ form_row(form.nextDueOdometer) }}</div>
-            </div>
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fa fa-check" aria-hidden="true"></i> {{ 'action.markDone'|trans }}
-                </button>
-                <a href="{{ path('reminder_index') }}" class="btn btn-link">{{ 'action.cancel'|trans }}</a>
-            </div>
-            {{ form_end(form) }}
-        </div>
-    </section>
-</section>
+{{ form_end(form) }}
+</div>
 {% endblock %}
 
 {% block javascripts %}

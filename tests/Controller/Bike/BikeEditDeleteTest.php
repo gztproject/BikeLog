@@ -101,6 +101,18 @@ class BikeEditDeleteTest extends CatalogueWebTestCase
         self::assertSame('Tracer', $this->reload(Bike::class, $bike)->getNickname());
     }
 
+    public function testTheModelIsEnoughOfAName(): void
+    {
+        $bike = $this->addBike('rider', $this->addModel('Tracer 700', 'Yamaha'), 'My Tracer');
+        $rider = $this->browserInEnglish('rider');
+
+        $crawler = $rider->request('GET', '/dashboard/bike/'.$bike->getId().'/edit');
+        self::assertNull($crawler->filter('#bike_nickname')->attr('required'), 'the browser lets it be left empty');
+        $this->correct($rider, $bike, ['bike[nickname]' => '']);
+        self::assertSame(['Vehicle updated.'], $this->flashes($rider));
+        self::assertSame('Tracer 700', $this->reload(Bike::class, $bike)->getName());
+    }
+
     public function testThePictureStaysUnlessANewOneIsSent(): void
     {
         $bike = $this->addBike('rider', null, 'Tracer');
@@ -144,11 +156,11 @@ class BikeEditDeleteTest extends CatalogueWebTestCase
         $crawler = $rider->request('GET', '/dashboard/bike/'.$bike->getId().'/delete');
         self::assertResponseIsSuccessful();
         self::assertSame('Delete vehicle', trim($crawler->filter('h1')->text()));
-        self::assertStringContainsString('Tracer', $crawler->filter('.dashboard-page__intro')->text());
+        self::assertStringContainsString('Tracer', $crawler->filter('.entry__vehicle')->text());
         self::assertSame(
             [
                 'Refuellings: 3',
-                'Maintenance entries, with their tasks: 2',
+                'Services, with their tasks: 2',
                 'Reminders, with what was recorded for them: 1',
                 'The changes made to the service plan for this vehicle',
             ],

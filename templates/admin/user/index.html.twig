@@ -3,106 +3,43 @@
 {% block body_id 'admin_user_index' %}
 
 {% block main %}
-<section class="page-shell user-admin-page">
-    <div class="dashboard-page__header">
-        <div>
-            <span class="dashboard-page__eyebrow">{{ 'menu.admin'|trans }}</span>
-            <h1 class="page-shell__title">{{ 'title.list.users'|trans }}</h1>
-            <p class="dashboard-page__intro">{{ 'body.users.intro'|trans }}</p>
-        </div>
-        <div class="dashboard-page__header-actions">
-            <a href="{{ path('admin_user_new') }}" class="btn btn-success">
-                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.user'|trans }}
-            </a>
-        </div>
+<div class="narrow">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.activeUsers'|trans }}</h1>
+        <a class="btn btn-primary" href="{{ path('admin_user_new') }}">{{ 'action.add.user'|trans }}</a>
     </div>
-
-    <section class="inventory-panel">
-        <div class="inventory-panel__header">
+    <p class="fine-print">{{ 'body.users.intro'|trans }}</p>
+    <ul class="ledger users">
+        {% for user in users %}
+        <li class="leads">
             <div>
-                <h2 class="inventory-panel__title">{{ 'title.activeUsers'|trans }}</h2>
+                <a class="leads__open" href="{{ path('admin_user_show', {id: user.id}) }}">{{ user.username }}</a>
+                <small>{{ user.fullName }}, {{ user.email }}</small>
             </div>
-            <span class="inventory-panel__badge">{{ users|length|number_format }}</span>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table table-hover table-bordered user-table">
-                <thead class="thead-dark">
-                    <tr>
-                        <th scope="col">{{ 'label.username'|trans }}</th>
-                        <th scope="col">{{ 'label.name'|trans }}</th>
-                        <th scope="col">{{ 'label.email'|trans }}</th>
-                        <th scope="col"><span class="sr-only">{{ 'label.actions'|trans }}</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                {% for user in users %}
-                    <tr>
-                        <th scope="row">
-                            {{ user.username }}
-                            {% if user.isAdmin %}<span class="status-pill status-pill--info">{{ 'label.administrator'|trans }}</span>{% endif %}
-                        </th>
-                        <td>{{ user.fullName }}</td>
-                        <td>{{ user.email }}</td>
-                        <td class="text-nowrap text-right">
-                            <a href="{{ path('admin_user_show', {'id': user.id}) }}" class="btn btn-sm btn-outline-secondary">
-                                <i class="fa fa-eye" aria-hidden="true"></i> {{ 'action.show'|trans }}
-                            </a>
-                            <a href="{{ path('admin_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-outline-secondary">
-                                <i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit'|trans }}
-                            </a>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="4" class="text-center">{{ 'label.noneFound.users'|trans }}</td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
+            {% if user.isAdmin %}<span class="status-pill">{{ 'label.administrator'|trans }}</span>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
 
     {% if deleted is not empty %}
-    <section class="inventory-panel user-admin-page__deleted">
-        <div class="inventory-panel__header">
+    <div class="list-head">
+        <h2>{{ 'title.deletedUsers'|trans }}</h2>
+    </div>
+    <p class="fine-print">{{ 'body.users.deleted'|trans }}</p>
+    <ul class="ledger users users--deleted">
+        {% for user in deleted %}
+        <li class="leads">
             <div>
-                <h2 class="inventory-panel__title">{{ 'title.deletedUsers'|trans }}</h2>
-                <p class="inventory-panel__subtitle">{{ 'body.users.deleted'|trans }}</p>
+                <b>{{ user.username }}</b>
+                <small>{{ user.fullName }}, {{ user.email }}</small>
             </div>
-            <span class="inventory-panel__badge">{{ deleted|length|number_format }}</span>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table table-hover table-bordered user-table">
-                <thead class="thead-dark">
-                    <tr>
-                        <th scope="col">{{ 'label.username'|trans }}</th>
-                        <th scope="col">{{ 'label.name'|trans }}</th>
-                        <th scope="col">{{ 'label.email'|trans }}</th>
-                        <th scope="col"><span class="sr-only">{{ 'label.actions'|trans }}</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                {% for user in deleted %}
-                    <tr>
-                        <th scope="row">{{ user.username }}</th>
-                        <td>{{ user.fullName }}</td>
-                        <td>{{ user.email }}</td>
-                        <td class="text-nowrap text-right">
-                            <form method="post" action="{{ path('admin_user_restore', {id: user.id}) }}" class="d-inline">
-                                <input type="hidden" name="token" value="{{ csrf_token('delete') }}">
-                                <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                    <i class="fa fa-undo" aria-hidden="true"></i> {{ 'action.restoreUser'|trans }}
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
+            <form method="post" action="{{ path('admin_user_restore', {id: user.id}) }}">
+                <input type="hidden" name="token" value="{{ csrf_token('delete') }}">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'action.restoreUser'|trans }}</button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
     {% endif %}
-</section>
+</div>
 {% endblock %}

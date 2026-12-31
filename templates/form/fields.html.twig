@@ -1,0 +1,38 @@
+{#
+    How a field of every form looks (config/packages/twig.yaml): its name, what is typed in with the unit behind it, a hint, and what is wrong with it.
+
+        {{ form_row(form.odometer, {unit: 'km'}) }}
+
+    In .fields the short ones stand two in a row; {wide: true} takes the whole width.
+#}
+{% use 'form_div_layout.html.twig' %}
+
+{%- block form_row_render -%}
+    {%- set wrong = errors|length > 0 -%}
+    {%- if 'checkbox' in block_prefixes -%}
+    <div class="field field--wide{{ wrong ? ' field--wrong' }}">
+        <label class="choice">
+            <span class="choice__what">
+                {{- label|trans(label_translation_parameters) -}}
+                {%- if help %} <small id="{{ id }}_help">{{ help|trans(help_translation_parameters) }}</small>{% endif -%}
+            </span>
+            {{ form_widget(form, {attr: widget_attr.attr|merge({class: 'tick'})}) }}
+        </label>
+        {% if wrong %}<div class="form-error-list">{{ form_errors(form) }}</div>{% endif %}
+    </div>
+    {%- else -%}
+    {%- set looks = 'file' in block_prefixes ? 'form-control-file' : 'form-control' -%}
+    {%- if 'date' in block_prefixes or 'datetime' in block_prefixes -%}
+        {%- set looks = looks ~ ' js-date-picker' -%}
+    {%- endif -%}
+    <div class="field{{ wide|default(false) ? ' field--wide' }}{{ wrong ? ' field--wrong' }}">
+        {{ form_label(form) }}
+        <div class="field__input">
+            {{ form_widget(form, {attr: widget_attr.attr|merge({class: looks})}) }}
+            {% if unit|default('') %}<span class="field__unit" aria-hidden="true">{{ unit }}</span>{% endif %}
+        </div>
+        {{ form_help(form, {help_attr: {class: 'form-text'}}) }}
+        {% if wrong %}<div class="form-error-list">{{ form_errors(form) }}</div>{% endif %}
+    </div>
+    {%- endif -%}
+{%- endblock form_row_render -%}

@@ -9,11 +9,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use App\Form\Type\DateTimePickerType;
-use App\Repository\Bike\BikeRepository;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
 use App\Entity\User\User;
 use App\Entity\Workshop\Workshop;
-use App\Entity\Bike\Bike;
 use App\Entity\Maintenance\CreateMaintenanceCommand;
 use App\Repository\Workshop\WorkshopRepository;
 
@@ -23,7 +20,6 @@ class MaintenanceType extends AbstractType {
 	 * @param FormBuilderInterface $builder
 	 * @param array $options
 	 *        	public $workshop;
-	 *        	public $bike;
 	 *        	public $date;
 	 *        	public $odometer;
 	 *        	public $spentTime;
@@ -47,22 +43,7 @@ class MaintenanceType extends AbstractType {
 				}
 		] );
 
-		// A correction stays with its vehicle.
-		if (! $options ['vehicle_fixed']) {
-			$builder->add ( 'bike', EntityType::class, [ 
-					'class' => Bike::class,
-					'choice_label' => 'name',
-					'expanded' => false,
-					'multiple' => false,
-					'label' => 'label.bike',
-					'query_builder' => function (BikeRepository $repository) use ($options) {
-						$qb = $repository->createQueryBuilder ( 'b' );
-						// the function returns a QueryBuilder object
-						return $qb->where ( $qb->expr ()->eq ( 'b.owner', '?1' ) )->setParameter ( '1', $options ["user"] );
-					}
-			] );
-		}
-
+		// No vehicle to choose: a new entry is made on the page of one, and a correction stays with it.
 		$builder->add ( 'date', DateTimePickerType::class, [ 
 				'label' => 'label.date',
 				'widget' => 'single_text',
@@ -76,7 +57,6 @@ class MaintenanceType extends AbstractType {
 		] )->add ( 'odometer', NumberType::class, [ 
 				'label' => 'label.odometer',
 				'attr' => [ 
-						'class' => 'odometerInput',
 						'min' => 0,
 						'step' => 1,
 						'inputmode' => 'numeric',
@@ -84,8 +64,8 @@ class MaintenanceType extends AbstractType {
 				]
 		] )->add ( 'spentTime', NumberType::class, [ 
 				'label' => 'label.spentTime',
+				'required' => false,
 				'attr' => [ 
-						'class' => 'spentTimeInput',
 						'min' => 0,
 						'step' => '0.25',
 						'inputmode' => 'decimal',
@@ -93,9 +73,9 @@ class MaintenanceType extends AbstractType {
 				]
 		] )->add ( 'unspecifiedCosts', NumberType::class, [ 
 				'label' => 'label.unspecifiedCosts',
+				'required' => false,
 				'scale' => 2,
 				'attr' => [ 
-						'class' => 'unspecifiedCostsInput',
 						'min' => 0,
 						'step' => '0.01',
 						'inputmode' => 'decimal',
@@ -103,9 +83,6 @@ class MaintenanceType extends AbstractType {
 				]
 		] )->add ( 'maintenanceTaskCommands', CollectionType::class, [ 
 				'entry_type' => MaintenanceTaskType::class,
-				'entry_options' => [ 
-						'bike' => $options ['bike']
-				],				
 				'allow_add' => true,
 				'allow_delete' => true,
 				'label' => 'label.maintenanceTask',
@@ -116,10 +93,7 @@ class MaintenanceType extends AbstractType {
 		$resolver->setDefaults ( array (
 				'data_class' => CreateMaintenanceCommand::class,
 				'user' => User::class,
-				'bike' => Bike::class,
-				'workshop' => null,
-				'vehicle_fixed' => false
+				'workshop' => null
 		) );
-		$resolver->setAllowedTypes ( 'vehicle_fixed', 'bool' );
 	}
 }

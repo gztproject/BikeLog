@@ -2,49 +2,31 @@
 
 {% block body_id 'login' %}
 
-{% block javascripts %}
-    {{ parent() }}
-{% endblock %}
-
 {% block main %}
-    {% if error %}
-        <div class="alert alert-danger">
-            {{ error.messageKey|trans(error.messageData, 'security') }}
-        </div>
-    {% endif %}
-
-    <div class="row justify-content-center">
-        <div class="col-sm-8 col-md-6 col-lg-5">
-            <div class="card login-card mb-3">
-                <div class="card-header">
-                <h1 class="login-card__title"><i class="fa fa-lock" aria-hidden="true"></i> {{ 'title.login'|trans }}</h1></div>
-                <div class="card-body">
-                <form action="{{ path('app_login') }}" method="post">
-                    <fieldset>                        
-                        <div class="form-group">
-                            <label for="inputUsername">{{ 'label.username'|trans }}</label>
-                            <input type="text" value="{{ last_username }}" name="_username" id="inputUsername" class="form-control" placeholder="{{ 'label.username'|trans }}" autocomplete="username" required autofocus>                            
-                        </div>
-                        <div class="form-group">
-                            <label for="inputPassword">{{ 'label.password'|trans }}</label>
-                             <input type="password" name="_password" id="inputPassword" class="form-control" placeholder="{{ 'label.password'|trans }}" autocomplete="current-password" required>
-                        </div>
-                        <div class="form-group">
-                            <div class="form-check mb-3">
-                                <input type="checkbox" name="_remember_me" id="inputRememberMe" class="form-check-input">
-                                <label class="form-check-label" for="inputRememberMe">{{ 'label.rememberMe'|trans }}</label>
-                            </div>
-                        </div>
-                        <input type="hidden" name="_target_path" value="{{ app.request.get('redirect_to') }}"/>
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}"/>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fa fa-sign-in" aria-hidden="true"></i> {{ 'action.sign_in'|trans }}
-                        </button>
-                    </fieldset>
-                </form>
-                </div>
-            </div>
-        </div>        
+<div class="sign-in">
+    <div class="sign-in__cover" data-vehicle="1">
+        <h1>{{ 'title.login'|trans }}</h1>
+        {{ include('dashboard/bike/_picture.html.twig', {bike: {hasPicture: false, kind: 'motorcycle'}}, with_context = false) }}
     </div>
+    {% if error %}
+    <div class="alert alert-danger" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
+    <form action="{{ path('app_login') }}" method="post">
+        <div class="form-group">
+            <label for="inputUsername">{{ 'label.username'|trans }}</label>
+            <input type="text" value="{{ last_username }}" name="_username" id="inputUsername" class="form-control" autocomplete="username" autocapitalize="none" required autofocus>
+        </div>
+        <div class="form-group">
+            <label for="inputPassword">{{ 'label.password'|trans }}</label>
+            <input type="password" name="_password" id="inputPassword" class="form-control" autocomplete="current-password" required>
+        </div>
+        <label class="choice" for="inputRememberMe">
+            {{ 'label.rememberMe'|trans }}
+            <input type="checkbox" name="_remember_me" id="inputRememberMe" class="tick">
+        </label>
+        <input type="hidden" name="_target_path" value="{{ app.request.get('redirect_to') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button type="submit" class="btn btn-primary btn-block">{{ 'action.sign_in'|trans }}</button>
+    </form>
+</div>
 {% endblock %}
-

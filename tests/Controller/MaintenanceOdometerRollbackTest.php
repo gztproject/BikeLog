@@ -96,7 +96,6 @@ class MaintenanceOdometerRollbackTest extends WebTestCase
         self::assertIsString($formName);
 
         $values[$formName]['workshop'] = $seed['workshopId'];
-        $values[$formName]['bike'] = $seed['bikeId'];
         $values[$formName]['date'] = '01. 06. 2026';
         $values[$formName]['odometer'] = (string) $submittedOdometer;
         $values[$formName]['spentTime'] = '1';
@@ -172,7 +171,7 @@ class MaintenanceOdometerRollbackTest extends WebTestCase
 
     private function mileageLine(int $mileage): string
     {
-        return '2024 RollbackMaker RollbackModel ('.number_format($mileage).' km)';
+        return '2024, '.number_format($mileage).' km';
     }
 
     /**

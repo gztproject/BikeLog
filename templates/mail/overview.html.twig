@@ -4,15 +4,15 @@
 
 {% block content %}
 <h1 style="margin:0 0 8px 0;font-size:22px;line-height:1.3;">{{ period|capitalize }}</h1>
-<p style="margin:0;color:#3d4b59;">{{ 'mail.overview.intro'|trans }}</p>
+<p style="margin:0;color:#5a5663;">{{ 'mail.overview.intro'|trans }}</p>
 {% for figures in overview.vehicles %}
-{{ include('mail/_figures.html.twig', {figures: figures, heading: figures.bike.name}, with_context = false) }}
+{{ include('mail/_figures.html.twig', {figures: figures, heading: figures.bike.name, colour: figures.bike.colour}, with_context = false) }}
 {% endfor %}
 {% if overview.vehicles|length > 1 %}
 {{ include('mail/_figures.html.twig', {figures: overview.total, heading: 'mail.overview.allVehicles'|trans}, with_context = false) }}
 {% endif %}
 {% if overview.previousTotal.hasActivity %}
-<p style="margin:16px 0 0 0;color:#3d4b59;">{{ (yearly ? 'mail.overview.previousYear' : 'mail.overview.previousMonth')|trans }}: {{ overview.previousTotal.distance|format_number }} km, {{ overview.previousTotal.totalCost|mail_euros }}.</p>
+<p style="margin:16px 0 0 0;color:#5a5663;">{{ (yearly ? 'mail.overview.previousYear' : 'mail.overview.previousMonth')|trans }}: {{ overview.previousTotal.distance|format_number }} km, {{ overview.previousTotal.totalCost|mail_euros }}.</p>
 {% endif %}
 {% if attention is not empty %}
 <h2 style="margin:24px 0 4px 0;font-size:16px;">{{ 'mail.overview.attention'|trans }}</h2>

@@ -1,87 +1,47 @@
 {#
-    By default, forms enable client-side validation. This means that you can't
-    test the server-side validation errors from the browser. To temporarily
-    disable this validation, add the 'novalidate' attribute:
-
-    {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    The details of a user. Expects form and back_url; user when it is not a new one, and changesPassword when that is the
+    one who is signed in. Only a new user is made an administrator here: saving the details does not change that.
 #}
+{% set user = user|default(null) %}
+{% set ofPassword = {attr: {autocomplete: 'new-password'}} %}
+<div class="narrow">
+{{ form_start(form, {attr: {class: 'entry', autocomplete: 'off'}}) }}
+    {{ include('form/_head.html.twig', {
+        title: (user ? 'title.edit_user' : 'title.new.user')|trans,
+        vehicle: user ? user.username,
+        back_url: back_url,
+    }, with_context = false) }}
+    {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
 
-{% if show_confirmation|default(true) %}
-    {% set attr = {'data-confirmation': 'true', 'autocomplete': 'off'} %}
-    {{ include('admin/user/_delete_user_confirmation.html.twig') }}
-{% endif %}
-
-{{ form_start(form, {attr: attr|default({})}) }}
-   
-    {{ form_errors(form) }}
-    <div class="form-group">
-        {{ form_label(form.username) }}
-        {{ form_widget(form.username, {'attr': {'class': 'form-control'}}) }}
+    <div class="fields">
+        {{ form_row(form.username, {wide: true}) }}
+        {% if not user %}
+        {{ form_row(form.password.first, ofPassword|merge({required: true})) }}
+        {{ form_row(form.password.second, ofPassword|merge({required: true})) }}
+        {% endif %}
+        {{ form_row(form.firstName) }}
+        {{ form_row(form.lastName) }}
+        {{ form_row(form.email, {wide: true}) }}
+        {{ form_row(form.mobile, {wide: true}) }}
+        {{ form_row(form.profilePicture, {wide: true, help: 'help.user.picture'}) }}
+        {% if not user %}{{ form_row(form.isRoleAdmin) }}{% endif %}
     </div>
-    {% if showChangePassword|default(false) %}
-    <div class="form-group">
-        {{ form_label(form.oldPassword) }}
-        {{ form_widget(form.oldPassword, {'attr': {'class': 'form-control', 'autocomplete':'new-password'}}) }}
+    {% if user and changesPassword|default(false) %}
+    <div class="list-head">
+        <h2>{{ 'label.password'|trans }}</h2>
     </div>
-    <div class="form-group">
-        {{ form_label(form.password.first) }}
-        {{ form_widget(form.password.first, {'attr': {'class': 'form-control', 'autocomplete':'new-password'}}) }}
-    </div>
-    <div class="form-group">
-        {{ form_label(form.password.second) }}
-        {{ form_widget(form.password.second, {'attr': {'class': 'form-control', 'autocomplete':'new-password'}}) }}
+    <p class="fine-print">{{ 'help.user.oldPassword'|trans }}</p>
+    <div class="fields">
+        {{ form_row(form.oldPassword, {wide: true, attr: {autocomplete: 'current-password'}}) }}
+        {{ form_row(form.password.first, ofPassword|merge({label: 'label.new_password'})) }}
+        {{ form_row(form.password.second, ofPassword|merge({label: 'label.new_password_confirm'})) }}
     </div>
     {% endif %}
-    
-    {% if showNewPassword|default(false)%}   
-    
-    <div class="form-group">
-        {{ form_label(form.password.first) }}
-        {{ form_widget(form.password.first, {'attr': {'class': 'form-control', 'required':'required', 'autocomplete':'new-password'}}) }}
-    </div>
-    <div class="form-group">
-        {{ form_label(form.password.second) }}
-        {{ form_widget(form.password.second, {'attr': {'class': 'form-control', 'required':'required', 'autocomplete':'new-password'}}) }}
-    </div>
-    
-    {% endif %}
-    <div class="form-group">
-        {{ form_label(form.email) }}
-        {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
-    </div>    
-    <div class="form-group">
-        {{ form_label(form.firstName) }}
-        {{ form_widget(form.firstName, {'attr': {'class': 'form-control'}}) }}
-    </div>
-    <div class="form-group">
-        {{ form_label(form.lastName) }}
-        {{ form_widget(form.lastName, {'attr': {'class': 'form-control'}}) }}
-    </div>
-    <div class="form-group">
-        {{ form_label(form.mobile) }}
-        {{ form_widget(form.mobile, {'attr': {'class': 'form-control'}}) }}
-    </div>
-    <div class="form-group">
-        {{ form_label(form.profilePicture) }}  (.png/.jpg)
-        {{ form_widget(form.profilePicture, {'attr': {'class': 'form-control'}}) }}
-    </div>    
-    
-    
-    <div class="form-group">
-        {{ form_label(form.isRoleAdmin, "",{'label_attr': {'class': 'form-check-label'}}) }}<br>
-        {{ form_widget(form.isRoleAdmin, {'attr': {'class': 'form-check-input'}}) }}
-    </div>
+    {{ form_errors(form.password) }}
 
-    <button type="submit" class="{{ button_css|default("btn btn-primary") }}">
-        <i class="fa fa-save" aria-hidden="true"></i> {{ button_label|default('action.add.user'|trans) }}
-    </button>
-
-    {% if include_back_to_home_link|default(false) %}
-        <a href="{{ path('admin_user_index') }}" class="btn btn-primary">
-            <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.backToList'|trans }}
-        </a>
-    {% endif %}
-    
-{{ form_row(form._token) }}
-{{ form_end(form, {'render_rest': false}) }}
-
+    <div class="entry__save">
+        <button type="submit" class="btn btn-primary">{{ 'action.save'|trans }}</button>
+    </div>
+    {{ form_row(form._token) }}
+{{ form_end(form, {render_rest: false}) }}
+</div>

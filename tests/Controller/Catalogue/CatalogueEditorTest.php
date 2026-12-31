@@ -51,7 +51,7 @@ class CatalogueEditorTest extends CatalogueWebTestCase
 
         $crawler = $admin->request('GET', '/admin/catalogue/component/new?_locale=en');
         self::assertResponseIsSuccessful();
-        $admin->submit($crawler->filter('form.service-plan-form')->form([
+        $admin->submit($crawler->filter('form.catalogue-form')->form([
             'component[name]' => 'Drive  belt ',
             'component[translation_sl]' => 'Pogonski jermen',
         ]));
@@ -63,7 +63,7 @@ class CatalogueEditorTest extends CatalogueWebTestCase
 
         $crawler = $admin->request('GET', '/admin/catalogue/task/new?component='.$belt->getId());
         self::assertResponseIsSuccessful();
-        $form = $crawler->filter('form.service-plan-form')->form();
+        $form = $crawler->filter('form.catalogue-form')->form();
         self::assertSame($belt->getId()->toString(), $form['task[component]']->getValue(), 'the part the button belonged to is preselected');
         $admin->submit($form, [
             'task[name]' => 'Check belt tension',
@@ -72,12 +72,12 @@ class CatalogueEditorTest extends CatalogueWebTestCase
         ]);
         self::assertSame(['Task saved.'], $this->flashes($admin));
 
-        $english = $admin->request('GET', '/admin/catalogue?_locale=en')->filter('.service-plan-groups')->text();
+        $english = $admin->request('GET', '/admin/catalogue?_locale=en')->filter('.catalogue')->text();
         self::assertStringContainsString('Drive belt', $english);
         self::assertStringContainsString('Check belt tension', $english);
         self::assertStringContainsString('With the rear wheel off the ground', $english);
 
-        $slovenian = $admin->request('GET', '/admin/catalogue?_locale=sl')->filter('.service-plan-groups')->text();
+        $slovenian = $admin->request('GET', '/admin/catalogue?_locale=sl')->filter('.catalogue')->text();
         self::assertStringContainsString('Pogonski jermen', $slovenian);
         self::assertStringContainsString('Preverjanje napetosti jermena', $slovenian);
         $admin->request('GET', '/admin/catalogue?_locale=en');
@@ -92,23 +92,23 @@ class CatalogueEditorTest extends CatalogueWebTestCase
         $admin = $this->browser('admin');
 
         $crawler = $admin->request('GET', '/admin/catalogue/component/new?_locale=en');
-        $crawler = $admin->submit($crawler->filter('form.service-plan-form')->form(['component[name]' => ' chain']));
+        $crawler = $admin->submit($crawler->filter('form.catalogue-form')->form(['component[name]' => ' chain']));
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('A part with this name already exists.', $crawler->filter('form.service-plan-form')->text());
+        self::assertStringContainsString('A part with this name already exists.', $crawler->filter('form.catalogue-form')->text());
 
         $crawler = $admin->request('GET', '/admin/catalogue/task/new');
-        $crawler = $admin->submit($crawler->filter('form.service-plan-form')->form(['task[name]' => 'LUBRICATE CHAIN']));
+        $crawler = $admin->submit($crawler->filter('form.catalogue-form')->form(['task[name]' => 'LUBRICATE CHAIN']));
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('A task with this name already exists.', $crawler->filter('form.service-plan-form')->text());
+        self::assertStringContainsString('A task with this name already exists.', $crawler->filter('form.catalogue-form')->text());
 
         // Renaming one task to the name of another is refused too; saving it unchanged is not.
         $crawler = $admin->request('GET', '/admin/catalogue/task/'.$tension->getId());
-        $crawler = $admin->submit($crawler->filter('form.service-plan-form')->form(['task[name]' => 'Lubricate chain']));
+        $crawler = $admin->submit($crawler->filter('form.catalogue-form')->form(['task[name]' => 'Lubricate chain']));
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('A task with this name already exists.', $crawler->filter('form.service-plan-form')->text());
+        self::assertStringContainsString('A task with this name already exists.', $crawler->filter('form.catalogue-form')->text());
 
         $crawler = $admin->request('GET', '/admin/catalogue/task/'.$tension->getId());
-        $admin->submit($crawler->filter('form.service-plan-form')->form(['task[translation_sl]' => 'Preverjanje napetosti verige']));
+        $admin->submit($crawler->filter('form.catalogue-form')->form(['task[translation_sl]' => 'Preverjanje napetosti verige']));
         self::assertSame(['Task saved.'], $this->flashes($admin));
 
         self::assertCount(2, $this->components()->findAll());
@@ -125,7 +125,7 @@ class CatalogueEditorTest extends CatalogueWebTestCase
         $admin = $this->browser('admin');
 
         $crawler = $admin->request('GET', '/admin/catalogue/task/'.$task->getId().'?_locale=en');
-        $admin->submit($crawler->filter('form.service-plan-form')->form(['task[component]' => $battery->getId()->toString()]));
+        $admin->submit($crawler->filter('form.catalogue-form')->form(['task[component]' => $battery->getId()->toString()]));
         self::assertSame(['Task saved.'], $this->flashes($admin));
 
         self::assertSame('Battery', $this->reload(Task::class, $task)->getComponent()->getName());
@@ -146,9 +146,9 @@ class CatalogueEditorTest extends CatalogueWebTestCase
         $token = $this->tokenFrom($admin, '/admin/catalogue?_locale=en');
 
         $admin->request('POST', '/admin/catalogue/task/'.$planned->getId().'/delete', ['_token' => $token]);
-        self::assertSame(['This task is used in a service plan or in the maintenance history and cannot be deleted.'], $this->flashes($admin));
+        self::assertSame(['This task is used in a service plan or in the history of services and cannot be deleted.'], $this->flashes($admin));
         $admin->request('POST', '/admin/catalogue/task/'.$logged->getId().'/delete', ['_token' => $token]);
-        self::assertSame(['This task is used in a service plan or in the maintenance history and cannot be deleted.'], $this->flashes($admin));
+        self::assertSame(['This task is used in a service plan or in the history of services and cannot be deleted.'], $this->flashes($admin));
         $admin->request('POST', '/admin/catalogue/component/'.$chain->getId().'/delete', ['_token' => $token]);
         self::assertSame(['This part still has tasks and cannot be deleted.'], $this->flashes($admin));
 
@@ -207,7 +207,7 @@ class CatalogueEditorTest extends CatalogueWebTestCase
         // second import must not bring the standard names back, nor add them again.
         foreach (['cable_bowdens' => 'Cables', 'engine_oil' => 'Oil'] as $code => $newName) {
             $crawler = $admin->request('GET', '/admin/catalogue/component/'.$this->components()->findOneBy(['code' => $code])->getId());
-            $admin->submit($crawler->filter('form.service-plan-form')->form(['component[name]' => $newName]));
+            $admin->submit($crawler->filter('form.catalogue-form')->form(['component[name]' => $newName]));
             self::assertSame(['Part saved.'], $this->flashes($admin));
         }
 

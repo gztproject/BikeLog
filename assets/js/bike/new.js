@@ -1,16 +1,12 @@
-import 'eonasdan-bootstrap-datetimepicker';
-import moment from 'moment';
-
-const { createDateTimePickerOptions, DATE_FORMAT } = require('../common/dateTimePickerOptions');
+import '../common/datePicker';
 
 $(function () {
-    $('#bike_purchaseDate').datetimepicker(
-        createDateTimePickerOptions({
-            format: DATE_FORMAT,
-        })
-    );
-
     $('#bike_vin').on('input', function onVinInput() {
         this.value = this.value.toUpperCase().replace(/\s+/g, '');
+    });
+
+    // The form takes the colour that is chosen, so one sees how it looks.
+    $('input[name="bike[colour]"]').on('change', function onColourChosen() {
+        this.form.dataset.vehicle = this.value;
     });
 });

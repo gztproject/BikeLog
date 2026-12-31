@@ -51,7 +51,8 @@ class MaintenanceTask extends AggregateBaseWithComment {
 		parent::__construct ( $user );
 		$this->maintenance = $maintenance;
 		$this->task = $c->task;
-		$this->cost = $c->cost;
+		// Left empty means that it cost nothing.
+		$this->cost = $c->cost ?? 0;
 		$this->comment = $c->comment;
 	}
 	
@@ -73,7 +74,8 @@ class MaintenanceTask extends AggregateBaseWithComment {
 			return $this;
 
 		$this->task = $c->task;
-		$this->cost = $c->cost;
+		// Left empty means that it cost nothing.
+		$this->cost = $c->cost ?? 0;
 		parent::updateBase ( $user );
 		return $this;
 	}

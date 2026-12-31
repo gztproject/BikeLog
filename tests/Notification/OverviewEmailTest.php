@@ -48,8 +48,8 @@ class OverviewEmailTest extends NotificationTestCase
         // Only the second fill-up has a distance to measure against: 20 l over 400 km.
         self::assertStringContainsString('Consumption: 5.00 l/100 km', $text);
         self::assertStringContainsString("Fuel cost: 75.50\u{00A0}€", $text);
-        self::assertStringContainsString('Maintenance entries: 1', $text);
-        self::assertStringContainsString("Maintenance cost: 10.00\u{00A0}€", $text);
+        self::assertStringContainsString('Services: 1', $text);
+        self::assertStringContainsString("Cost of services: 10.00\u{00A0}€", $text);
         self::assertStringContainsString("Other costs: 38.50\u{00A0}€", $text);
         self::assertStringContainsString("Total cost: 124.00\u{00A0}€", $text);
         self::assertStringNotContainsString('All vehicles', $text, 'One vehicle needs no sum.');

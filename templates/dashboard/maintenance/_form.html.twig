@@ -1,178 +1,82 @@
-{% macro field_errors(field) %}
-    {% if field.vars.errors|length > 0 %}
-        <div class="form-error-list">
-            {{ form_errors(field) }}
-        </div>
-    {% endif %}
-{% endmacro %}
+{#
+    The form of a service: tick what was done and what it cost, then when and where.
+    Expects form, bike, checklist (App\Log\TaskChecklist), title and back_url; services, the latest ones, for a new one.
+#}
+{% set tasks = form.maintenanceTaskCommands %}
 
-{% import _self as maintenanceForm %}
+{{ form_start(form, {attr: {class: 'entry', autocomplete: 'off', 'data-vehicle': bike.colour, 'data-nothing': 'help.maintenance.nothing'|trans}}) }}
+    {{ include('form/_head.html.twig', {title: title, vehicle: bike.name, back_url: back_url}, with_context = false) }}
+    {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
 
-{{ form_start(form, {'attr': {'class': 'bs-component form-shell', 'autocomplete': 'off'}}) }}
-{{ form_errors(form) }}
-
-<div class="form-section">
-    <div class="row">
-        <div class="col-lg-6">
-            <div class="form-group">
-                {{ form_label(form.workshop, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-storefront"></span>
-                    </div>
-                    {{ form_widget(form.workshop, {'attr': {'class': 'form-control'}}) }}
-                </div>
+    <div class="columns">
+        <div>
+            <div class="list-head">
+                <h2 id="jobs-title">{{ 'title.whatWasDone'|trans }}</h2>
             </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="form-group">
-                {{ form_label(form.date, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group date">
-                    {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}
-                    <div class="input-group-append">
-                        <span class="input-group-text mdi mdi-calendar"></span>
-                    </div>
-                </div>
-                {{ maintenanceForm.field_errors(form.date) }}
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        {# A correction stays with its vehicle: its form has no vehicle to choose. #}
-        {% if form.bike is defined %}
-        <div class="col-lg-3 {% if not showBikeSelecor %}d-none{% endif %}">
-            <div class="form-group">
-                {{ form_label(form.bike, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-motorbike"></span>
-                    </div>
-                    {{ form_widget(form.bike, {'attr': {'class': 'form-control'}}) }}
-                </div>
-                {{ maintenanceForm.field_errors(form.bike) }}
-            </div>
-        </div>
-        {% endif %}
-        <div class="col-lg-3">
-            <div class="form-group">
-                {{ form_label(form.odometer, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group unit-input">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-map-marker-distance"></span>
-                    </div>
-                    {{ form_widget(form.odometer, {'attr': {'class': 'form-control'}}) }}
-                    <div class="input-group-append">
-                        <span class="input-group-text">km</span>
-                    </div>
-                </div>
-                {{ maintenanceForm.field_errors(form.odometer) }}
-            </div>
-        </div>
-        <div class="col-lg-3">
-            <div class="form-group">
-                {{ form_label(form.spentTime, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group unit-input">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-timer-outline"></span>
-                    </div>
-                    {{ form_widget(form.spentTime, {'attr': {'class': 'form-control'}}) }}
-                    <div class="input-group-append">
-                        <span class="input-group-text">h</span>
-                    </div>
-                </div>
-                {{ maintenanceForm.field_errors(form.spentTime) }}
-            </div>
-        </div>
-        <div class="col-lg-3">
-            <div class="form-group">
-                {{ form_label(form.unspecifiedCosts, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group unit-input">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-cash-multiple"></span>
-                    </div>
-                    {{ form_widget(form.unspecifiedCosts, {'attr': {'class': 'form-control'}}) }}
-                    <div class="input-group-append">
-                        <span class="input-group-text">€</span>
-                    </div>
-                </div>
-                {{ maintenanceForm.field_errors(form.unspecifiedCosts) }}
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="form-section">
-    <div class="maintenance-draft-summary">
-        <div class="maintenance-summary-card">
-            <span class="maintenance-summary-card__label">{{ 'label.task'|trans }}</span>
-            <strong id="maintenance-task-count">0</strong>
-        </div>
-        <div class="maintenance-summary-card">
-            <span class="maintenance-summary-card__label">{{ 'label.cost'|trans }}</span>
-            <strong id="maintenance-total-cost">{{ 0|euros }}</strong>
-            <small>{{ 'label.unspecifiedCosts'|trans }} + <span id="maintenance-task-cost">{{ 0|euros }}</span></small>
-        </div>
-    </div>
-
-    <div class="table-responsive">
-        <table id="maintenance-tasks-table" class="table table-hover maintenance-editor-table">
-            <thead>
-                <tr>
-                    <th>{{ 'label.task'|trans }}</th>
-                    <th>{{ 'label.cost'|trans }}</th>
-                    <th class="text-right">{{ 'label.actions'|trans }}</th>
-                </tr>
-            </thead>
-            <tbody id="tableBody" class="maintenanceTasks"
-                data-prototype="{{ form_widget(form.maintenanceTaskCommands.vars.prototype)|e('html_attr') }}">
-                {% for maintenanceTask in form.maintenanceTaskCommands %}
-                    {# The place of the task in the form, not in this list: after one was removed the two differ. #}
-                    <tr class="maintenance-task-row" data-item-index="{{ maintenanceTask.vars.name }}">
-                        <td class="taskInput">{{ form_widget(maintenanceTask.task, {'attr': {'class': 'form-control'}}) }}</td>
-                        <td class="costInput">
-                            <div class="input-group unit-input">
-                                {{ form_widget(maintenanceTask.cost, {'attr': {'class': 'form-control'}}) }}
-                                <div class="input-group-append">
-                                    <span class="input-group-text">€</span>
-                                </div>
-                            </div>
-                            {{ maintenanceForm.field_errors(maintenanceTask.cost) }}
-                        </td>
-                        <td class="removeBtn text-right">
-                            <button type="button" class="btn btn-sm btn-outline-danger maintenance-task-remove" data-item-index="{{ maintenanceTask.vars.name }}">
-                                <i class="fa fa-minus" aria-hidden="true"></i>
-                            </button>
-                        </td>
-                    </tr>
+            <ul class="ledger" data-jobs data-prototype="{{ include('dashboard/maintenance/_other_job.html.twig', {field: tasks.vars.prototype}, with_context = false)|e('html_attr') }}">
+                {% for row in checklist.shown %}
+                {{ include('dashboard/maintenance/_job.html.twig', {row: row, name: tasks.vars.full_name}, with_context = false) }}
                 {% endfor %}
-            </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="3">
-                        <button type="button" id="add-maintenance-task" class="btn btn-outline-success btn-sm">
-                            <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.task'|trans }}
-                        </button>
-                    </td>
-                </tr>
-            </tfoot>
-        </table>
+                {% if checklist.more is not empty %}
+                <li>
+                    <details class="fold">
+                        <summary class="fold__head"><b>{{ 'label.moreFromPlan'|trans({'%count%': checklist.more|length}) }}</b></summary>
+                        <ul class="ledger ledger--inside">
+                            {% for row in checklist.more %}
+                            {{ include('dashboard/maintenance/_job.html.twig', {row: row, name: tasks.vars.full_name}, with_context = false) }}
+                            {% endfor %}
+                        </ul>
+                    </details>
+                </li>
+                {% endif %}
+                {% for field in checklist.open %}
+                {{ include('dashboard/maintenance/_other_job.html.twig', {field: field}, with_context = false) }}
+                {% endfor %}
+                <li class="job__add" data-add-before>
+                    <button type="button" class="btn btn-outline-secondary" data-add-job>{{ 'action.anotherTask'|trans }}</button>
+                </li>
+                <li class="job{{ form.unspecifiedCosts.vars.errors|length > 0 ? ' job--wrong' }}">
+                    <label class="job__what" for="{{ form.unspecifiedCosts.vars.id }}"><b>{{ form.unspecifiedCosts.vars.label|trans }}</b></label>
+                    <div class="job__cost">
+                        <div class="field__input">
+                            {{ form_widget(form.unspecifiedCosts, {attr: {class: 'form-control', 'data-cost': ''}}) }}
+                            <span class="field__unit">€</span>
+                        </div>
+                    </div>
+                    {% if form.unspecifiedCosts.vars.errors|length > 0 %}<div class="form-error-list">{{ form_errors(form.unspecifiedCosts) }}</div>{% endif %}
+                </li>
+            </ul>
+            <p class="form-error-list" data-message role="alert" hidden></p>
+        </div>
+
+        <div>
+            <div class="list-head">
+                <h2>{{ 'title.whenAndWhere'|trans }}</h2>
+            </div>
+            <div class="fields fields--framed">
+                {{ form_row(form.date) }}
+                {{ form_row(form.odometer, {unit: 'km'}) }}
+                {{ form_row(form.workshop) }}
+                {{ form_row(form.spentTime, {unit: 'h'}) }}
+            </div>
+            {% if services is defined and services is not empty %}
+            <p class="fine-print">{{ 'help.maintenance.latest'|trans({'%km%': bike.odometer|number_format}) }}</p>
+            {% endif %}
+
+            <div class="entry__save">
+                <output class="entry__total">{{ 'label.total'|trans }} <b data-total>{{ 0|euros }}</b></output>
+                <button type="submit" class="btn btn-vehicle">{{ 'action.saveService'|trans }}</button>
+            </div>
+
+            {% if services is defined and services is not empty %}
+            <section class="entry__aside">
+                <div class="list-head">
+                    <h2>{{ 'title.latestServices'|trans }}</h2>
+                </div>
+                {{ include('dashboard/bike/_stamps.html.twig', {services: services}, with_context = false) }}
+            </section>
+            {% endif %}
+        </div>
     </div>
-</div>
-
-<div class="form-actions">
-    <button type="submit" class="btn btn-primary">
-        <i class="fa fa-save" aria-hidden="true"></i>
-        {{ button_label|default('label.create.maintenance'|trans) }}
-    </button>
-    {% if include_save_and_create_new %}
-        {{ form_widget(form.saveAndCreateNew, {label: 'label.save_and_create_new', attr: {class: 'btn btn-primary'}}) }}
-    {% endif %}
-    {% if include_back_to_home_link %}
-        <a href="{{ back_url|default(path('maintenance_index')) }}" class="btn btn-link">
-            <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
-        </a>
-    {% endif %}
-</div>
-
-{{ form_row(form._token) }}
-{{ form_end(form, {'render_rest': false}) }}
+    {{ form_row(form._token) }}
+{{ form_end(form, {render_rest: false}) }}

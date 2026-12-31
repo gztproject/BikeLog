@@ -62,7 +62,7 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
             $delete = $crawler->filter('form[action="/dashboard/maintenance/'.$maintenance->getId().'/delete"]');
             self::assertCount(1, $delete);
             self::assertCount(1, $delete->filter('input[name="_token"]'));
-            self::assertStringContainsString('Delete this maintenance entry and its tasks?', (string) $delete->attr('data-confirm'));
+            self::assertStringContainsString('Delete this service and its tasks?', (string) $delete->attr('data-confirm'));
         }
     }
 
@@ -72,8 +72,8 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         $crawler = $rider->request('GET', $this->editUrl($this->earlier));
         self::assertResponseIsSuccessful();
 
-        self::assertSame('Edit maintenance', trim($crawler->filter('h1')->text()));
-        self::assertStringContainsString('Tracer', $crawler->filter('.dashboard-page__intro')->text());
+        self::assertSame('Edit service', trim($crawler->filter('h1')->text()));
+        self::assertStringContainsString('Tracer', $crawler->filter('.entry__vehicle')->text());
 
         $values = $this->values($crawler);
         self::assertSame($this->day('today -30 days'), $values['date']);
@@ -86,9 +86,11 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         );
         self::assertSame(['10.00', '10.00'], array_column($values['maintenanceTaskCommands'], 'cost'));
 
-        // Each row says which place it has in the form, for the script that adds and removes rows.
-        self::assertSame(['0', '1'], $crawler->filter('tr.maintenance-task-row')->each(static fn ($row): string => (string) $row->attr('data-item-index')));
-        self::assertCount(0, $crawler->filter('[name$="[saveAndCreateNew]"]'));
+        // What was done is ticked, and each task keeps the place it has in the form.
+        self::assertEqualsCanonicalizing(
+            ['maintenance[maintenanceTaskCommands][0][task]', 'maintenance[maintenanceTaskCommands][1][task]'],
+            $crawler->filter('input[data-job][checked]')->each(static fn ($box): string => (string) $box->attr('name'))
+        );
     }
 
     public function testCorrectingAnEntryChangesItAndItsTasks(): void
@@ -112,7 +114,7 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         ]);
 
         self::assertResponseRedirects('/dashboard/maintenance/'.$this->earlier->getId());
-        self::assertSame(['Maintenance updated.'], $this->flashes($rider));
+        self::assertSame(['Service updated.'], $this->flashes($rider));
 
         $earlier = $this->reload(Maintenance::class, $this->earlier);
         self::assertSame((new \DateTime('today -28 days'))->format('Y-m-d'), $earlier->getDate()->format('Y-m-d'));
@@ -146,7 +148,7 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString(
             'Odometer can be at most 10500 km, the reading recorded on '.$this->day('today -20 days').'.',
-            $crawler->filter('.form-error-list')->text()
+            $crawler->filter('.field--wrong .form-error-list')->text()
         );
 
         $crawler = $rider->request('GET', $this->editUrl($this->later));
@@ -154,13 +156,13 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString(
             'Odometer must be at least 10500 km, the reading recorded on '.$this->day('today -20 days').'.',
-            $crawler->filter('.form-error-list')->text()
+            $crawler->filter('.field--wrong .form-error-list')->text()
         );
 
         $crawler = $rider->request('GET', $this->editUrl($this->earlier));
         $crawler = $this->post($rider, $crawler, ['odometer' => '9999']);
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('Odometer must be at least 10000 km, the reading at purchase.', $crawler->filter('.form-error-list')->text());
+        self::assertStringContainsString('Odometer must be at least 10000 km, the reading at purchase.', $crawler->filter('.field--wrong .form-error-list')->text());
 
         self::assertSame(10300, $this->reload(Maintenance::class, $this->earlier)->getOdometer());
         self::assertSame(10800, $this->entityManager()->find(Maintenance::class, $this->later->getId())->getOdometer());
@@ -173,7 +175,7 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         $rider = $this->browserInEnglish('rider');
         $crawler = $rider->request('GET', $this->editUrl($this->earlier));
         $this->post($rider, $crawler, ['date' => $this->day('today -2 days'), 'odometer' => '11000']);
-        self::assertSame(['Maintenance updated.'], $this->flashes($rider));
+        self::assertSame(['Service updated.'], $this->flashes($rider));
 
         $bike = $this->reload(Bike::class, $this->bike);
         self::assertSame((string) $this->earlier->getId(), (string) $bike->getLastMaintenance()->getId());
@@ -196,7 +198,7 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         self::assertSame((string) $workshop->getId(), $selected->attr('value'));
 
         $this->post($rider, $crawler, ['spentTime' => '3']);
-        self::assertSame(['Maintenance updated.'], $this->flashes($rider));
+        self::assertSame(['Service updated.'], $this->flashes($rider));
         self::assertSame((string) $workshop->getId(), (string) $this->reload(Maintenance::class, $this->earlier)->getWorkshop()->getId());
     }
 
@@ -206,7 +208,7 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         $this->delete($rider, $this->later);
 
         self::assertResponseRedirects('/dashboard/maintenance?bike='.$this->bike->getId());
-        self::assertSame(['Maintenance deleted.'], $this->flashes($rider));
+        self::assertSame(['Service deleted.'], $this->flashes($rider));
 
         $this->entityManager()->clear();
         self::assertNull($this->entityManager()->find(Maintenance::class, $this->later->getId()));
@@ -220,7 +222,7 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
 
         // The last one too: nothing is left, and the tasks themselves are still in the catalogue.
         $this->delete($rider, $this->earlier);
-        self::assertSame(['Maintenance deleted.'], $this->flashes($rider));
+        self::assertSame(['Service deleted.'], $this->flashes($rider));
 
         $bike = $this->reload(Bike::class, $this->bike);
         self::assertNull($bike->getLastMaintenance());

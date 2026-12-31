@@ -1,168 +1,51 @@
-{{ form_start(form, {'attr': {'class': 'bs-component form-shell', 'autocomplete': 'off'}}) }}
-{{ form_errors(form) }}
+{# The details of a vehicle. Expects form and back_url; bike when it is not a new one. #}
+{% set bike = bike|default(null) %}
+{{ form_start(form, {attr: {class: 'entry', autocomplete: 'off', 'data-vehicle': form.colour.vars.value ?: 1}}) }}
+    {{ include('form/_head.html.twig', {
+        title: (bike ? 'title.edit.bike' : 'title.new.bike')|trans,
+        vehicle: bike ? bike.name,
+        back_url: back_url,
+    }, with_context = false) }}
+    {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
 
-<div class="form-section">
-    <div class="row">
-        <div class="col-lg-4">
-            <div class="form-group">
-                {{ form_label(form.nickname, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-card-text-outline"></span>
-                    </div>
-                    {{ form_widget(form.nickname, {'attr': {'class': 'form-control'}}) }}
-                </div>
-                {{ form_errors(form.nickname) }}
-            </div>
+    <div class="columns columns--even">
+        <div class="fields">
+            {{ form_row(form.nickname, {wide: true}) }}
+            {{ form_row(form.kind) }}
+            {{ form_row(form.year) }}
+            {{ form_row(form.model, {wide: true}) }}
+            {{ form_row(form.fuelTanksize, {unit: 'l'}) }}
+            {{ form_row(form.vin) }}
+            <fieldset class="colour-choice field--wide">
+                <legend>{{ 'label.colour.colour'|trans }}</legend>
+                {% for choice in form.colour %}
+                <label class="colour-choice__one" data-vehicle="{{ choice.vars.value }}">
+                    <input type="radio" id="{{ choice.vars.id }}" name="{{ choice.vars.full_name }}" value="{{ choice.vars.value }}"{% if choice.vars.checked %} checked{% endif %}>
+                    {{ choice.vars.label|trans }}
+                </label>
+                {% endfor %}
+                {{ form_errors(form.colour) }}
+            </fieldset>
         </div>
-        <div class="col-lg-3">
-            <div class="form-group">
-                {{ form_label(form.kind, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-car-side"></span>
-                    </div>
-                    {{ form_widget(form.kind, {'attr': {'class': 'form-control'}}) }}
-                </div>
+        <div>
+            <div class="list-head">
+                <h2>{{ 'title.purchase'|trans }}</h2>
             </div>
-        </div>
-        <div class="col-lg-5">
-            <div class="form-group">
-                {{ form_label(form.model, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-motorbike"></span>
-                    </div>
-                    {{ form_widget(form.model, {'attr': {'class': 'form-control'}}) }}
-                </div>
-                {{ form_help(form.model) }}
-                {{ form_errors(form.model) }}
+            <div class="fields">
+                {{ form_row(form.purchaseDate) }}
+                {{ form_row(form.purchaseOdometer, {unit: 'km'}) }}
+                {{ form_row(form.purchasePrice, {wide: true, unit: '€'}) }}
+            </div>
+            <div class="list-head">
+                <h2>{{ 'label.picture'|trans }}</h2>
+            </div>
+            <div class="fields">
+                {{ form_row(form.picture, {wide: true, label_attr: {class: 'sr-only'}, help: bike ? 'body.bike.edit' : null}) }}
+            </div>
+            <div class="entry__save">
+                <button type="submit" class="btn btn-vehicle">{{ (bike ? 'action.save' : 'action.add.bike')|trans }}</button>
             </div>
         </div>
     </div>
-    <div class="row">
-        <div class="col-lg-6">
-            <div class="form-group">
-                {{ form_label(form.purchaseDate, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group date">
-                    {{ form_widget(form.purchaseDate, {'attr': {'class': 'form-control'}}) }}
-                    <div class="input-group-append">
-                        <span class="input-group-text mdi mdi-calendar"></span>
-                    </div>
-                </div>
-                {{ form_errors(form.purchaseDate) }}
-            </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="form-group">
-                {{ form_label(form.year, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group unit-input">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-calendar-range"></span>
-                    </div>
-                    {{ form_widget(form.year, {'attr': {'class': 'form-control'}}) }}
-                </div>
-                {{ form_errors(form.year) }}
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="form-section">
-    <div class="row">
-        <div class="col-lg-4">
-            <div class="form-group">
-                {{ form_label(form.purchasePrice, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group unit-input">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-cash"></span>
-                    </div>
-                    {{ form_widget(form.purchasePrice, {'attr': {'class': 'form-control'}}) }}
-                    <div class="input-group-append">
-                        <span class="input-group-text">€</span>
-                    </div>
-                </div>
-                {{ form_errors(form.purchasePrice) }}
-            </div>
-        </div>
-        <div class="col-lg-4">
-            <div class="form-group">
-                {{ form_label(form.purchaseOdometer, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group unit-input">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-map-marker-distance"></span>
-                    </div>
-                    {{ form_widget(form.purchaseOdometer, {'attr': {'class': 'form-control'}}) }}
-                    <div class="input-group-append">
-                        <span class="input-group-text">km</span>
-                    </div>
-                </div>
-                {{ form_errors(form.purchaseOdometer) }}
-            </div>
-        </div>
-        <div class="col-lg-4">
-            <div class="form-group">
-                {{ form_label(form.fuelTanksize, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group unit-input">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-gas-station"></span>
-                    </div>
-                    {{ form_widget(form.fuelTanksize, {'attr': {'class': 'form-control'}}) }}
-                    <div class="input-group-append">
-                        <span class="input-group-text">l</span>
-                    </div>
-                </div>
-                {{ form_errors(form.fuelTanksize) }}
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-lg-6">
-            <div class="form-group">
-                {{ form_label(form.vin, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text mdi mdi-barcode-scan"></span>
-                    </div>
-                    {{ form_widget(form.vin, {'attr': {'class': 'form-control text-uppercase'}}) }}
-                </div>
-                {{ form_errors(form.vin) }}
-            </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="form-group">
-                {{ form_label(form.picture, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
-                {{ form_widget(form.picture, {'attr': {'class': 'form-control-file'}}) }}
-            </div>
-            {{ form_errors(form.picture) }}
-        </div>
-    </div>
-</div>
-
-<div class="form-section">
-    <fieldset class="colour-choice">
-        <legend>{{ 'label.colour.colour'|trans }}</legend>
-        {% for choice in form.colour %}
-        <label class="colour-choice__one" data-vehicle="{{ choice.vars.value }}">
-            <input type="radio" id="{{ choice.vars.id }}" name="{{ choice.vars.full_name }}" value="{{ choice.vars.value }}"{% if choice.vars.checked %} checked{% endif %}>
-            {{ choice.vars.label|trans }}
-        </label>
-        {% endfor %}
-        {{ form_errors(form.colour) }}
-    </fieldset>
-</div>
-
-<div class="form-actions">
-    <button type="submit" class="btn btn-primary">
-        <i class="fa fa-save" aria-hidden="true"></i>
-        {{ button_label|default('action.add.bike'|trans) }}
-    </button>
-    {% if include_back_to_home_link|default(false) %}
-        <a href="{{ back_url|default(path('bike_index')) }}" class="btn btn-link">
-            <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.backToList'|trans }}
-        </a>
-    {% endif %}
-</div>
-
-{{ form_row(form._token) }}
-{{ form_end(form, {'render_rest': false}) }}
+    {{ form_row(form._token) }}
+{{ form_end(form, {render_rest: false}) }}

@@ -8,7 +8,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use App\Bike\VehicleColour;
@@ -31,8 +30,11 @@ class BikeType extends AbstractType {
 	 * @param array $options
 	 */
 	public function buildForm(FormBuilderInterface $builder, array $options) {
-		$builder->add ( 'nickname', TextType::class, [ 
-				'label' => 'label.nickname'
+		$builder->add ( 'nickname', TextType::class, [
+				'label' => 'label.nickname',
+				// The model names it too; validateName() wants one of the two.
+				'required' => false,
+				'help' => 'help.bike.nickname'
 		] )->add ( 'purchaseDate', DateTimePickerType::class, [
 				'label' => 'label.purchaseDate',
 				'widget' => 'single_text',
@@ -127,8 +129,7 @@ class BikeType extends AbstractType {
 								'mimeTypesMessage' => 'message.invalid_image',
 						])
 				],
-		])
-		->add('save', SubmitType::class);
+		]);
 	}
 	public function configureOptions(OptionsResolver $resolver) {
 		$resolver->setDefaults ( array (

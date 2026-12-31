@@ -19,6 +19,9 @@
 @import "fuel";
 @import "service";
 @import "garage";
+@import "forms";
+@import "reminders";
+@import "pages";
 
 body {
     min-height: 100vh;
@@ -32,16 +35,11 @@ h1 {
 }
 
 label,
-legend,
-.col-form-label-lg {
+legend {
     padding: 0;
     font-size: var(--text-base);
     font-weight: 600;
     line-height: 1.3;
-}
-
-.form-check-label {
-    font-weight: 400;
 }
 
 input[type='checkbox'],
@@ -49,8 +47,7 @@ input[type='radio'] {
     accent-color: var(--theme-strong);
 }
 
-.form-text,
-.help-block {
+.form-text {
     font-size: var(--text-small);
     color: var(--theme-soft);
 }
@@ -83,27 +80,16 @@ a {
     outline-offset: 2px;
 }
 
-.table,
 .dropdown-menu,
-.card,
-.modal-content,
 .input-group-text,
-.form-control,
-.custom-select {
+.form-control {
     color: var(--theme-text);
 }
 
-.card,
-.modal-content,
 .dropdown-menu {
     background: var(--theme-ground);
     border: var(--line) solid var(--theme-strong);
     border-radius: var(--radius);
-}
-
-.card-header {
-    background: none;
-    border-bottom-color: var(--theme-rule);
 }
 
 .dropdown-item {
@@ -156,59 +142,6 @@ a {
     border-color: var(--theme-soon);
 }
 
-.table {
-    background: transparent;
-}
-
-.table th,
-.table td {
-    border-color: var(--theme-rule);
-}
-
-// Lines between the rows are enough; the heading row is words, not a bar.
-.table-bordered,
-.table-bordered th,
-.table-bordered td {
-    border-width: 1px 0;
-}
-
-.table tbody tr:last-child > * {
-    border-bottom: 1px solid var(--theme-rule);
-}
-
-.table-hover tbody tr:hover {
-    color: inherit;
-    background: none;
-}
-
-// The first column lines up with the heading above the table.
-.table th:first-child,
-.table td:first-child {
-    padding-left: 0;
-}
-
-.table .thead-dark th,
-.table thead th {
-    font-weight: 500;
-    color: var(--theme-soft);
-    background: var(--theme-ground);
-    border-top: 0;
-    border-bottom: var(--line) solid var(--theme-strong);
-}
-
-.table tbody th {
-    font-weight: 600;
-}
-
-.table-warning,
-.table-warning > th,
-.table-warning > td,
-.table-hover .table-warning:hover,
-.table-hover .table-warning:hover > td {
-    color: var(--theme-soft);
-    background: none;
-}
-
 // One shape of button. Filled is what the page is there to do, an outline is anything else, red takes something away.
 .btn {
     display: inline-flex;
@@ -259,14 +192,12 @@ a {
     }
 }
 
-.btn-primary,
-.btn-success {
+.btn-primary {
     @include button(var(--theme-strong), var(--theme-strong-hover), var(--theme-on-strong), transparent);
 }
 
 .btn-outline-secondary,
-.btn-outline-primary,
-.btn-outline-success {
+.btn-outline-primary {
     @include button(transparent, var(--theme-tint), var(--theme-text), var(--theme-strong));
 }
 
@@ -305,131 +236,9 @@ a {
     }
 }
 
-.page-shell__title:not(:last-child):has(+ p) {
-    margin-bottom: 0.25rem;
-}
-
-.dashboard-page__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space);
-    margin-bottom: var(--space-l);
-}
-
-.dashboard-page__eyebrow {
-    display: block;
-    color: var(--theme-soft);
-}
-
-.dashboard-page__intro {
-    max-width: 42rem;
-    margin-bottom: 0;
-    color: var(--theme-soft);
-}
-
-.dashboard-page__header-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    justify-content: flex-end;
-    align-items: flex-start;
-}
-
-.dashboard-stat-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    margin-bottom: var(--space-l);
-    border: var(--line) solid var(--theme-strong);
-    border-radius: var(--radius);
-    overflow: hidden;
-}
-
-.dashboard-stat-card {
-    padding: 0.6rem 0.8rem 0.7rem;
-    box-shadow: 1px 0 0 var(--theme-rule), 0 1px 0 var(--theme-rule);
-}
-
-.dashboard-stat-card__label {
-    display: block;
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.dashboard-stat-card__value {
-    font-size: var(--text-large);
-    font-weight: 700;
-    line-height: 1.15;
-}
-
-.dashboard-stat-card__meta {
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.inventory-panel {
-    margin-top: var(--space-l);
-}
-
-.inventory-panel__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: var(--space);
-    padding-bottom: 0.6rem;
-    border-bottom: var(--line) solid var(--theme-strong);
-}
-
-.inventory-panel__title {
-    margin-bottom: 0;
-    font-size: var(--text-large);
-}
-
-.inventory-panel__subtitle {
-    margin-bottom: 0;
-    color: var(--theme-soft);
-}
-
-.inventory-panel__badge {
-    flex: none;
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
 .inventory-panel__table-scroll {
     max-height: min(70vh, 34rem);
     overflow: auto;
-}
-
-.inventory-panel__table-scroll .table {
-    margin-bottom: 0;
-}
-
-.inventory-panel__table-shell .table {
-    margin-bottom: 0;
-}
-
-.sidebar-card {
-    margin-bottom: var(--space);
-    padding: var(--space);
-    border: var(--line) solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.sidebar-card__title {
-    margin-bottom: 0.5rem;
-    font-size: var(--text-base);
-    font-weight: 700;
-    color: var(--theme-text);
-}
-
-.sidebar-card__text {
-    margin-bottom: 0.9rem;
-    color: var(--theme-soft);
-}
-
-.pagination-shell {
-    margin-top: 1rem;
 }
 
 .text-muted {
@@ -453,35 +262,13 @@ a {
     border-color: var(--theme-strong);
 }
 
-.form-section {
-    margin-bottom: 1rem;
-    padding: 1rem 1.1rem;
-    background: var(--theme-ground);
-    border: 1px solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.form-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: center;
-    margin-top: 1rem;
-}
-
 .input-group-text {
     color: var(--theme-soft);
     background: var(--theme-tint);
     border-color: var(--theme-rule);
 }
 
-.unit-input .input-group-text {
-    min-width: 3.5rem;
-    justify-content: center;
-}
-
-.form-control,
-.custom-select {
+.form-control {
     min-height: 2.875rem;
     background: var(--theme-ground);
     border: var(--line) solid var(--theme-edge);
@@ -491,8 +278,7 @@ a {
     color: var(--theme-soft);
 }
 
-.form-control:focus,
-.custom-select:focus {
+.form-control:focus {
     color: var(--theme-text);
     background: var(--theme-ground);
     border-color: var(--theme-text);
@@ -517,8 +303,7 @@ a {
     border-color: var(--theme-danger);
 }
 
-.form-error-list,
-.form-inline-feedback {
+.form-error-list {
     margin-top: 0.35rem;
     font-size: var(--text-small);
     font-weight: 600;
@@ -608,120 +393,6 @@ a {
     color: var(--theme-danger);
 }
 
-.maintenance-draft-summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.maintenance-summary-card {
-    min-width: 12rem;
-    padding: 0.7rem 1rem;
-    background: var(--theme-tint);
-    border-radius: var(--radius);
-}
-
-.maintenance-summary-card__label {
-    display: block;
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.maintenance-summary-card small {
-    display: block;
-    color: var(--theme-soft);
-}
-
-.workshop-table tbody th {
-    white-space: nowrap;
-}
-
-.maintenance-editor-table th,
-.maintenance-editor-table td {
-    vertical-align: middle;
-}
-
-.maintenance-editor-table tfoot td {
-    border-top: 1px dashed var(--theme-rule);
-}
-
-.bike-detail__empty {
-    margin-bottom: 0;
-    color: var(--theme-soft);
-}
-
-.service-event-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.service-event-list__item {
-    padding: 0.8rem 0;
-    border-bottom: 1px solid var(--theme-rule);
-}
-
-.service-event-list__title-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin-bottom: 0.45rem;
-}
-
-.service-event-list__title-row strong {
-    color: var(--theme-text);
-}
-
-.service-event-list__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem 1rem;
-    color: var(--theme-soft);
-}
-
-.service-event-list__meta + .service-event-list__meta {
-    margin-top: 0.35rem;
-}
-
-/* One row of the due list: a service task or a reminder. What it says on the left, what can be done on the right. */
-.due-item__body {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 0.5rem 1rem;
-}
-
-.due-item__facts {
-    min-width: 0;
-}
-
-.due-item__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-left: auto;
-}
-
-.reminder-table {
-    margin-bottom: 0;
-}
-
-.reminder-table th,
-.reminder-table td {
-    vertical-align: middle;
-}
-
-.reminder-table tbody th {
-    font-weight: 600;
-}
-
-.reminder-page__total {
-    margin: 1rem 0 0;
-}
-
 // How urgent something is, small and shaped like a road sign: outlined, yellow when it is due soon, red-edged when it is overdue.
 .status-pill {
     display: inline-block;
@@ -750,153 +421,6 @@ a {
     box-shadow: inset 0 0 0 2.5px var(--theme-over-edge);
 }
 
-.workshop-table th,
-.workshop-table td {
-    vertical-align: middle;
-}
-
-.workshop-table__stack {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-}
-
-.workshop-client-panel + .workshop-client-panel {
-    margin-top: 1rem;
-}
-
-.workshop-bike-block {
-    margin-top: 1rem;
-}
-
-.workshop-bike-block:first-of-type {
-    margin-top: 0;
-}
-
-.workshop-bike-block__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
-}
-
-.workshop-bike-block__title {
-    margin-bottom: 0.2rem;
-    font-size: var(--text-base);
-    font-weight: 700;
-    color: var(--theme-text);
-}
-
-.workshop-bike-block__meta {
-    margin-bottom: 0;
-    color: var(--theme-soft);
-}
-
-.workshop-sidebar-facts,
-.workshop-member-facts {
-    display: grid;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.workshop-sidebar-facts dt,
-.workshop-member-facts__item dt {
-    margin-bottom: 0.15rem;
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.workshop-sidebar-facts dd,
-.workshop-member-facts__item dd {
-    margin-bottom: 0;
-    font-weight: 600;
-    color: var(--theme-text);
-}
-
-.workshop-member-facts__item {
-    padding: 0.85rem 1rem;
-    background: var(--theme-tint);
-    border: 1px solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.workshop-stat-card__value--text {
-    font-size: var(--text-large);
-    word-break: break-word;
-}
-
-.service-plan-groups {
-    display: grid;
-    gap: 1rem;
-}
-
-.service-plan-group {
-    padding: 1rem;
-    background: var(--theme-ground);
-    border: 1px solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.service-plan-group__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-    margin-bottom: 0.85rem;
-}
-
-.service-plan-group__title {
-    margin-bottom: 0.2rem;
-    color: var(--theme-text);
-}
-
-.service-plan-group__subtitle {
-    margin-bottom: 0;
-    color: var(--theme-soft);
-}
-
-.service-plan-page__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 19rem;
-    gap: 1rem;
-}
-
-.service-plan-page__main,
-.service-plan-page__sidebar {
-    min-width: 0;
-}
-
-.service-plan-page__sidebar {
-    display: grid;
-    gap: 1rem;
-}
-
-.service-plan-selector-stack {
-    display: grid;
-    gap: 0.75rem;
-    min-width: 18rem;
-}
-
-.service-plan-model-switcher {
-    min-width: 15rem;
-}
-
-.service-plan-model-switcher label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.service-plan-model-switcher .form-text {
-    text-align: left;
-}
-
-.service-plan-form > .form-group:last-child {
-    margin-bottom: 0;
-}
-
 .searchable-select {
     display: grid;
     gap: 0.55rem;
@@ -906,77 +430,10 @@ a {
     margin-top: -0.15rem;
 }
 
-.service-plan-table {
-    margin-bottom: 0;
-}
-
-.service-plan-table th,
-.service-plan-table td {
-    vertical-align: middle;
-}
-
-.service-plan-table tbody th {
-    font-weight: 600;
-}
-
-/* One heading row per part, so a whole plan fits on a screen. */
-.service-plan-table .service-plan-table__group th {
-    padding-top: 0.9rem;
-    padding-bottom: 0.3rem;
-    border-top: 0;
-    background: transparent;
-    font-size: var(--text-small);
-    color: var(--theme-soft);
-}
-
-.service-plan-table .service-plan-table__group:hover {
-    background: transparent;
-}
-
-/* Wide enough to show the number that is in them: 100000 km, 120 months. */
-.service-plan-table__distance {
-    min-width: 6.5rem;
-}
-
-.service-plan-table__months {
-    min-width: 4.75rem;
-}
-
-.service-plan-table__notes {
-    min-width: 8rem;
-}
-
-@media (max-width: 991.98px) {
-    .dashboard-page__header {
-        flex-direction: column;
-    }
-
-    .dashboard-page__header-actions {
-        justify-content: flex-start;
-    }
-
-    .service-plan-page__grid {
-        grid-template-columns: 1fr;
-    }
-}
-
 @media (max-width: 767.98px) {
-    .form-actions {
-        align-items: stretch;
-    }
-
     .location-panel {
         flex-direction: column;
         align-items: stretch;
-    }
-
-    .service-event-list__title-row,
-    .service-event-list__meta {
-        flex-direction: column;
-    }
-
-    .service-plan-group__header {
-        flex-direction: column;
     }
 }
 
@@ -990,26 +447,8 @@ a {
     border-radius: 50%;
 }
 
-// Email settings: each choice with what it means underneath.
-.notifications-form__choice {
-    margin-bottom: 1rem;
-
-    .form-check-label {
-        font-weight: 600;
-    }
-
-    .form-text {
-        margin-top: 0.15rem;
-    }
-}
-
 .notifications-page__address {
     margin-bottom: 1.25rem;
-}
-
-.notifications-page__note {
-    margin: 0.5rem 0 1rem;
-    font-size: var(--text-small);
 }
 
 .reminder-page__email-hint {
@@ -1017,148 +456,15 @@ a {
     font-size: var(--text-small);
 }
 
-/* A wide table scrolls inside its panel; it does not widen the page on a phone. */
-.page-shell,
- .inventory-panel,
- .service-plan-groups > *,
- .service-plan-page__grid > * {
-    min-width: 0;
-}
-
-/* Users and the profile page. */
-
-.user-table {
-    margin-bottom: 0;
-}
-
-.user-table th,
-.user-table td {
-    vertical-align: middle;
-}
-
-.user-table .status-pill {
-    margin-left: 0.4rem;
-}
-
-.user-profile {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    align-items: flex-start;
-}
-
-.user-profile__picture {
-    width: 6.5rem;
-    height: 6.5rem;
-    object-fit: cover;
-    border: 1px solid var(--theme-rule);
-    border-radius: 50%;
-}
-
-.user-profile__facts {
-    display: grid;
-    flex: 1 1 16rem;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.9rem 1.5rem;
-    min-width: 0;
-    margin: 0;
-}
-
-.user-profile__fact dt {
-    font-size: var(--text-small);
-    font-weight: 400;
-    color: var(--theme-soft);
-}
-
-.user-profile__fact dd {
-    margin: 0;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-/* Choosing the vehicle before logging maintenance. */
-.vehicle-choice {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: 1rem;
-    margin: 1.25rem 0;
-}
-
-.vehicle-choice__item {
-    display: grid;
-    gap: 0.3rem;
-    padding: 1.1rem;
-    color: var(--theme-text);
-    background: var(--theme-ground);
-    border: 1px solid var(--theme-rule);
-    border-radius: var(--radius);
-}
-
-.vehicle-choice__item:hover,
-.vehicle-choice__item:focus {
-    color: var(--theme-text);
-    background: var(--theme-tint);
-    border-color: var(--theme-text);
-}
-
-.vehicle-choice__item .fa {
-    font-size: var(--text-large);
-    color: var(--theme-text);
-}
-
-.vehicle-choice__name {
-    font-size: var(--text-base);
-    font-weight: 700;
-    color: var(--theme-text);
-}
-
-.vehicle-choice__odometer {
-    color: var(--theme-soft);
-}
-
-/* Sign-in: readable in both themes. */
-.login-card__title {
-    margin: 0;
-    font-size: var(--text-large);
-    font-weight: 700;
-    color: var(--theme-text);
-}
-
-.login-card .form-check-label {
-    cursor: pointer;
-}
-
 /* Labels for screen readers are positioned; inside a wide table they must stay
-   in the box that scrolls, or they widen the whole page on a phone. */
-.table-responsive,
-[class*='table-responsive-'],
+   in the box that scrolls, or they widen the page. */
 .inventory-panel__table-scroll {
     position: relative;
 }
 
-/* Correcting and deleting an entry. */
-.entry-actions {
-    display: inline-flex;
-    gap: 0.35rem;
-    align-items: center;
-}
-
-/* A message under a field that was not accepted reads as an error. */
-.help-block > ul.list-unstyled {
-    margin: 0.35rem 0 0;
-}
-
-.help-block > ul.list-unstyled > li {
-    font-size: var(--text-small);
-    font-weight: 600;
-    color: var(--theme-danger);
-}
-
 /* Deleting stands apart from saving, below the form. */
 .entry-delete {
-    margin-top: 1.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--theme-rule);
+    margin-top: var(--space-l);
 }
 
 .vehicle-delete__counts {

@@ -3,181 +3,66 @@
 {% block body_id 'reminder_index' %}
 
 {% block main %}
-<section class="page-shell reminder-page">
-    <div class="dashboard-page__header">
-        <div>
-            <span class="dashboard-page__eyebrow">{{ bike ? bike.name : 'label.allVehicles'|trans }}</span>
-            <h1 class="page-shell__title">{{ 'title.reminders'|trans }}</h1>
-            <p class="dashboard-page__intro">{{ 'body.reminder.summary'|trans }}</p>
-            {% if not app.user.wantsEmailReminders %}
-                <p class="reminder-page__email-hint">
-                    <a href="{{ path('user_notifications') }}"><i class="fa fa-envelope" aria-hidden="true"></i> {{ 'body.reminder.emailHint'|trans }}</a>
-                </p>
-            {% endif %}
-        </div>
-        <div class="dashboard-page__header-actions">
-            <a href="{{ path('reminder_new', bike ? {bike: bike.id} : {}) }}" class="btn btn-success dashboard-page__primary-action">
-                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.reminder'|trans }}
-            </a>
-            {% if bike %}
-                <a href="{{ path('reminder_index') }}" class="btn btn-outline-secondary">
-                    <i class="fa fa-list" aria-hidden="true"></i> {{ 'label.allVehicles'|trans }}
-                </a>
-                <a href="{{ path('bike_show', {id: bike.id}) }}" class="btn btn-outline-secondary">
-                    <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ bike.name }}
-                </a>
-            {% endif %}
-        </div>
+<section class="reminder-page">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.reminders'|trans }}</h1>
+        <a class="btn btn-primary" href="{{ path('reminder_new', bike ? {bike: bike.id} : {}) }}">{{ 'action.add.reminder'|trans }}</a>
     </div>
 
-    <section class="inventory-panel">
-        <div class="inventory-panel__header">
-            <div>
-                <h2 class="inventory-panel__title">{{ 'title.remindersActive'|trans }}</h2>
-                <p class="inventory-panel__subtitle">{{ 'body.reminder.active'|trans }}</p>
-            </div>
-            <span class="inventory-panel__badge">{{ items|length|number_format }}</span>
-        </div>
+    {{ include('dashboard/_vehicle_tabs.html.twig', {list: 'reminder_index', bike: bike}) }}
 
-        {% if items is not empty %}
-            {# A phone gets the same reminders as cards; the table does not fit there. #}
-            <ul class="service-event-list reminder-cards d-md-none">
-                {% for item in items %}
-                    {{ include('due/_item.html.twig', {item: item, today: today, showVehicle: not bike, showDetails: true, manageToken: token}, with_context = false) }}
-                {% endfor %}
-            </ul>
-            <div class="table-responsive d-none d-md-block">
-                <table class="table table-hover reminder-table reminder-table--active">
-                    <thead class="thead-dark">
-                        <tr>
-                            <th scope="col">{{ 'label.reminder'|trans }}</th>
-                            {% if not bike %}<th scope="col">{{ 'label.vehicle'|trans }}</th>{% endif %}
-                            <th scope="col">{{ 'label.due'|trans }}</th>
-                            <th scope="col">{{ 'label.repeats'|trans }}</th>
-                            <th scope="col">{{ 'label.status'|trans }}</th>
-                            <th scope="col"><span class="sr-only">{{ 'label.actions'|trans }}</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in items %}
-                            {% set reminder = item.reminder %}
-                            <tr>
-                                <th scope="row">
-                                    {{ reminder.title }}
-                                    {% if reminder.notes is not empty %}
-                                        <small class="d-block text-muted">{{ reminder.notes }}</small>
-                                    {% endif %}
-                                </th>
-                                {% if not bike %}
-                                    <td><a href="{{ path('bike_show', {id: reminder.bike.id}) }}">{{ reminder.bike.name }}</a></td>
-                                {% endif %}
-                                <td>
-                                    {% if reminder.dueDate %}<span class="d-block">{{ reminder.dueDate|date }}</span>{% endif %}
-                                    {% if reminder.dueOdometer is not null %}<span class="d-block">{{ reminder.dueOdometer|number_format }} km</span>{% endif %}
-                                </td>
-                                <td>
-                                    {% if reminder.repeatMonths %}
-                                        {{ include('dashboard/reminder/_repeat.html.twig', {months: reminder.repeatMonths}, with_context = false) }}
-                                    {% else %}
-                                        <span class="text-muted">{{ 'label.repeatsNot'|trans }}</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <span class="status-pill status-pill--{{ item.status }}">{{ ('status.' ~ item.status)|trans }}</span>
-                                    {% if item.remainingDays is not null %}
-                                        <small class="d-block text-muted">
-                                            {% if item.remainingDays >= 0 %}
-                                                {{ 'label.dueIn'|trans }} {{ item.remainingDays|number_format }} {{ 'label.days'|trans }}
-                                            {% else %}
-                                                {{ 'label.overdueBy'|trans }} {{ (item.remainingDays * -1)|number_format }} {{ 'label.days'|trans }}
-                                            {% endif %}
-                                        </small>
-                                    {% endif %}
-                                    {% if item.remainingDistance is not null %}
-                                        <small class="d-block text-muted">
-                                            {% if item.remainingDistance >= 0 %}
-                                                {{ 'label.dueIn'|trans }} {{ item.remainingDistance|number_format }} km
-                                            {% else %}
-                                                {{ 'label.overdueBy'|trans }} {{ (item.remainingDistance * -1)|number_format }} km
-                                            {% endif %}
-                                        </small>
-                                    {% endif %}
-                                </td>
-                                <td class="text-nowrap text-right">
-                                    <a href="{{ path('reminder_done', {id: reminder.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.markDone'|trans }}">
-                                        <i class="fa fa-check" aria-hidden="true"></i> {{ 'action.markDone'|trans }}
-                                    </a>
-                                    <a href="{{ path('reminder_edit', {id: reminder.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.edit'|trans }}">
-                                        <i class="fa fa-edit" aria-hidden="true"></i><span class="sr-only">{{ 'action.edit'|trans }}</span>
-                                    </a>
-                                    <form method="post" action="{{ path('reminder_delete', {id: reminder.id}) }}" class="d-inline" data-confirm="{{ 'body.reminder.confirmDelete'|trans }}">
-                                        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ 'action.delete.entry'|trans }}">
-                                            <i class="fa fa-trash" aria-hidden="true"></i><span class="sr-only">{{ 'action.delete.entry'|trans }}</span>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+    {% if items is empty %}
+    <p class="empty-note">{{ 'body.reminder.empty'|trans }} {{ 'body.reminder.summary'|trans }}</p>
+    {% endif %}
+    {% for status in ['overdue', 'warning', 'ok'] %}
+    {% set those = items|filter(item => item.status == status) %}
+    {% if those is not empty %}
+    <div class="list-head">
+        <h2>{{ ('status.' ~ status)|trans }}</h2>
+    </div>
+    <ul class="ledger reminders">
+        {% for item in those %}
+        {% set reminder = item.reminder %}
+        <li class="reminder" data-vehicle="{{ reminder.bike.colour }}">
+            <div class="reminder__what">
+                <a class="leads__open" href="{{ path('reminder_edit', {id: reminder.id}) }}">{{ reminder.title }}</a>
+                {% if reminder.notes is not empty %}<small class="reminder__notes">{{ reminder.notes }}</small>{% endif %}
             </div>
-        {% else %}
-            <p class="bike-detail__empty">{{ 'body.reminder.empty'|trans }}</p>
-        {% endif %}
-    </section>
+            {% if not bike %}<span class="reminder__vehicle">{{ reminder.bike.name }}</span>{% endif %}
+            <span class="reminder__when">
+                {{- include('due/_when.html.twig', {item: item, today: today, full: true}, with_context = false) -}}
+                {%- if reminder.repeatMonths %}, {{ include('dashboard/reminder/_repeat.html.twig', {months: reminder.repeatMonths}, with_context = false)|trim }}{% endif -%}
+            </span>
+            {{ include('due/_plate.html.twig', {item: item}, with_context = false) }}
+            <a class="reminder__done btn btn-sm btn-outline-secondary{{ status == 'ok' ? ' reminder__done--later' }}" href="{{ path('reminder_done', {id: reminder.id}) }}" aria-label="{{ 'action.markDone'|trans }}: {{ reminder.title }}">{{ 'action.markDone'|trans }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% endfor %}
 
     {% if finished is not empty %}
-        <section class="inventory-panel">
-            <div class="inventory-panel__header">
-                <div>
-                    <h2 class="inventory-panel__title">{{ 'title.remindersFinished'|trans }}</h2>
-                    <p class="inventory-panel__subtitle">{{ 'body.reminder.finished'|trans }}</p>
-                </div>
-                <span class="inventory-panel__badge">{{ finished|length|number_format }}</span>
-            </div>
-
-            <div class="table-responsive">
-                <table class="table table-hover reminder-table reminder-table--finished">
-                    <thead class="thead-dark">
-                        <tr>
-                            <th scope="col">{{ 'label.reminder'|trans }}</th>
-                            {% if not bike %}<th scope="col">{{ 'label.vehicle'|trans }}</th>{% endif %}
-                            <th scope="col">{{ 'label.doneOn'|trans }}</th>
-                            <th scope="col">{{ 'label.cost'|trans }}</th>
-                            <th scope="col"><span class="sr-only">{{ 'label.actions'|trans }}</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for reminder in finished %}
-                            <tr>
-                                <th scope="row">{{ reminder.title }}</th>
-                                {% if not bike %}
-                                    <td><a href="{{ path('bike_show', {id: reminder.bike.id}) }}">{{ reminder.bike.name }}</a></td>
-                                {% endif %}
-                                <td>{{ reminder.completedOn|date }}</td>
-                                <td>{{ reminder.totalCost|euros }}</td>
-                                <td class="text-nowrap text-right">
-                                    <a href="{{ path('reminder_edit', {id: reminder.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.setAgain'|trans }}">
-                                        <i class="fa fa-redo" aria-hidden="true"></i> {{ 'action.setAgain'|trans }}
-                                    </a>
-                                    <form method="post" action="{{ path('reminder_delete', {id: reminder.id}) }}" class="d-inline" data-confirm="{{ 'body.reminder.confirmDelete'|trans }}">
-                                        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ 'action.delete.entry'|trans }}">
-                                            <i class="fa fa-trash" aria-hidden="true"></i><span class="sr-only">{{ 'action.delete.entry'|trans }}</span>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </section>
+    <div class="list-head">
+        <h2>{{ 'title.remindersFinished'|trans }}</h2>
+    </div>
+    <ul class="ledger reminders reminders--finished">
+        {% for reminder in finished %}
+        <li class="reminder" data-vehicle="{{ reminder.bike.colour }}">
+            <div class="reminder__what"><a class="leads__open" href="{{ path('reminder_edit', {id: reminder.id}) }}">{{ reminder.title }}</a></div>
+            {% if not bike %}<span class="reminder__vehicle">{{ reminder.bike.name }}</span>{% endif %}
+            <span class="reminder__when">{{ reminder.completedOn|date }}</span>
+            <b class="reminder__cost">{{ reminder.totalCost|euros }}</b>
+            <a class="reminder__done btn btn-sm btn-outline-secondary" href="{{ path('reminder_edit', {id: reminder.id}) }}">{{ 'action.setAgain'|trans }}</a>
+        </li>
+        {% endfor %}
+    </ul>
     {% endif %}
 
     {% if totalCost > 0 %}
-        <p class="reminder-page__total text-muted">{{ 'label.reminderCostsToDate'|trans }} <strong>{{ totalCost|euros }}</strong></p>
+    <p class="fine-print">{{ 'label.reminderCostsToDate'|trans }} <b>{{ totalCost|euros }}</b></p>
+    {% endif %}
+    {% if not app.user.wantsEmailReminders %}
+    <p class="list-foot reminder-page__email-hint"><a href="{{ path('user_notifications') }}">{{ 'body.reminder.emailHint'|trans }}</a></p>
     {% endif %}
 </section>
 {% endblock %}

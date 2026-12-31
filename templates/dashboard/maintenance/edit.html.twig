@@ -1,28 +1,23 @@
 {% extends 'dashboard/layout.html.twig' %}
 
 {% block body_id 'maintenance_edit' %}
+{% block body_class 'has-action' %}
 
 {% block main %}
-    <section class="page-shell">
-        <h1 class="page-shell__title">{{ 'title.edit.maintenance'|trans }}</h1>
-        <p class="dashboard-page__intro">{{ maintenance.bike.name }} · {{ 'body.maintenance.edit'|trans }}</p>
+    {{ include('dashboard/maintenance/_form.html.twig', {
+        form: form,
+        bike: maintenance.bike,
+        checklist: checklist,
+        title: 'title.edit.maintenance'|trans,
+        back_url: path('maintenance_show', {id: maintenance.id}),
+    }, with_context = false) }}
 
-        {{ include('dashboard/maintenance/_form.html.twig', {
-            form: form,
-            showBikeSelecor: false,
-            button_label: 'action.save'|trans,
-            include_save_and_create_new: false,
-            include_back_to_home_link: true,
-            back_url: path('maintenance_show', {id: maintenance.id}),
-        }, with_context = false) }}
-
-        {{ include('dashboard/_delete_entry.html.twig', {
-            action: path('maintenance_delete', {id: maintenance.id}),
-            token: token,
-            confirm: 'body.maintenance.confirmDelete'|trans,
-            label: 'action.delete.maintenance'|trans,
-        }, with_context = false) }}
-    </section>
+    {{ include('dashboard/_delete_entry.html.twig', {
+        action: path('maintenance_delete', {id: maintenance.id}),
+        token: token,
+        confirm: 'body.maintenance.confirmDelete'|trans,
+        label: 'action.delete.maintenance'|trans,
+    }, with_context = false) }}
 {% endblock %}
 
 {% block javascripts %}

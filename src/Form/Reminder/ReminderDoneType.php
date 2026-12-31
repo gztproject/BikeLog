@@ -37,7 +37,7 @@ class ReminderDoneType extends AbstractType
             'input' => 'datetime_immutable',
             'constraints' => [new NotNull(['message' => 'reminder.done_date_required'])],
         ])->add('cost', NumberType::class, [
-            'label' => 'label.costEur',
+            'label' => 'label.cost',
             'required' => false,
             'html5' => true,
             'scale' => 2,

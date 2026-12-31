@@ -22,6 +22,16 @@ final class VehicleColour
         6 => 'navy',
     ];
 
+    /** number => [as a ground under white, as text on white]; emails cannot read the style sheet. */
+    public const HEX = [
+        1 => ['#436cc8', '#345bb3'],
+        2 => ['#620054', '#620054'],
+        3 => ['#8a6d2c', '#755a1d'],
+        4 => ['#144316', '#144316'],
+        5 => ['#b73884', '#a42c74'],
+        6 => ['#032593', '#032593'],
+    ];
+
     /**
      * The first colour that the fewest of these vehicles have.
      *

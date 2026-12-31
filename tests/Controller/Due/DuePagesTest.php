@@ -158,16 +158,17 @@ class DuePagesTest extends CatalogueWebTestCase
         foreach ([$home->filter('.book__what')->selectLink('Lubricate chain'), $page->selectLink('Log the service')] as $link) {
             $form = $rider->click($link->link());
             self::assertResponseIsSuccessful();
-            $chosen = $form->filter('tr.maintenance-task-row td.taskInput select option[selected]');
-            self::assertCount(1, $chosen);
-            self::assertSame('Lubricate chain', trim($chosen->text()));
+            $done = $form->filter('input[data-job][checked]');
+            self::assertCount(1, $done);
+            self::assertStringContainsString('Lubricate chain', $done->closest('.job')->text());
         }
 
         // Anything else in that place is ignored.
         foreach (['nonsense', '00000000-0000-0000-0000-000000000000'] as $task) {
             $form = $rider->request('GET', '/dashboard/maintenance/new/'.$bike->getId().'?task='.$task);
             self::assertResponseIsSuccessful();
-            self::assertCount(0, $form->filter('tr.maintenance-task-row'));
+            self::assertCount(0, $form->filter('input[data-job][checked]'));
+            self::assertCount(2, $form->filter('input[data-job]'), 'what the plan has is there to tick');
         }
     }
 

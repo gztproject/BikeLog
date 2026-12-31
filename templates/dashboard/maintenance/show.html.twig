@@ -3,56 +3,50 @@
 {% block body_id 'maintenance_show' %}
 
 {% block main %}
+{% set bike = maintenance.bike %}
+<article class="entry" data-vehicle="{{ bike.colour }}">
+    {{ include('form/_head.html.twig', {title: 'label.service'|trans, vehicle: bike.name, back_url: path('maintenance_index', {bike: bike.id})}, with_context = false) }}
 
-<h1>
-	{{ 'title.maintenance'|trans }}
-</h1>
-
-<h2>
-	{{ maintenance.dateString }}
-	@
-	{{ maintenance.workshop.name }}
-</h2>
-<h3>
-	{{ maintenance.bike.name }}
-	:
-	{{ maintenance.odometer|number_format }}
-	km
-</h3>
-
-<table class="table table-hover table-striped">
-	<thead class="thead-dark">
-		<tr>
-			<th scope="col">{{ "label.task"|trans }}</th>
-			<th>{{ "label.cost"|trans }}</th>
-		</tr>
-	</thead>
-	<tbody>
-	{% for t in maintenance.maintenanceTasks %}
-	<tr>
-		<th scope="row">{{ t.task|localized }}</td>
-		<td>{{ t.cost|euros }}</td>
-
-	</tr>
-
-	{% endfor %}
-	</tbody>
-</table>
-
-<div class="form-actions">
-	<a href="{{ path('maintenance_edit', {id: maintenance.id}) }}" class="btn btn-primary">
-		<i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit'|trans }}
-	</a>
-	<a href="{{ path('maintenance_index', {bike: maintenance.bike.id}) }}" class="btn btn-link">
-		<i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
-	</a>
-</div>
-
-{{ include('dashboard/_delete_entry.html.twig', {
-	action: path('maintenance_delete', {id: maintenance.id}),
-	token: 'maintenance',
-	confirm: 'body.maintenance.confirmDelete'|trans,
-	label: 'action.delete.maintenance'|trans,
-}, with_context = false) }}
-
+    <div class="columns">
+        <div>
+            <table class="bill">
+                <caption class="sr-only">{{ 'title.whatWasDone'|trans }}</caption>
+                <thead class="sr-only">
+                    <tr><th scope="col">{{ 'label.task'|trans }}</th><th scope="col">{{ 'label.cost'|trans }}</th></tr>
+                </thead>
+                <tbody>
+                    {% for done in maintenance.maintenanceTasks %}
+                    <tr><th scope="row">{{ done.task|localized }}</th><td>{{ done.cost|euros }}</td></tr>
+                    {% endfor %}
+                    {% if maintenance.unspecifiedCosts > 0 %}
+                    <tr><th scope="row">{{ 'label.unspecifiedCosts'|trans }}</th><td>{{ maintenance.unspecifiedCosts|euros }}</td></tr>
+                    {% endif %}
+                </tbody>
+                <tfoot>
+                    <tr><th scope="row">{{ 'label.total'|trans }}</th><td>{{ maintenance.totalCost|euros }}</td></tr>
+                </tfoot>
+            </table>
+        </div>
+        <div>
+            <dl class="facts">
+                <div><dt>{{ 'label.date'|trans }}</dt><dd>{{ maintenance.dateString }}</dd></div>
+                <div><dt>{{ 'label.odometer'|trans }}</dt><dd>{{ maintenance.odometer|number_format }} km</dd></div>
+                <div><dt>{{ 'label.workshop.workshop'|trans }}</dt><dd>{{ maintenance.workshop.name }}</dd></div>
+                {% if maintenance.spentTime > 0 %}
+                <div><dt>{{ 'label.spentTime'|trans }}</dt><dd>{{ maintenance.spentTime|number_format(1) }} h</dd></div>
+                {% endif %}
+            </dl>
+            {% if maintenance.comment is not empty %}<p class="fine-print">{{ maintenance.comment }}</p>{% endif %}
+            <div class="page-actions">
+                <a class="btn btn-vehicle" href="{{ path('maintenance_edit', {id: maintenance.id}) }}">{{ 'action.edit'|trans }}</a>
+                {{ include('dashboard/_delete_entry.html.twig', {
+                    action: path('maintenance_delete', {id: maintenance.id}),
+                    token: token,
+                    confirm: 'body.maintenance.confirmDelete'|trans,
+                    label: 'action.delete.maintenance'|trans,
+                }, with_context = false) }}
+            </div>
+        </div>
+    </div>
+</article>
 {% endblock %}

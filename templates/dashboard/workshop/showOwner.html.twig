@@ -1,148 +1,74 @@
 {% extends 'dashboard/layout.html.twig' %}
 
-{% set clientCount = workshop.clients|length %}
-{% set bikeCount = 0 %}
-{% set maintenanceCount = 0 %}
-{% for client in workshop.clients %}
-    {% set bikeCount = bikeCount + client.bikes|length %}
-    {% for bike in client.bikes %}
-        {% set maintenanceCount = maintenanceCount + bike.getFilteredMaintenances(workshop)|length %}
-    {% endfor %}
-{% endfor %}
-
 {% block body_id 'workshop_show_owner' %}
 
 {% block main %}
-<section class="page-shell dashboard-page dashboard-page--workshop-detail">
-    <div class="dashboard-page__header">
-        <div>
-            <span class="dashboard-page__eyebrow">{{ 'label.workshop.owner'|trans }} · {{ workshop.owner.username }}</span>
-            <h1 class="page-shell__title">{{ workshop.name }}</h1>
-            <p class="dashboard-page__intro">{{ 'body.workshopShow.ownerSummary'|trans }}</p>
-        </div>
-        <div class="dashboard-page__header-actions">
-            <a href="{{ path('workshop_index', { 'area': area|default('dashboard') }) }}" class="btn btn-outline-secondary">
-                <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
-            </a>
-        </div>
+{% set vehicleCount = 0 %}
+{% set serviceCount = 0 %}
+{% for client in workshop.clients %}
+    {% set vehicleCount = vehicleCount + client.bikes|length %}
+    {% for bike in client.bikes %}
+        {% set serviceCount = serviceCount + bike.getFilteredMaintenances(workshop)|length %}
+    {% endfor %}
+{% endfor %}
+<section>
+    <div class="list-head list-head--page">
+        <h1>{{ workshop.name }}</h1>
+        <a href="{{ path('workshop_index', {area: area}) }}">{{ 'action.allWorkshops'|trans }}</a>
     </div>
+    {% if workshop.owner.id != app.user.id %}
+    <p class="fine-print">{{ 'label.workshop.owner'|trans }}: {{ workshop.owner.username }}</p>
+    {% endif %}
+    <dl class="cells cells--row">
+        <div><dt>{{ 'label.workshop.clients'|trans }}</dt><dd><b>{{ workshop.clients|length|number_format }}</b></dd></div>
+        <div><dt>{{ 'menu.bikes'|trans }}</dt><dd><b>{{ vehicleCount|number_format }}</b></dd></div>
+        <div><dt>{{ 'title.maintenance'|trans }}</dt><dd><b>{{ serviceCount|number_format }}</b></dd></div>
+        <div><dt>{{ 'label.workshop.totalWorkTime'|trans }}</dt><dd><b>{{ workshop.workTime|number_format(1) }} {{ 'label.workshop.hours'|trans }}</b></dd></div>
+    </dl>
+</section>
 
-    <div class="dashboard-stat-strip">
-        <article class="dashboard-stat-card">
-            <span class="dashboard-stat-card__label">{{ 'label.workshop.clients'|trans }}</span>
-            <strong class="dashboard-stat-card__value">{{ clientCount|number_format }}</strong>
-        </article>
-        <article class="dashboard-stat-card">
-            <span class="dashboard-stat-card__label">{{ 'label.inventoryCount'|trans }}</span>
-            <strong class="dashboard-stat-card__value">{{ bikeCount|number_format }}</strong>
-            <span class="dashboard-stat-card__meta">{{ 'label.units.bikes'|trans }}</span>
-        </article>
-        <article class="dashboard-stat-card">
-            <span class="dashboard-stat-card__label">{{ 'title.maintenance'|trans }}</span>
-            <strong class="dashboard-stat-card__value">{{ maintenanceCount|number_format }}</strong>
-            <span class="dashboard-stat-card__meta">{{ 'label.units.services'|trans }}</span>
-        </article>
-        <article class="dashboard-stat-card">
-            <span class="dashboard-stat-card__label">{{ 'label.workshop.totalWorkTime'|trans }}</span>
-            <strong class="dashboard-stat-card__value">{{ workshop.workTime|number_format(1) }}</strong>
-            <span class="dashboard-stat-card__meta">{{ 'label.workshop.hours'|trans }}</span>
-        </article>
+{% for client in workshop.clients %}
+<section>
+    <div class="list-head">
+        <h2>{{ client.username }}</h2>
     </div>
-
-    {% if clientCount == 0 %}
-        <section class="inventory-panel">
-            <div class="inventory-panel__header">
-                <div>
-                    <h2 class="inventory-panel__title">{{ 'label.workshop.clients'|trans }}</h2>
-                    <p class="inventory-panel__subtitle">{{ 'body.workshopShow.noClients'|trans }}</p>
-                </div>
-            </div>
-        </section>
+    {% if client.bikes is empty %}
+    <p class="empty-note">{{ 'label.noneFound.bikes'|trans }}</p>
     {% else %}
-        {% for client in workshop.clients %}
-            <section class="inventory-panel workshop-client-panel">
-                <div class="inventory-panel__header">
-                    <div>
-                        <h2 class="inventory-panel__title">{{ client.username }}</h2>
-                        <p class="inventory-panel__subtitle">{{ 'body.workshopShow.clientInventory'|trans }}</p>
-                    </div>
-                    <span class="inventory-panel__badge">{{ client.bikes|length|number_format }} {{ 'label.units.bikes'|trans }}</span>
+    <ul class="ledger">
+        {% for bike in client.bikes %}
+        {% set services = bike.getFilteredMaintenances(workshop) %}
+        <li data-vehicle="{{ bike.colour }}">
+            <details class="fold">
+                <summary class="fold__head">
+                    <b class="in-colour">{{ bike.model ?: bike.name }}</b>
+                    <span>{{ 'label.servicesCount'|trans({'%count%': services|length}) }}</span>
+                    <span class="fold__more">{{ bike.year }}, {{ bike.odometer|number_format }} km</span>
+                </summary>
+                <div class="fold__body">
+                    {% if services is empty %}
+                    <p>{{ 'label.noneFound.maintenances'|trans }}</p>
+                    {% else %}
+                    <ul class="ledger ledger--inside">
+                        {% for maintenance in services %}
+                        <li class="leads">
+                            <div>
+                                <b>{{ maintenance.description(0, app.request.locale) }}</b>
+                                <small>{{ maintenance.dateString }}, {{ maintenance.odometer|number_format }} km</small>
+                            </div>
+                            <span>{{ maintenance.spentTime|number_format(1) }} {{ 'label.workshop.hours'|trans }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
                 </div>
-
-                {% if client.bikes is empty %}
-                    <p class="text-muted mb-0">{{ 'label.noneFound.bikes'|trans }}</p>
-                {% else %}
-                    {% for bike in client.bikes %}
-                        {% set bikeMaintenances = bike.getFilteredMaintenances(workshop) %}
-                        <div class="workshop-bike-block">
-                            <div class="workshop-bike-block__header">
-                                <div>
-                                    <h3 class="workshop-bike-block__title">
-                                        {{ bike.year }} {{ bike.model ?: bike.name }} ({{ bike.odometer|number_format }} km)
-                                    </h3>
-                                    <p class="workshop-bike-block__meta">
-                                        {{ bikeMaintenances|length|number_format }} {{ 'label.units.services'|trans }}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="table-responsive-sm inventory-panel__table-shell">
-                                <table class="table table-hover table-bordered workshop-table">
-                                    <thead class="thead-dark">
-                                        <tr>
-                                            <th scope="col">{{ 'label.date'|trans }}</th>
-                                            <th scope="col">{{ 'label.odometer'|trans }}</th>
-                                            <th scope="col">{{ 'label.description'|trans }}</th>
-                                            <th scope="col">{{ 'label.spentTime'|trans }}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for maintenance in bikeMaintenances %}
-                                        <tr>
-                                            <td><strong>{{ maintenance.dateString }}</strong></td>
-                                            <td>{{ maintenance.odometer|number_format }} km</td>
-                                            <td>{{ maintenance.description(0, app.request.locale) }}</td>
-                                            <td>{{ maintenance.spentTime|number_format(1) }} {{ 'label.workshop.hours'|trans }}</td>
-                                        </tr>
-                                        {% else %}
-                                        <tr class="table-warning">
-                                            <td colspan="4" class="text-center">{{ 'label.noneFound.maintenances'|trans }}</td>
-                                        </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    {% endfor %}
-                {% endif %}
-            </section>
+            </details>
+        </li>
         {% endfor %}
+    </ul>
     {% endif %}
 </section>
-{% endblock %}
-
-{% block sidebar %}
-    {{ parent() }}
-
-    <section class="sidebar-card">
-        <h2 class="sidebar-card__title">{{ 'label.workshopActions'|trans }}</h2>
-        <p class="sidebar-card__text">{{ 'body.workshopShow.ownerSidebar'|trans }}</p>
-        <dl class="workshop-sidebar-facts">
-            <div>
-                <dt>{{ 'label.workshop.owner'|trans }}</dt>
-                <dd>{{ workshop.owner.username }}</dd>
-            </div>
-            <div>
-                <dt>{{ 'label.workshop.totalWorkTime'|trans }}</dt>
-                <dd>{{ workshop.workTime|number_format(1) }} {{ 'label.workshop.hours'|trans }}</dd>
-            </div>
-            <div>
-                <dt>{{ 'label.workshop.clients'|trans }}</dt>
-                <dd>{{ clientCount|number_format }}</dd>
-            </div>
-        </dl>
-        <a href="{{ path('workshop_index', { 'area': area|default('dashboard') }) }}" class="btn btn-outline-secondary btn-block">
-            <i class="fa fa-list" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
-        </a>
-    </section>
+{% else %}
+<p class="empty-note">{{ 'body.workshopShow.noClients'|trans }}</p>
+{% endfor %}
 {% endblock %}

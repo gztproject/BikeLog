@@ -86,8 +86,7 @@ function highlightChannel(channel) {
     $channelButtons.each(function () {
         const $button = $(this);
         const selected = $button.data('channel') === channel;
-        $button.toggleClass('btn-primary', selected);
-        $button.toggleClass('btn-outline-primary', !selected);
+        $button.toggleClass('is-active', selected);
         $button.attr('aria-pressed', selected ? 'true' : 'false');
     });
 }

@@ -295,20 +295,6 @@ select.pump__vehicle {
         clip-path: inset(50%);
     }
 
-    // One thing to do: its button stands where the menu is on other pages, and the panel of the vehicle at the top.
-    .has-action {
-        --nav-height: 5rem;
-
-        .app-bar,
-        .page-footer {
-            display: none;
-        }
-
-        #main_container {
-            padding-top: 0;
-        }
-    }
-
     .pump__panel {
         margin-inline: calc(-1 * var(--space));
         padding-top: env(safe-area-inset-top);
@@ -322,15 +308,6 @@ select.pump__vehicle {
         overflow: hidden;
         clip-path: inset(50%);
         white-space: nowrap;
-    }
-
-    .pump__save {
-        position: fixed;
-        inset: auto 0 0;
-        z-index: 1030;
-        padding: 0.75rem var(--space) calc(0.75rem + env(safe-area-inset-bottom));
-        background: var(--theme-ground);
-        border-top: var(--line) solid var(--theme-strong);
     }
 }
 

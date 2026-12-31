@@ -1,0 +1,79 @@
+// The list of reminders: what and which vehicle, when, how urgent, and a button to write it down as done.
+
+.reminder {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 0.75rem;
+    align-items: center;
+    padding: 0.65rem 0;
+    font-variant-numeric: tabular-nums;
+
+    &:hover {
+        background: var(--theme-tint);
+    }
+
+    .status-pill,
+    .reminder__cost {
+        grid-area: 1 / 2;
+        align-self: center;
+        justify-self: end;
+    }
+}
+
+.reminder__what {
+    grid-area: 1 / 1;
+}
+
+.reminder__notes {
+    display: block;
+    font-size: var(--text-small);
+    color: var(--theme-soft);
+}
+
+.reminder__vehicle {
+    grid-column: 1;
+    font-weight: 600;
+    color: var(--vehicle-text);
+}
+
+.reminder__when {
+    grid-column: 1;
+    color: var(--theme-soft);
+}
+
+.reminder__done {
+    position: relative;
+    grid-area: 2 / 2 / 4 / 3;
+    align-self: end;
+    justify-self: end;
+}
+
+@media (max-width: 767.98px) {
+    // What is not due yet can be written down as done from its own page.
+    .reminder__done--later.btn {
+        display: none;
+    }
+}
+
+@media (min-width: 768px) {
+    .reminder {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(8.5rem, auto) 8rem;
+        gap: 0 1rem;
+
+        > *,
+        .status-pill,
+        .reminder__cost {
+            grid-area: auto;
+        }
+    }
+
+    // On the page of one vehicle its name is not repeated.
+    .reminder:not(:has(.reminder__vehicle)) {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(8.5rem, auto) 8rem;
+    }
+
+    .reminder__done {
+        align-self: center;
+    }
+}

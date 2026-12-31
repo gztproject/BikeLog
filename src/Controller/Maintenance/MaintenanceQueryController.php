@@ -49,7 +49,8 @@ class MaintenanceQueryController extends AbstractController
             throw $this->createNotFoundException("Maintenances can only be shown to the owners of their bikes.");
 
         return $this->render('dashboard/maintenance/show.html.twig', [
-            'maintenance' => $maintenance
+            'maintenance' => $maintenance,
+            'token' => MaintenanceCommandController::TOKEN,
         ]);
     }
 }

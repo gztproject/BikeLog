@@ -19,6 +19,7 @@ maintenance:
   odometer_below_recorded: Stanje števca mora biti vsaj %minimum% km, kolikor je bilo do tega datuma že zabeleženo.
   spent_time_non_negative: Porabljen čas ne sme biti negativen.
   unspecified_costs_non_negative: Neopredeljeni stroški ne smejo biti negativni.
+  task_required: Izberite opravilo.
   task_cost_non_negative: Cena opravila ne sme biti negativna.
 catalogue:
   component_exists: Del s tem imenom že obstaja.

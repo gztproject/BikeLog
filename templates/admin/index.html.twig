@@ -1,63 +1,31 @@
-{% extends 'admin/layout.html.twig' %}
+{% extends 'dashboard/layout.html.twig' %}
 
 {% block body_id 'admin_index' %}
 
 {% block main %}
-    <h1>{{ 'title.admin'|trans }}</h1>
-
-    <div class="row mb-4">
-        <div class="col-md-6 mb-3">
-            <div class="card h-100">
-                <div class="card-header">
-                    <a href="{{ path('admin_catalogue') }}"><h2>{{ 'title.catalogue'|trans }}</h2></a>
-                </div>
-                <div class="card-body">
-                    <p>{{ 'body.admin.catalogue'|trans }}</p>
-                    <a href="{{ path('admin_catalogue') }}" class="btn btn-outline-secondary">
-                        <i class="fa fa-list" aria-hidden="true"></i> {{ 'menu.catalogue'|trans }}
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6 mb-3">
-            <div class="card h-100">
-                <div class="card-header">
-                    <a href="{{ path('admin_service_plans') }}"><h2>{{ 'menu.servicePlans'|trans }}</h2></a>
-                </div>
-                <div class="card-body">
-                    <p>{{ 'body.admin.servicePlans'|trans }}</p>
-                    <a href="{{ path('admin_service_plans') }}" class="btn btn-outline-secondary">
-                        <i class="fa fa-cogs" aria-hidden="true"></i> {{ 'menu.servicePlans'|trans }}
-                    </a>
-                    <a href="{{ path('admin_model_new') }}" class="btn btn-outline-secondary">
-                        <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.model'|trans }}
-                    </a>
-                </div>
-            </div>
-        </div>
+<div class="narrow">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.admin'|trans }}</h1>
     </div>
-
-    <div class="row">
-    <div class="col-12">
-        <div class="bs-component">
-            <div class="card">
-                <div class="card-header">
-                    <a href="{{ path('workshop_index', { 'area': area }) }}"><h2>
-                            {{ 'title.workshops'|trans }}
-                        </h2></a>
-                </div>
-                <div class="card-body">
-                    {{ include('dashboard/workshop/_table.html.twig', {workshops: workshops, area: area}, with_context = false) }}
-                </div>
+    <ul class="ledger">
+        {% for place in [
+            {to: 'admin_catalogue', text: 'menu.catalogue', about: 'body.admin.catalogue'},
+            {to: 'admin_service_plans', text: 'menu.servicePlans', about: 'body.admin.servicePlans'},
+            {to: 'admin_user_index', text: 'menu.users', about: 'body.users.intro'},
+            {to: 'admin_update', text: 'menu.updater', about: 'body.admin.update'},
+        ] %}
+        <li class="leads">
+            <div>
+                <a class="leads__open" href="{{ path(place.to) }}">{{ place.text|trans }}</a>
+                <small>{{ place.about|trans }}</small>
             </div>
-        </div>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div class="list-head">
+        <h2>{{ 'title.workshops'|trans }}</h2>
     </div>
+    {{ include('dashboard/workshop/_list.html.twig', {workshops: workshops, area: area}, with_context = false) }}
 </div>
-    
-{% endblock %}
-
-{% block sidebar %}
-    
-    {{ parent() }}
-
 {% endblock %}

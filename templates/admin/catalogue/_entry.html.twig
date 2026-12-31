@@ -1,0 +1,28 @@
+{#
+    One part or task of the catalogue to add or change, and to delete while nothing uses it.
+    Expects title, about, form, token; when it is not a new one: delete_url, and in_use, which says why it has to stay.
+#}
+<div class="narrow">
+{{ form_start(form, {attr: {class: 'entry catalogue-form', autocomplete: 'off'}}) }}
+    {{ include('form/_head.html.twig', {title: title, back_url: path('admin_catalogue')}, with_context = false) }}
+    {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
+    <p class="fine-print">{{ about }}</p>
+    <div class="fields">
+        {% for field in form %}
+        {% if 'hidden' not in field.vars.block_prefixes %}{{ form_row(field, {wide: true}) }}{% endif %}
+        {% endfor %}
+    </div>
+    <div class="entry__save">
+        <button type="submit" class="btn btn-primary">{{ 'action.save'|trans }}</button>
+    </div>
+{{ form_end(form) }}
+
+{% if in_use|default('') %}
+<p class="fine-print">{{ in_use }}</p>
+{% elseif delete_url|default('') %}
+<form method="post" action="{{ delete_url }}" class="entry-delete">
+    <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+    <button type="submit" class="btn btn-outline-danger">{{ 'action.delete.entry'|trans }}</button>
+</form>
+{% endif %}
+</div>

@@ -42,17 +42,7 @@
         {% if services is empty %}
         <p class="empty-note">{{ 'label.noneFound.maintenances'|trans }}</p>
         {% else %}
-        <ol class="stamps">
-            {% for service in services %}
-            <li>
-                <a class="stamps__service" href="{{ path('maintenance_show', {id: service.id}) }}">
-                    <span>{{ service.odometer|number_format }} km</span>
-                    <span class="stamps__stamp">{{ 'label.done'|trans }}<br>{{ service.dateString }}</span>
-                    <span class="stamps__tasks">{{ service.description(0, app.request.locale) }}</span>
-                </a>
-            </li>
-            {% endfor %}
-        </ol>
+        {{ include('dashboard/bike/_stamps.html.twig', {services: services}, with_context = false) }}
         {% endif %}
     </div>
 </div>

@@ -15,8 +15,6 @@ Encore
 
     //JavaScripts
     .addEntry('js/app', './assets/js/app.js')
-    .addEntry('js/user/admin', './assets/js/user/admin.js')
-    .addEntry('js/user/showUser', './assets/js/user/showUser.js')
     .addEntry('js/admin/update', './assets/js/admin/update.js')
 
     //Common
@@ -39,8 +37,6 @@ Encore
 
     //Styles
     .addStyleEntry('css/app', ['./assets/scss/app.scss'])
-    .addStyleEntry('css/admin', ['./assets/scss/admin.scss'])
-    .addStyleEntry('css/maintenance', ['./assets/scss/maintenance.scss'])
 
 
     //plugins

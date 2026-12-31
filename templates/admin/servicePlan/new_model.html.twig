@@ -1,48 +1,28 @@
 {% extends 'dashboard/layout.html.twig' %}
 
 {% block body_id 'admin_model_new' %}
+{% block body_class 'has-action' %}
 
 {% block main %}
-<section class="page-shell service-plan-page">
-    <div class="dashboard-page__header">
-        <div>
-            <span class="dashboard-page__eyebrow">{{ 'menu.servicePlans'|trans }}</span>
-            <h1 class="page-shell__title">{{ 'title.new.model'|trans }}</h1>
-            <p class="dashboard-page__intro">{{ 'body.servicePlan.newModel'|trans }}</p>
-        </div>
-        <div class="dashboard-page__header-actions">
-            <a href="{{ path('admin_service_plans') }}" class="btn btn-outline-secondary">
-                <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'menu.servicePlans'|trans }}
-            </a>
-        </div>
+<div class="narrow">
+{{ form_start(form, {attr: {class: 'entry model-form', autocomplete: 'off'}}) }}
+    {{ include('form/_head.html.twig', {title: 'title.new.model'|trans, back_url: path('admin_index')}, with_context = false) }}
+    {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
+    <p class="fine-print">{{ 'body.servicePlan.newModel'|trans }}</p>
+    <div class="fields">
+        {{ form_row(form.manufacturer) }}
+        {{ form_row(form.manufacturerName) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.alterName) }}
+        {{ form_row(form.yearFrom) }}
+        {{ form_row(form.yearTo) }}
+        {{ form_row(form.displacement) }}
+        {{ form_row(form.fuelTankSize) }}
+        {{ form_row(form.planSource, {wide: true}) }}
     </div>
-
-    <section class="inventory-panel">
-        <div class="form-section">
-            {{ form_start(form, {'attr': {'class': 'service-plan-form'}}) }}
-            {{ form_errors(form) }}
-            <div class="row">
-                <div class="col-lg-6">{{ form_row(form.manufacturer) }}</div>
-                <div class="col-lg-6">{{ form_row(form.manufacturerName) }}</div>
-            </div>
-            <div class="row">
-                <div class="col-lg-6">{{ form_row(form.name) }}</div>
-                <div class="col-lg-6">{{ form_row(form.alterName) }}</div>
-            </div>
-            <div class="row">
-                <div class="col-lg-3">{{ form_row(form.displacement) }}</div>
-                <div class="col-lg-3">{{ form_row(form.yearFrom) }}</div>
-                <div class="col-lg-3">{{ form_row(form.yearTo) }}</div>
-                <div class="col-lg-3">{{ form_row(form.fuelTankSize) }}</div>
-            </div>
-            {{ form_row(form.planSource) }}
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fa fa-save" aria-hidden="true"></i> {{ 'action.add.model'|trans }}
-                </button>
-            </div>
-            {{ form_end(form) }}
-        </div>
-    </section>
-</section>
+    <div class="entry__save">
+        <button type="submit" class="btn btn-primary">{{ 'action.add.model'|trans }}</button>
+    </div>
+{{ form_end(form) }}
+</div>
 {% endblock %}

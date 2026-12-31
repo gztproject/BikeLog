@@ -1,0 +1,241 @@
+// The remaining pages: lists that lead somewhere, a person, signing in, the catalogue, and updating.
+
+// A line that leads to a page of its own: what it is with more underneath, and what there is to say beside it.
+.leads {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem var(--space);
+    min-height: 3.25rem;
+    padding: 0.6rem 0;
+
+    > :first-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    > :not(:first-child) {
+        flex: none;
+    }
+
+    small {
+        display: block;
+        font-size: var(--text-small);
+        line-height: 1.35;
+        color: var(--theme-soft);
+    }
+
+    .btn {
+        position: relative;
+    }
+
+    &:has(.leads__open):hover {
+        background: var(--theme-tint);
+    }
+}
+
+// The whole line opens the page; what else can be done on it lies above that.
+.leads__open {
+    font-weight: 700;
+
+    &,
+    &:hover {
+        color: inherit;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+
+    &:focus-visible {
+        outline: 0;
+
+        &::after {
+            outline: 3px solid var(--theme-text);
+            outline-offset: -3px;
+        }
+    }
+}
+
+.in-colour {
+    color: var(--vehicle-text);
+}
+
+.portrait {
+    // The picture of someone who has none is black lines on nothing.
+    background: #fff;
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    margin-bottom: var(--space);
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.sign-in {
+    max-width: 26rem;
+    margin: 0 auto;
+
+    form {
+        padding-top: var(--space);
+    }
+
+    .choice {
+        margin-bottom: var(--space);
+        font-weight: 400;
+    }
+
+    .btn {
+        min-height: 3.25rem;
+        font-size: 1.1875rem;
+    }
+}
+
+.sign-in__cover {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space);
+    padding: var(--space);
+    overflow: hidden;
+    color: var(--theme-on-vehicle);
+    background: var(--vehicle);
+    border: 1px solid var(--vehicle-edge);
+    border-radius: var(--radius);
+
+    h1 {
+        margin: 0;
+    }
+
+    .art {
+        width: 11rem;
+        height: auto;
+    }
+}
+
+.catalogue {
+    max-width: 56rem;
+
+    .list-head h2 a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .list-head h2 small {
+        margin-left: 0.4rem;
+        font-size: var(--text-small);
+        font-weight: 400;
+        color: var(--theme-soft);
+    }
+}
+
+.update__channel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem var(--space);
+    margin-bottom: var(--space);
+
+    .segmented__item {
+        padding: 0 var(--space);
+    }
+}
+
+.update__summary {
+    margin: var(--space) 0 0;
+    font-size: var(--text-large);
+    font-weight: 700;
+}
+
+.update-steps {
+    margin: var(--space) 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.4rem 0;
+        color: var(--theme-soft);
+
+        &::before {
+            content: '';
+            flex: none;
+            width: 0.75rem;
+            height: 0.75rem;
+            margin-top: 0.4rem;
+            border: 2px solid var(--theme-edge);
+            border-radius: 50%;
+        }
+    }
+
+    [data-state='current'] {
+        font-weight: 600;
+        color: var(--theme-text);
+
+        &::before {
+            border-color: var(--theme-text);
+            border-right-color: transparent;
+            animation: update-spin 0.8s linear infinite;
+        }
+    }
+
+    [data-state='done'] {
+        color: var(--theme-text);
+
+        &::before {
+            background: var(--theme-success);
+            border-color: var(--theme-success);
+        }
+    }
+
+    [data-state='failed'] {
+        color: var(--theme-danger);
+
+        &::before {
+            background: var(--theme-danger);
+            border-color: var(--theme-danger);
+        }
+    }
+}
+
+.update-result {
+    overflow-wrap: anywhere;
+
+    p:last-child {
+        margin: 0;
+    }
+}
+
+.update-notes,
+.update-log {
+    max-height: 18rem;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+.update-log {
+    margin: 0;
+    padding: var(--space);
+    color: var(--theme-text);
+    white-space: pre-wrap;
+    background: var(--theme-tint);
+    border-radius: var(--radius);
+}
+
+@keyframes update-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .update-steps [data-state='current']::before {
+        animation: none;
+    }
+}

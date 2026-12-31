@@ -1,6 +1,8 @@
 title:
   latestEntries: Zadnji vnosi
   latestServices: Zadnji servisi
+  whatWasDone: Kaj ste opravili?
+  whenAndWhere: Kdaj in kje
   allTogether: Vsa vozila skupaj
   costsSincePurchase: Stroški od nakupa
   changePlan: Sprememba plana
@@ -14,12 +16,10 @@ title:
     catalogue_component: Nov del
     catalogue_task: Novo opravilo
     reminder: Nov opomnik
-  list:
-    users: Seznam uporabnikov
   delete:
-    userModal: Izbris uporabnika
     bike: Brisanje vozila
-  login: Varna prijava
+  login: Prijava
+  purchase: Nakup
   homepage: BikeLog 
   myBikes: Moja vozila
   refueling: Točenja
@@ -28,14 +28,8 @@ title:
   workshop: Delavnica
   workshops: Delavnice
   update: Posodobitve
-  updater: Posodabljanje
-  serviceIntervals: Servisni intervali
-  statistics: Statistika
-  upcomingEvents: Prihajajoči dogodki
-  alerts: Opozorila
   parts: Deli
   servicePlan: Servisni plan
-  bikeOverrides: Opravila samo za to vozilo
   edit:
     catalogue_component: Uredi del
     catalogue_task: Uredi opravilo
@@ -44,18 +38,16 @@ title:
     maintenance: Urejanje servisa
     bike: Urejanje vozila
   catalogue: Deli in opravila
-  tasks: Opravila
   fillPlan: Dodaj več opravil hkrati
   vehicle: Vozilo
   due: Kaj je na vrsti
-  comingUp: Sledi
   reminders: Opomniki
-  remindersActive: Aktivni opomniki
   remindersFinished: Zaključeni
   reminderDone: Opravljeno
+  nextTime: Naslednjič
   notifications: E-poštna obvestila
   admin: Administracija
-  edit_user: Urejanje uporabnika %username%
+  edit_user: Uredi uporabnika
   activeUsers: Uporabniki
   deletedUsers: Izbrisani uporabniki
   chooseVehicle: Katero vozilo?
@@ -72,6 +64,7 @@ label:
   servicesCount: "%count% servis|%count% servisa|%count% servisi|%count% servisov"
   lastTime: zadnjič %date%
   neverRecorded: še ni zabeleženo
+  moreFromPlan: Še %count% iz plana
   onAverageEvery: V povprečju na
   planned: Po planu na
   actually: dejansko na
@@ -97,45 +90,18 @@ label:
     refueling: Točenje
     maintenance: Servis
     reminder: Opomnik
-  update:
-    bike: Posodobi vozilo
-    refueling: Posodobi točenje
-  workshopActions: Dejanja delavnice
-  workshopCount: Prikazane delavnice
-  workshopOverview: Pregled delavnic
   name: Naziv
-  inventoryCount: Prikazana vozila
-  visibleOnThisPage: Trenutna stran
-  totalOdometer: Skupni števec
-  totalDistance: Zabeležena razdalja
-  totalMaintenanceCosts: Stroški servisov
-  totalFuelCosts: Stroški goriva
-  totalSpend: Skupni strošek
-  bikeOverview: Pregled vozil
   costsToDate: Skupni stroški
-  lastRefueling: Zadnje točenje
-  lastMaintenance: Zadnji servis
-  alertsOpen: Odprta opozorila
   notRecorded: Ni zabeleženo
   theme: Tema
   themeLight: Svetla
   themeDark: Temna
   themeSystem: Sistem
-  units:
-    bikes: vozil
-    services: servisov
-    workshops: delavnic
   noneFound:
-    users: Ne najdem nobenega uporabnika
     refuelings: Ne najdem nobenega točenja.
     maintenances: Ne najdem nobenih servisov.
     workshops: Ne najdem nobene delavnice.
-    clients: Ni še nobene stranke.
     bikes: Ne najdem nobenega vozila.
-  save:
-    maintenance: Shrani servis
-  create:
-    maintenance: Ustvari servis
   username: Uporabniško ime
   password: Geslo
   repeatPassword: Ponovi geslo
@@ -178,61 +144,36 @@ label:
   isTankFull: Natočeno do vrha
   isNotBreakingContinuum: Prejšnje točenje je zabeleženo
   email: E-mail
-  actions: Dejanja
   firstname: Ime
   lastname: Priimek
   mobile: GSM
   profilePicture: Avatar
   isRoleAdmin: Administrator
-  currentVersion: Trenutna različica
   task: Opravilo
   manufacturer: Proizvajalec
   part: Del
   selectTask: Izberite opravilo
   interval: Interval
-  remaining: Do nasl. servisa
   spentTime: Porabljen čas
-  unspecifiedCosts: Neopredeljeni stroški
+  unspecifiedCosts: Drugi stroški
+  taskUse: "v planih: %plans%, v zgodovini: %history%"
   cost: Strošek
-  save_and_create_new: Shrani in ustvari novo
   workshop:
     workshop: Delavnica
     owner: Lastnik
     clients: Stranke
     totalWorkTime: Skupen čas dela
     hours: h
-  years: let
-  months: mesecev
   days: dni
-  location: Lokacija
-  cancel: Prekliči
-  do-update: Posodobi
   description: Opis
-  qualifiedSamples: Upoštevani vzorci
-  excludedSamples: Izločeni vzorci
-  sampleThreshold: Prag vzorca
   dueIn: Zapade čez
   overdueBy: Prekoračeno za
   dueAt: Zapade pri
   dueOn: Zapade dne
   lastServiceEntry: Zadnji servis
-  lastService: Zadnji servis
   purchaseBaseline: Osnova je nakup
-  trackedTasks: spremljanih opravil
-  servicesRecorded: zabeleženih servisov
-  serviceHistory: Zgodovina servisov
-  expectedInterval: Predviden interval
-  actualInterval: Dejanski interval
-  avgIntervalDistance: Povp. servisni razmik
-  avgIntervalTime: Povp. časovni razmik
-  source: Vir
-  modelDefault: Modelski privzeto
   bikeOverride: Nastavljeno za to vozilo
-  notEnoughHistory: Premalo zgodovine
   notTracked: Ni spremljano
-  general: Splošno
-  performanceOver: Nad pričakovanji
-  performanceUnder: Pod pričakovanji
   performance:
     overperforming: Nad pričakovanji
     underperforming: Pod pričakovanji
@@ -260,10 +201,7 @@ label:
   selectPlanSource: Izberite predlogo ali model
   planSourceTemplates: Predloge
   planSourceModels: Plan drugega modela
-  planSwitchedOff: Izključeno
   modelSays: "Model:"
-  usedInPlans: V planih
-  usedInHistory: V zgodovini
   newManufacturer: Nov proizvajalec
   newManufacturerName: Ime novega proizvajalca
   modelName: Model
@@ -276,17 +214,12 @@ label:
   repeatsNot: Se ne ponavlja
   everyYears: vsako leto|vsaki %count% leti|vsaka %count% leta|vsakih %count% let
   everyMonthsCount: vsak mesec|vsaka %count% meseca|vsake %count% mesece|vsakih %count% mesecev
-  allVehicles: Vsa vozila
-  reminder: Opomnik
-  due: Rok
-  status: Stanje
   doneOn: Opravljeno dne
-  totalOtherCosts: Ostali stroški
   reminderCostsToDate: "Stroški, zabeleženi pri opomnikih:"
   vehicle: Vozilo
   chooseVehicle: Izberite vozilo
   reminderTitle: Na kaj naj vas opomni
-  dueAtOdometer: Rok pri (km)
+  dueAtOdometer: Rok pri stanju števca
   repeatEvery: Ponovi na vsakih
   repeatUnit: Enota
   unit:
@@ -294,19 +227,17 @@ label:
     months: mesecev
   warnDays: Opozori (dni prej)
   nextDueOn: Naslednji rok
-  nextDueAtOdometer: Naslednji rok pri (km)
+  nextDueAtOdometer: Naslednji rok pri
   reminderPreset:
     registration: Registracija
     inspection: Tehnični pregled
     insurance: Zavarovanje
     vignette: Vinjeta
-  costEur: Strošek (€)
   emailReminders: Opomniki
   emailMonthlyOverview: Mesečni pregled
   emailYearlyOverview: Letni pregled
   emailLanguage: Jezik sporočil
   clear: Počisti
-  filter: Filter
   current_password: Trenutno geslo
   new_password: Novo geslo
   new_password_confirm: Ponovite novo geslo
@@ -315,8 +246,9 @@ label:
   role: Vloga
   userDeleted: Izbrisan
 
-
 action:
+  allWorkshops: Vse delavnice
+  allUsers: Vsi uporabniki
   refuel: Natoči
   choosePeriod: Izberi obdobje
   followAgain: Znova spremljaj
@@ -335,24 +267,23 @@ action:
     entry: Izbriši
     refueling: Izbriši to točenje
     maintenance: Izbriši ta servis
+    reminder: Izbriši ta opomnik
     bike: Izbriši to vozilo
     bikeConfirm: Izbriši vozilo in vse, kar je zabeleženo zanj
-  show: Pokaži
   edit: Urejanje
   sign_in: Prijava
-  login: Prijava
   save: Shrani
   saveRefuelling: Shrani točenje
+  saveService: Shrani servis
+  anotherTask: Drugo opravilo
+  remove: Odstrani
+  back: Nazaj
   locate: Osveži lokacijo
-  manageBikePlan: Servisni plan vozila
   manageModelPlan: Servisni plan modela
   addBikeOverride: Dodaj opravilo za to vozilo
-  backToList: Nazaj na seznam
   cancel: Prekliči
   back_to_list: Nazaj na seznam
   showOnMap: Pokaži na zemljevidu
-  update:
-    check: Preveri posodobitve
   fillPlan: Dodaj manjkajoča opravila
   importCatalogue: Dodaj standardne dele in opravila
   removeFromPlan: Odstrani iz plana
@@ -362,8 +293,6 @@ action:
   markDone: Opravljeno
   logService: Vnesi servis
   setAgain: Ponovno nastavi
-  showMore: Pokaži še %count%
-  show_user: Prikaži uporabnika
   restoreUser: Obnovi
 
 update:
@@ -426,53 +355,11 @@ body:
     empty: Nimate še nobenega vozila. Dodajte prvo in začnite z vnosi.
     nothingFollowed: Še brez opomnikov in plana
     noEntries: Ni še nobenega vnosa.
-  dashboard:
-    summary: Vaša vozila, kaj potrebujejo in kaj ste nazadnje vnesli.
-    inventory: Kilometri, gorivo in servisi za vsako vozilo.
-    due: Servisna opravila in opomniki, ki so zamujeni ali kmalu na vrsti, za vsa vaša vozila.
-    nothingDue: Nič ni na vrsti. Vse, kar spremljate, je v roku.
-    nothingFollowed: Zaenkrat se ne spremlja nič. Vozilu določite model s servisnim planom ali dodajte opomnik.
-  bikeIndex:
-    summary: Vsa vaša vozila s kilometri, gorivom in servisi.
-    inventory: Odprite vozilo ali zanj vnesite točenje oziroma servis.
-    empty: Za začetek dodajte svoje prvo vozilo.
-  workshopIndex:
-    summary: Delavnice, v katerih sodelujete, z lastništvom in zabeleženim delovnim časom na prvi pogled.
-    inventory: Odprite delavnico za pregled strank, vozil in servisne zgodovine.
   workshopShow:
-    ownerSummary: Vozila strank in servisi, zabeleženi v tej delavnici, s skupnim porabljenim časom.
-    ownerSidebar: Preglejte lastništvo, število strank in skupni delovni čas te delavnice.
-    clientInventory: Vozila in servisni vnosi te stranke v tej delavnici.
     noClients: Na to delavnico še ni vezanih strank.
-    memberSummary: Podatki o vašem članstvu v tej delavnici.
-    memberInventory: Osnovni podatki delavnice, vidni članom.
-    memberSidebar: Vrnite se na seznam delavnic ali na glavno nadzorno ploščo.
-  bikeShow:
-    summary: Gorivo, servisi in kaj je na vrsti za to vozilo.
-    statistics: Ključni stroški, kakovost vzorca točenj in spremljani servisni intervali.
-    parts: Zgodovina servisov po delih, primerjava z intervali in trenutna uspešnost posameznih delov.
-    partSelector: Osredotočite se na en del naenkrat in preglejte njegov servisni trend, skladnost z intervali in zgodovino.
-    upcoming: Naslednji servisni dogodki, urejeni po nujnosti, z datumom ali kilometrino zapadlosti.
-    alerts: Najprej izpostavljena zapadla opravila in nezanesljiva statistika točenj.
-    serviceIntervals: Trenutni servisni intervali z zgodovino iz zadnjih zabeleženih servisov.
-    refueling: Zgodovina točenj z izračuni, ki ignorirajo drobna ali delna točenja.
-    maintenance: Zgodovina delavnice, porabljen čas in stroški za to vozilo.
-    sidebar: Dodajte točenje, servis ali skočite neposredno na servisni plan.
-    noAlerts: Ni aktivnih opozoril. Vozilo je trenutno v planu.
-    noUpcomingEvents: Za to vozilo ni nastavljenih servisnih intervalov.
-    usingPurchaseBaseline: Če opravilo še ni bilo zabeleženo, se kot izhodišče uporabi datum ali kilometrina nakupa.
-    refuelingThreshold: Povprečja goriva ignorirajo delna ali zelo majhna točenja pod %threshold% l.
-    refuelingPending: Za zanesljivo statistiko potrebujete polno točenje vsaj %threshold% l.
-    refuelingSingleSample: Povprečja goriva trenutno temeljijo le na enem ustreznem polnem točenju.
-    refuelingFiltered: "Iz povprečij goriva je bilo izločenih %count% majhnih ali delnih točenj."
-    noPartStats: Podatki za statistiko delov še niso na voljo.
-    noPartHistory: Za ta del še ni zabeleženih servisnih vnosov.
   servicePlan:
     howToChange: Tapnite opravilo, da spremenite, kako pogosto je na vrsti za to vozilo.
-    bike: Plan modela, kot velja za to vozilo. Spremenite interval, izključite, česar to vozilo nima, ali dodajte njegova lastna opravila.
-    bikeCurrent: Opravila modela skupaj s spremembami za to vozilo.
     model: Kaj je na tem modelu na vrsti in kako pogosto. Velja za vsa vozila tega modela, razen kjer lastnik vrstico spremeni za svoje vozilo.
-    modelCurrent: Opravila tega modela, združena po delih. Spremenite številke in shranite vrstico.
     override: Spremljajte opravilo, ki ga plan modela nima, samo za to vozilo.
     empty: Ta plan še nima opravil.
     emptyNoModel: To vozilo nima modela, zato nima servisnega plana. Tukaj dodajte njegova lastna opravila ali ga uporabljajte samo za evidenco goriva.
@@ -480,7 +367,6 @@ body:
     taskMissing: Opravila ni na seznamu?
     fill: Doda opravila iz predloge ali drugega modela, ki jih ta plan še nima. Obstoječe vrstice ostanejo nespremenjene.
     newModel: Dodajte model in mu določite prvi servisni plan, ki ga nato popravite.
-    switchedOff: Na tem vozilu se ne spremlja.
     vehicle: Model določa, kateremu servisnemu planu to vozilo sledi.
   delete:
     userModal: Uporabnik se ne bo mogel več prijaviti. Njegova vozila in zgodovina ostanejo, račun pa lahko obnovite na seznamu uporabnikov.
@@ -488,6 +374,7 @@ body:
   admin:
     catalogue: Deli in opravila, iz katerih so sestavljeni servisni plani in vnosi servisov.
     servicePlans: Kaj je treba opraviti in kako pogosto, po modelih. Nov model lahko začnete iz predloge ali iz plana drugega modela.
+    update: Preverite, ali je na voljo nova različica, in jo namestite.
   catalogue:
     intro: En seznam delov in opravil za vse modele. Servisni plan pove le, kako pogosto je opravilo na vrsti.
     parts: Dela ali opravila, ki je v uporabi, ni mogoče izbrisati; lahko ga preimenujete.
@@ -498,9 +385,7 @@ body:
     task: Opravilo lahko dodate v servisni plan kateregakoli modela in ga vpišete pri kateremkoli vozilu.
   reminder:
     summary: "Stvari, ki niso del servisnega plana: registracija, tehnični pregled, zavarovanje, vinjeta."
-    active: Najnujnejši so prvi. Ko opomnik označite kot opravljen, se zabeleži strošek in opomnik se prestavi na naslednji rok.
     empty: Ni še nobenega opomnika.
-    finished: Opravljeni opomniki, ki se ne ponavljajo. Njihovi stroški se še vedno štejejo.
     confirmDelete: Želite izbrisati ta opomnik? Izbrisani bodo tudi vsi njegovi vnosi, vključno s stroški.
     form: Opomnik zapade na datum, pri stanju števca ali pri tistem od obeh, ki nastopi prej.
     finishedEdit: Ta opomnik je zaključen. Če ga shranite, bo spet aktiven.
@@ -508,7 +393,6 @@ body:
     doneOnce: Vpišite, kdaj je bilo opravljeno in koliko je stalo. Brez naslednjega roka bo opomnik zaključen.
     emailHint: Prejemajte jih po e-pošti
   notifications:
-    intro: Izberite, kaj vam BikeLog pošlje po e-pošti. Vse je izklopljeno, dokler tega ne vklopite.
     address: Sporočila se pošiljajo na
     changeAddress: Naslov spremenite v profilu
     notConfigured: Ta strežnik še ni nastavljen za pošiljanje e-pošte, zato se ne pošlje nič, ne glede na vašo izbiro.
@@ -519,10 +403,8 @@ body:
     deleted: Ti računi se ne morejo prijaviti. Kar so zabeležili, ostane.
   maintenance:
     chooseVehicle: Od vozila so odvisna opravila na izbiro in stanje števca.
-    edit: Vozilo ostane, kot je bilo zabeleženo. Kaj je na vrsti, se znova izračuna iz popravljenega vnosa.
     confirmDelete: Želite izbrisati ta servis in njegova opravila? Kaj je na vrsti, se znova izračuna brez njega.
   refueling:
-    edit: Vozilo in kraj ostaneta, kot sta bila zabeležena. Poraba se znova izračuna iz popravljenih vrednosti.
     confirmDelete: Želite izbrisati to točenje? Poraba naslednjega točenja se izračuna znova.
   bike:
     edit: Slika se zamenja samo, če izberete novo.
@@ -629,7 +511,9 @@ menu:
   notifications: E-poštna obvestila
 
 help:
- login: Prijava
+ user:
+  picture: Slika PNG ali JPG do 4 MB. Zamenja se samo, če izberete novo.
+  oldPassword: Trenutno geslo je potrebno za spremembo gesla ali uporabniškega imena.
  formInvalidTitle: Popravite označena polja in poskusite znova.
  locationPending: Poskušam pridobiti trenutno lokacijo.
  locationReady: Trenutna lokacija je dodana.
@@ -646,9 +530,13 @@ help:
    later: izračunana ob shranjevanju
    tooLow: "Vsaj %minimum% km."
    place: lokacija dodana
+ maintenance:
+   nothing: Označite vsaj eno opravilo ali vpišite druge stroške.
+   latest: "Zadnje stanje števca: %km% km"
  fuel:
    notCounted: Ni natočeno do vrha ali je goriva premalo, da bi pokazalo porabo vozila.
  bike:
+   nickname: Lahko ostane prazen, če izberete model.
    model: Model določa servisni plan. Pustite prazno pri vozilu, za katero vodite samo evidenco goriva.
  servicePlan:
    interval: Vnesite kilometre, mesece ali oboje. Pri obojem je opravilo na vrsti, ko nastopi prvo od obeh.
@@ -672,8 +560,6 @@ help:
  emailReminders: "Eno sporočilo, ko nekaj kmalu zapade, in eno, ko zapade: opravila vaših servisnih planov in vaši opomniki."
  emailMonthlyOverview: "V prvih dneh meseca: razdalja, gorivo in stroški prejšnjega meseca ter kaj prihaja."
  emailYearlyOverview: "Januarja: enako za celo prejšnje leto."
-
-Save: Shrani
 
 mail:
   open: Odpri BikeLog

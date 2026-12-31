@@ -1,6 +1,9 @@
-{# The figures of one vehicle, or of all together. Expects figures (App\Notification\VehicleFigures) and heading. #}
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0 0 0;border:1px solid #dde3ea;border-radius:6px;">
-<tr><td colspan="2" style="padding:10px 14px;background:#f3f5f7;font-weight:bold;border-radius:6px 6px 0 0;">{{ heading }}</td></tr>
+{#
+    The figures of one vehicle under its colour, or of all together under black.
+    Expects figures (App\Notification\VehicleFigures) and heading; colour, the number of the vehicle's, is optional.
+#}
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0 0 0;border:1px solid #d8d6de;border-radius:9px;">
+<tr><td colspan="2" style="padding:10px 14px;background:{{ colour|default(null) ? constant('App\\Bike\\VehicleColour::HEX')[colour][0] : '#1d1b22' }};color:#ffffff;font-weight:bold;border-radius:8px 8px 0 0;">{{ heading }}</td></tr>
 {% set rows = [['mail.overview.distance', figures.distance|format_number ~ ' km']] %}
 {% if figures.refuelings > 0 %}
     {% set rows = rows|merge([
@@ -23,12 +26,12 @@
 {% endif %}
 {% for row in rows %}
 <tr>
-<td style="padding:6px 14px;border-top:1px solid #e8ecf0;color:#3d4b59;">{{ row[0]|trans }}</td>
-<td align="right" style="padding:6px 14px;border-top:1px solid #e8ecf0;white-space:nowrap;">{{ row[1] }}</td>
+<td style="padding:6px 14px;border-top:1px solid #d8d6de;color:#5a5663;">{{ row[0]|trans }}</td>
+<td align="right" style="padding:6px 14px;border-top:1px solid #d8d6de;white-space:nowrap;">{{ row[1] }}</td>
 </tr>
 {% endfor %}
 <tr>
-<td style="padding:8px 14px;border-top:1px solid #dde3ea;font-weight:bold;">{{ 'mail.overview.totalCost'|trans }}</td>
-<td align="right" style="padding:8px 14px;border-top:1px solid #dde3ea;font-weight:bold;white-space:nowrap;">{{ figures.totalCost|mail_euros }}</td>
+<td style="padding:8px 14px;border-top:1px solid #d8d6de;font-weight:bold;">{{ 'mail.overview.totalCost'|trans }}</td>
+<td align="right" style="padding:8px 14px;border-top:1px solid #d8d6de;font-weight:bold;white-space:nowrap;">{{ figures.totalCost|mail_euros }}</td>
 </tr>
 </table>
