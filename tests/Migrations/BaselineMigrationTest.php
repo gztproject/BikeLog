@@ -47,7 +47,11 @@ class BaselineMigrationTest extends MigrationTestCase
 
     public function testADatabaseThatAlreadyHasTheTablesIsLeftAsItIs(): void
     {
-        $this->createTablesFromMappings();
+        // An install from before release 0.0.16: its tables, and no record of any migration.
+        $this->console(['command' => 'doctrine:migrations:migrate', 'version' => self::BASELINE]);
+        $this->forgetMigrations();
+        self::assertSame(self::TABLES, $this->applicationTables());
+        self::assertSame([], $this->recordedMigrations());
         $before = $this->schema();
 
         $result = $this->console(['command' => 'doctrine:migrations:migrate', 'version' => self::BASELINE]);

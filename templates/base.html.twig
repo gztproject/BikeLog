@@ -118,6 +118,9 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 									<span class="update-nav-badge js-update-badge-dot" hidden></span>
 								</a>
 								<div class="dropdown-divider"></div>
+								<a class="dropdown-item" href="{{ path('admin_catalogue') }}">{{ 'menu.catalogue'|trans }}</a>
+								<a class="dropdown-item" href="{{ path('admin_service_plans') }}">{{ 'menu.servicePlans'|trans }}</a>
+								<div class="dropdown-divider"></div>
 								<a class="dropdown-item" href="{{ path('admin_user_index') }}">{{ 'menu.users'|trans }}</a>
 							</div></li>
 						{% endif %}

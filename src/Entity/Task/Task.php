@@ -1,94 +1,126 @@
 <?php
-
 namespace App\Entity\Task;
 
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\ORM\Mapping as ORM;
-use App\Entity\Base\AggregateBase;
-use App\Entity\Manufacturer\Manufacturer;
-use App\Entity\User\User;
-use App\Entity\Part\Part;
 use App\Entity\Base\AggregateBaseWithComment;
+use App\Entity\Base\TranslatedNameTrait;
+use App\Entity\Component\Component;
+use App\Entity\User\User;
+use Doctrine\ORM\Mapping as ORM;
 
 /**
+ * A piece of work that can be done on a vehicle: "Replace engine oil".
+ *
+ * A task exists once and is shared by every service plan and every
+ * maintenance entry, so "the last oil change" means the same thing whichever
+ * model the plan came from.
  *
  * @ORM\Entity(repositoryClass="App\Repository\Task\TaskRepository")
  */
-class Task extends AggregateBaseWithComment {
+class Task extends AggregateBaseWithComment
+{
+    use TranslatedNameTrait;
 
-	/**
-	 *
-	 * @ORM\ManyToOne(targetEntity="App\Entity\Part\Part")
-	 * @ORM\JoinColumn(name="part_id", referencedColumnName="id", nullable=true)
-	 */
-	private $part;
+    /**
+     * The component the work is done on, null for general work.
+     *
+     * @ORM\ManyToOne(targetEntity="App\Entity\Component\Component", inversedBy="tasks")
+     * @ORM\JoinColumn(name="component_id", referencedColumnName="id", nullable=true)
+     */
+    private $component;
 
-	/**
-	 *
-	 * @ORM\Column(type="string", length=255)
-	 */
-	private $name;
+    /**
+     * Stable identifier of a standard catalogue entry, null for hand-made ones.
+     *
+     * @ORM\Column(type="string", length=64, unique=true, nullable=true)
+     */
+    private $code;
 
-	/**
-	 *
-	 * @ORM\Column(type="string", length=1024)
-	 */
-	private $description;
+    /**
+     *
+     * @ORM\Column(type="string", length=1024, nullable=true)
+     */
+    private $description;
 
-	/**
-	 *
-	 * @param CreateTaskCommand $c
-	 * @param User $user
-	 * @throws \Exception
-	 */
-	public function __construct(CreateTaskCommand $c, User $user) {
-		if ($user == null)
-			throw new \Exception ( "Can't create entity without a user." );
-		if ($c == null)
-			throw new \Exception ( "Can't create entity without a command." );
+    /**
+     *
+     * @param CreateTaskCommand $c
+     * @param User $user
+     */
+    public function __construct(CreateTaskCommand $c, User $user)
+    {
+        parent::__construct($user);
+        $this->code = trim((string) $c->code) === '' ? null : trim($c->code);
+        $this->component = $c->component;
+        $this->setNames((string) $c->name, $c->translations);
+        $this->setDescription($c->description);
+        $this->comment = $c->comment ?? '';
+    }
 
-		parent::__construct ( $user );
-		$this->part = $c->part;
-		$this->name = $c->name;
-		$this->description = $c->description;
-		$this->comment = $c->comment;
-	}
+    /**
+     *
+     * @param UpdateTaskCommand $c
+     * @param User $user
+     * @return Task
+     */
+    public function update(UpdateTaskCommand $c, User $user): Task
+    {
+        $this->component = $c->component;
+        $this->setNames((string) $c->name, $c->translations);
+        $this->setDescription($c->description);
+        parent::updateBase($user);
 
-	/**
-	 *
-	 * @param UpdateTaskCommand $c
-	 * @param User $user
-	 * @throws \Exception
-	 * @return Task
-	 */
-	public function update(UpdateTaskCommand $c, User $user): Task {
-		throw new \Exception ( "Not implemented yet." );
-		parent::updateBase ( $user );
-		return $this;
-	}
+        return $this;
+    }
 
-	/**
-	 *
-	 * @return Part
-	 */
-	public function getPart(): ?Part {
-		return $this->part;
-	}
+    /**
+     *
+     * @return Component|NULL
+     */
+    public function getComponent(): ?Component
+    {
+        return $this->component;
+    }
 
-	/**
-	 *
-	 * @return string
-	 */
-	public function getName(): string {
-		return $this->name;
-	}
+    /**
+     *
+     * @return string|NULL
+     */
+    /**
+     * An entry that was typed in by hand and turns out to be a standard one
+     * takes the standard code, so that it is still recognised after someone
+     * renames it. A code, once there, never changes.
+     *
+     * @param string $code
+     */
+    public function adoptCode(string $code): void
+    {
+        if ($this->code === null && trim($code) !== '')
+            $this->code = trim($code);
+    }
 
-	/**
-	 *
-	 * @return string
-	 */
-	public function getDescription(): string {
-		return $this->description;
-	}
+    public function getCode(): ?string
+    {
+        return $this->code;
+    }
+
+    /**
+     *
+     * @return string
+     */
+    public function getDescription(): string
+    {
+        return $this->description ?? '';
+    }
+
+    public function __toString(): string
+    {
+        return $this->getName();
+    }
+
+    private function setDescription(?string $description): void
+    {
+        $description = trim((string) $description);
+        // A description that only repeats the name says nothing.
+        $this->description = ($description === '' || $description === $this->getName()) ? null : $description;
+    }
 }

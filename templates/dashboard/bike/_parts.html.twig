@@ -1,11 +1,3 @@
-{% set distanceIntervalTypes = [
-    constant('App\\Entity\\ServiceInterval\\ServiceInterval::ABSOLUTE_DISTANCE'),
-    constant('App\\Entity\\ServiceInterval\\ServiceInterval::RELATIVE_DISTANCE')
-] %}
-{% set dayIntervalType = constant('App\\Entity\\ServiceInterval\\ServiceInterval::DAYS') %}
-{% set monthIntervalType = constant('App\\Entity\\ServiceInterval\\ServiceInterval::MONTHS') %}
-{% set yearIntervalType = constant('App\\Entity\\ServiceInterval\\ServiceInterval::YEARS') %}
-
 {% if partStatistics is not empty %}
     {% set selectedPart = partStatistics|first %}
 
@@ -15,21 +7,21 @@
                 <label class="part-stat-toolbar__label" for="bike-part-selector">{{ 'label.part'|trans }}</label>
                 <select id="bike-part-selector" class="form-control" data-part-stat-selector="true" aria-label="{{ 'label.part'|trans }}">
                     {% for part in partStatistics %}
-                        <option value="{{ part.part.id }}" {% if loop.first %}selected{% endif %}>
-                            {{ part.name }} · {{ part.trackedTaskCount|number_format }} {{ 'label.trackedTasks'|trans }}
+                        <option value="{{ part.component.id }}" {% if loop.first %}selected{% endif %}>
+                            {{ part.component|localized }} · {{ part.trackedTaskCount|number_format }} {{ 'label.trackedTasks'|trans }}
                         </option>
                     {% endfor %}
                 </select>
                 <small class="form-text text-muted">{{ 'body.bikeShow.partSelector'|trans }}</small>
             </div>
-            <span class="inventory-panel__badge">{{ selectedPart.name }}</span>
+            <span class="inventory-panel__badge">{{ selectedPart.component|localized }}</span>
         </div>
 
         {% for part in partStatistics %}
-            <article class="part-stat-card" data-part-stat-card="{{ part.part.id }}" {% if not loop.first %}hidden{% endif %}>
+            <article class="part-stat-card" data-part-stat-card="{{ part.component.id }}" {% if not loop.first %}hidden{% endif %}>
                 <div class="part-stat-card__header">
                     <div>
-                        <h3 class="part-stat-card__title">{{ part.name }}</h3>
+                        <h3 class="part-stat-card__title">{{ part.component|localized }}</h3>
                         <p class="part-stat-card__subtitle">
                             {{ part.servicesRecorded|number_format }} {{ 'label.servicesRecorded'|trans }}
                             ·
@@ -111,28 +103,19 @@
                                 {% for taskStat in part.taskStats %}
                                     <tr>
                                         <th scope="row">
-                                            <strong>{{ taskStat.task.name }}</strong>
+                                            <strong>{{ taskStat.task|localized }}</strong>
                                             <small class="d-block text-muted">{{ taskStat.servicesRecorded|number_format }} {{ 'label.servicesRecorded'|trans }}</small>
                                         </th>
                                         <td>
-                                            {% if taskStat.serviceInterval %}
-                                                {{ taskStat.serviceInterval.interval|number_format }}
-                                                {% if taskStat.serviceInterval.intervalType in distanceIntervalTypes %}
-                                                    km
-                                                {% elseif taskStat.serviceInterval.intervalType == dayIntervalType %}
-                                                    {{ 'label.days'|trans }}
-                                                {% elseif taskStat.serviceInterval.intervalType == monthIntervalType %}
-                                                    {{ 'label.months'|trans }}
-                                                {% elseif taskStat.serviceInterval.intervalType == yearIntervalType %}
-                                                    {{ 'label.years'|trans }}
-                                                {% endif %}
+                                            {% if taskStat.planLine %}
+                                                {{ include('servicePlan/_interval.html.twig', {distance: taskStat.planLine.distance, months: taskStat.planLine.months}, with_context = false) }}
                                             {% else %}
                                                 {{ 'label.notTracked'|trans }}
                                             {% endif %}
                                         </td>
                                         <td>
                                             {% if taskStat.actualIntervalValue is not null %}
-                                                {{ taskStat.actualIntervalValue|number_format(taskStat.actualIntervalUnit == 'km' ? 0 : 0) }} {{ taskStat.actualIntervalUnit == 'km' ? 'km' : ('label.days'|trans) }}
+                                                {{ taskStat.actualIntervalValue|number_format(0) }} {{ taskStat.actualIntervalUnit == 'km' ? 'km' : ('label.days'|trans) }}
                                             {% else %}
                                                 {{ 'label.notEnoughHistory'|trans }}
                                             {% endif %}
@@ -148,23 +131,7 @@
                                         <td>
                                             {% if taskStat.serviceStatus %}
                                                 <span class="status-pill status-pill--{{ taskStat.serviceStatus.status }}">{{ ('status.' ~ taskStat.serviceStatus.status)|trans }}</span>
-                                                {% if taskStat.serviceStatus.remainingDistance is not null %}
-                                                    <small class="d-block text-muted">
-                                                        {% if taskStat.serviceStatus.remainingDistance >= 0 %}
-                                                            {{ 'label.dueIn'|trans }} {{ taskStat.serviceStatus.remainingDistance|number_format }} km
-                                                        {% else %}
-                                                            {{ 'label.overdueBy'|trans }} {{ (taskStat.serviceStatus.remainingDistance * -1)|number_format }} km
-                                                        {% endif %}
-                                                    </small>
-                                                {% else %}
-                                                    <small class="d-block text-muted">
-                                                        {% if taskStat.serviceStatus.remainingDays >= 0 %}
-                                                            {{ 'label.dueIn'|trans }} {{ taskStat.serviceStatus.remainingDays|number_format }} {{ 'label.days'|trans }}
-                                                        {% else %}
-                                                            {{ 'label.overdueBy'|trans }} {{ (taskStat.serviceStatus.remainingDays * -1)|number_format }} {{ 'label.days'|trans }}
-                                                        {% endif %}
-                                                    </small>
-                                                {% endif %}
+                                                {{ include('servicePlan/_remaining.html.twig', {status: taskStat.serviceStatus}, with_context = false) }}
                                             {% else %}
                                                 {{ 'label.notTracked'|trans }}
                                             {% endif %}
@@ -197,7 +164,7 @@
                                     <tr>
                                         <th scope="row">{{ event.dateString }}</th>
                                         <td>{{ event.odometer|number_format }} km</td>
-                                        <td>{{ event.tasks|join(', ') }}</td>
+                                        <td>{% for task in event.tasks %}{{ task|localized }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
                                         <td>{{ event.taskCost|number_format(2) }} EUR</td>
                                         <td>{{ event.workshop }}</td>
                                     </tr>

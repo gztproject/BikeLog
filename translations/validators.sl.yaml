@@ -20,11 +20,13 @@ maintenance:
   spent_time_non_negative: Porabljen čas ne sme biti negativen.
   unspecified_costs_non_negative: Neopredeljeni stroški ne smejo biti negativni.
   task_cost_non_negative: Cena opravila ne sme biti negativna.
-servicePlan:
-  task_required: Izberite opravilo.
-  part_required: Izberite del ali uporabite obstoječe opravilo.
-  name_required: Ob ustvarjanju novega opravila vnesite naziv.
-  description_required: Ob ustvarjanju novega opravila vnesite opis.
-  interval_required: Vnesite servisni interval.
-  interval_positive: Servisni interval mora biti večji od nič.
-  interval_type_required: Izberite vrsto intervala.
+catalogue:
+  component_exists: Del s tem imenom že obstaja.
+  task_exists: Opravilo s tem imenom že obstaja.
+
+model:
+  manufacturer_required: Izberite proizvajalca ali vpišite ime novega.
+  years_reversed: Zadnje leto ne more biti pred prvim.
+
+bike:
+  name_required: Vozilu dajte vzdevek ali izberite njegov model.

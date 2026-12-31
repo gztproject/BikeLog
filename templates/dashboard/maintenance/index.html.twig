@@ -12,7 +12,7 @@
     <div class="dashboard-page__header">
         <div>
             {% if bike %}
-                <span class="dashboard-page__eyebrow">{{ bike.model.manufacturer.name }} · {{ bike.year }}</span>
+                <span class="dashboard-page__eyebrow">{% if bike.manufacturerName %}{{ bike.manufacturerName }} · {% endif %}{{ bike.year }}</span>
             {% endif %}
             <h1 class="page-shell__title">{{ 'title.maintenance'|trans }}</h1>
             <p class="dashboard-page__intro">{{ 'body.bikeShow.maintenance'|trans }}</p>

@@ -4,7 +4,10 @@ namespace App\Entity\Bike;
 
 class CreateBikeCommand
 {
+	public $owner;
 	public $model;
+	/** One of the Bike::KIND_ constants. */
+	public $kind = Bike::KIND_MOTORCYCLE;
 	public $nickname;
 	public $purchasePrice;
 	public $purchaseOdometer;

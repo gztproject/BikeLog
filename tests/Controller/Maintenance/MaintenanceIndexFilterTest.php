@@ -213,7 +213,7 @@ class MaintenanceIndexFilterTest extends WebTestCase
         $taskCommand = new CreateTaskCommand();
         $taskCommand->name = 'Oil change';
         $taskCommand->description = 'Replace oil';
-        $taskCommand->part = null;
+        $taskCommand->component = null;
         $taskCommand->comment = '';
         $task = new Task($taskCommand, $rider);
         $entityManager->persist($task);

@@ -3,36 +3,36 @@ namespace App\Entity\Bike;
 
 use Doctrine\ORM\Mapping as ORM;
 use App\Entity\Base\AggregateBase;
+use App\Entity\Component\Component;
 use App\Entity\Maintenance\CreateMaintenanceCommand;
 use App\Entity\Maintenance\Maintenance;
 use App\Entity\Model\Model;
+use App\Entity\Refueling\CreateRefuelingCommand;
+use App\Entity\Refueling\Refueling;
+use App\Entity\ServicePlan\PlanLine;
+use App\Entity\ServicePlan\PlanLineCommand;
 use App\Entity\Task\Task;
 use App\Entity\User\User;
 use App\Entity\Workshop\Workshop;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\Common\Collections\Criteria;
-use Doctrine\Common\Collections\Expr\Comparison;
-use App\Entity\Part\CreatePartCommand;
-use App\Entity\Part\Part;
-use App\Entity\Part\iHasParts;
-use App\Entity\Refueling\CreateRefuelingCommand;
-use App\Entity\Refueling\Refueling;
-use App\Entity\ServiceInterval\CreateServiceIntervalCommand;
-use App\Entity\ServiceInterval\ServiceInterval;
-use App\Entity\ServiceInterval\iHasServiceIntervals;
 use DateInterval;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
-use App\Entity\Task\CreateTaskCommand;
 
 /**
  *
  * @ORM\Entity(repositoryClass="App\Repository\Bike\BikeRepository")
  */
-class Bike extends AggregateBase implements iHasServiceIntervals
+class Bike extends AggregateBase
 {
+    public const KIND_MOTORCYCLE = 'motorcycle';
+
+    public const KIND_CAR = 'car';
+
+    public const KINDS = [self::KIND_MOTORCYCLE, self::KIND_CAR];
+
     private const MINIMUM_REFUELING_SAMPLE_LITERS = 3.0;
 
     private const MINIMUM_REFUELING_SAMPLE_RATIO = 0.18;
@@ -47,7 +47,11 @@ class Bike extends AggregateBase implements iHasServiceIntervals
 
     private const SERVICE_WARNING_MAX_DISTANCE = 500;
 
-    private const SERVICE_WARNING_MAX_DAYS = 7;
+    private const SERVICE_WARNING_MAX_DAYS = 14;
+
+    private const SERVICE_WARNING_MAX_DAYS_YEARLY = 30;
+
+    private const AVERAGE_DAYS_PER_MONTH = 30.44;
 
     /**
      *
@@ -56,10 +60,19 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     private $owner;
 
     /**
+     * The catalogue model this vehicle is one of. Optional: a vehicle kept
+     * only for its fuel log does not need one.
      *
      * @ORM\ManyToOne(targetEntity="App\Entity\Model\Model")
      */
     private $model;
+
+    /**
+     * What kind of vehicle this is, one of the KIND_ constants.
+     *
+     * @ORM\Column(type="string", length=16, options={"default": "motorcycle"})
+     */
+    private $kind;
 
     /**
      *
@@ -92,10 +105,11 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     private $year;
 
     /**
+     * This vehicle's own plan lines: changes to the model's plan and extras.
      *
-     * @ORM\OneToMany(targetEntity="App\Entity\ServiceInterval\ServiceInterval", mappedBy="bike")
+     * @ORM\OneToMany(targetEntity="App\Entity\ServicePlan\PlanLine", mappedBy="bike")
      */
-    private $customServiceIntervals;
+    private $planLines;
 
     /**
      *
@@ -154,13 +168,18 @@ class Bike extends AggregateBase implements iHasServiceIntervals
             throw new \Exception("Can't create entity without a command.");
 
         parent::__construct($user);
-        $this->nickname = $c->nickname ?? "";
+        $this->nickname = trim((string) ($c->nickname ?? ""));
         $this->model = $c->model;
+        $this->kind = $c->kind ?? self::KIND_MOTORCYCLE;
+        if (! in_array($this->kind, self::KINDS, true))
+            throw new \Exception("Unknown kind of vehicle: " . $this->kind);
+        if ($this->model == null && $this->nickname === "")
+            throw new \Exception("A vehicle without a model needs a name.");
         $this->owner = $user;
         $this->purchasePrice = $c->purchasePrice;
         $this->purchaseDate = $c->purchaseDate;
         $this->year = $c->year;
-        $this->customServiceIntervals = new ArrayCollection();
+        $this->planLines = new ArrayCollection();
         $this->vin = $c->vin ?? "";
         $this->purchaseOdometer = $c->purchaseOdometer;
         $this->fuelTankSize = $c->fuelTanksize;
@@ -186,17 +205,55 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     }
 
     /**
-     * Creates a CUSTOM(!) ServiceInterval or overrides it.
+     * Adds one of this vehicle's own plan lines: a change to the model's line
+     * for the same task, or an extra task the model's plan does not have.
      *
-     * @param CreateServiceIntervalCommand $c
+     * @param PlanLineCommand $c
      * @param User $user
-     * @return ServiceInterval
+     * @return PlanLine
      */
-    public function createServiceInterval(CreateServiceIntervalCommand $c, User $user): ServiceInterval
+    public function createPlanLine(PlanLineCommand $c, User $user): PlanLine
     {
-        $csi = new ServiceInterval($c, $this, $user);
-        $this->customServiceIntervals->add($csi);
-        return $csi;
+        if ($c->task instanceof Task && $this->getOwnPlanLineFor($c->task) !== null)
+            throw new \Exception("This vehicle already has its own line for that task.");
+
+        $line = new PlanLine($c, $this, $user);
+        $this->planLines->add($line);
+        return $line;
+    }
+
+    /**
+     * Takes one of this vehicle's own lines out of its plan. The caller
+     * removes it from the database.
+     *
+     * @param PlanLine $line
+     */
+    public function removePlanLine(PlanLine $line): void
+    {
+        $this->planLines->removeElement($line);
+    }
+
+    /**
+     * Says what kind of vehicle this is and which catalogue model it follows.
+     *
+     * @param string $kind
+     * @param Model|null $model
+     * @param User $user
+     * @return Bike
+     */
+    public function changeVehicle(string $kind, ?Model $model, User $user): Bike
+    {
+        if (! in_array($kind, self::KINDS, true))
+            throw new \InvalidArgumentException("Unknown kind of vehicle: " . $kind);
+
+        // The name came from the model so far; keep it when the model goes.
+        if ($model === null && trim((string) $this->nickname) === "")
+            $this->nickname = $this->getName();
+
+        $this->kind = $kind;
+        $this->model = $model;
+        parent::updateBase($user);
+        return $this;
     }
 
     /**
@@ -243,14 +300,6 @@ class Bike extends AggregateBase implements iHasServiceIntervals
         return $maintenance;
     }
 
-    
-    public function CreateCustomServiceInterval(CreateServiceIntervalCommand $c, User $user): Part
-    { 
-        $csi = new ServiceInterval($c, $this, $user);
-        $this->customServiceIntervals->add($csi);
-        return $csi;
-    }   
-
     /*
      * ===============================
      * Getters
@@ -272,19 +321,38 @@ class Bike extends AggregateBase implements iHasServiceIntervals
      */
     public function getName(): ?string
     {
-        if (trim($this->getNickname()) == "")
-            return $this->getModel()->getName() . " " . $this->getModel()->getAlterName();
+        if (trim((string) $this->getNickname()) == "" && $this->model != null)
+            return trim($this->model->getName() . " " . $this->model->getAlterName());
 
         return $this->getNickname();
     }
 
     /**
      *
-     * @return Model
+     * @return Model|NULL
      */
-    public function getModel(): Model
+    public function getModel(): ?Model
     {
         return $this->model;
+    }
+
+    /**
+     *
+     * @return string one of the KIND_ constants
+     */
+    public function getKind(): string
+    {
+        return $this->kind ?? self::KIND_MOTORCYCLE;
+    }
+
+    /**
+     * The manufacturer's name, when the vehicle follows a catalogue model.
+     *
+     * @return string|NULL
+     */
+    public function getManufacturerName(): ?string
+    {
+        return $this->model?->getManufacturer()->getName();
     }
 
     /**
@@ -324,42 +392,85 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     }
 
     /**
+     * This vehicle's own plan lines only.
      *
      * @return Collection
      */
-    public function getCustomServiceIntervals(): Collection
+    public function getPlanLines(): Collection
     {
-        return $this->customServiceIntervals;
+        return $this->planLines;
     }
 
     /**
      *
-     * @return Collection
+     * @param Task $task
+     * @return PlanLine|NULL
      */
-    public function getServiceIntervals(): Collection
+    public function getOwnPlanLineFor(Task $task): ?PlanLine
     {
-        $intervals = new ArrayCollection();
+        foreach ($this->planLines as $line) {
+            if ($line->getTask()->getId()->equals($task->getId()))
+                return $line;
+        }
+        return null;
+    }
 
-        // If we have no overrides
-        if ($this->customServiceIntervals->count() == 0)
-            return $this->getModel()->getServiceIntervals();
+    /**
+     * The plan this vehicle follows: the model's lines, with this vehicle's
+     * own line replacing the model's one for the same task, plus the tasks
+     * only this vehicle has.
+     *
+     * Each entry has: task, line (the one in force), modelLine, ownLine,
+     * source ('model' or 'bike') and enabled (false when this vehicle has
+     * switched the task off).
+     *
+     * @return array
+     */
+    public function getServicePlan(): array
+    {
+        $entries = [];
 
-        // Find defaults and overriden defaults
-        foreach ($this->getModel()->getServiceIntervals() as $i) {
-            $intervals->add($this->customServiceIntervals->matching(new Criteria(new Comparison('task', "=", $i->getTask())))[0] ?? $i);
-
-            // $intervals->add ( $this->customServiceIntervals->filter ( function ($custom) use ($i) {
-            // return $custom->getTask () == $i->getTask () ? $custom : $i;
-            // } ) [0] );
+        if ($this->model !== null) {
+            foreach ($this->model->getPlanLines() as $modelLine) {
+                $entries[$modelLine->getTask()->getId()->toString()] = [
+                    'task' => $modelLine->getTask(),
+                    'line' => $modelLine,
+                    'modelLine' => $modelLine,
+                    'ownLine' => null,
+                    'source' => 'model',
+                    'enabled' => true,
+                ];
+            }
         }
 
-        // Add custom intervals
-        foreach ($this->customServiceIntervals as $i) {
-            if ($intervals->matching(new Criteria(new Comparison('task', "=", $i->getTask())))
-                ->isEmpty())
-                $intervals->add($i);
+        foreach ($this->planLines as $ownLine) {
+            $taskId = $ownLine->getTask()->getId()->toString();
+            $entries[$taskId] = [
+                'task' => $ownLine->getTask(),
+                'line' => $ownLine,
+                'modelLine' => $entries[$taskId]['modelLine'] ?? null,
+                'ownLine' => $ownLine,
+                'source' => 'bike',
+                'enabled' => $ownLine->isEnabled(),
+            ];
         }
-        return $intervals;
+
+        return array_values($entries);
+    }
+
+    /**
+     * The plan lines in force for this vehicle that are actually followed.
+     *
+     * @return PlanLine[]
+     */
+    public function getTrackedPlanLines(): array
+    {
+        $lines = [];
+        foreach ($this->getServicePlan() as $entry) {
+            if ($entry['line']->isTracked())
+                $lines[] = $entry['line'];
+        }
+        return $lines;
     }
 
     /**
@@ -486,7 +597,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     public function getPictureFilename(): string
     {
         if (trim($this->pictureFilename) == "")
-            return $this->getModel()->getPictureFilename();
+            return $this->model != null ? $this->model->getPictureFilename() : "img/No_motorcycle.png";
         return "uploads/bikes/" . $this->pictureFilename;
     }
 
@@ -531,7 +642,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
         // Decimal columns come back as strings, and "0.00" is not an empty string.
         if ((float) $this->fuelTankSize > 0)
             return (float) $this->fuelTankSize;
-        return $this->getModel()->getFuelTankSize();
+        return $this->model != null ? $this->model->getFuelTankSize() : 0.0;
     }
 
     /**
@@ -643,16 +754,20 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     }
 
     /**
+     * Where every followed task of the service plan stands today.
      *
      * @return array
      */
-    public function getServiceIntervalStatuses(): array
+    public function getServiceStatuses(): array
     {
         $statuses = [];
         $referenceDate = new DateTimeImmutable('today');
 
-        foreach ($this->getServiceIntervals() as $interval) {
-            $statuses[] = $this->buildServiceIntervalStatus($interval, $referenceDate);
+        foreach ($this->getServicePlan() as $entry) {
+            if (! $entry['line']->isTracked())
+                continue;
+
+            $statuses[] = $this->buildServiceStatus($entry['line'], $entry['source'], $referenceDate);
         }
 
         return $statuses;
@@ -664,7 +779,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
      */
     public function getUpcomingServiceEvents(): array
     {
-        $statuses = $this->getServiceIntervalStatuses();
+        $statuses = $this->getServiceStatuses();
         usort($statuses, [$this, 'compareServiceStatuses']);
 
         return array_slice($statuses, 0, self::UPCOMING_SERVICE_LIMIT);
@@ -677,7 +792,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     public function getServiceAlerts(): array
     {
         $alerts = array_filter(
-            $this->getServiceIntervalStatuses(),
+            $this->getServiceStatuses(),
             static fn (array $status): bool => $status['status'] !== 'ok'
         );
 
@@ -687,48 +802,50 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     }
 
     /**
+     * Service history and plan adherence, one entry per component that this
+     * vehicle's plan or history mentions.
      *
      * @return array
      */
-    public function getPartStatistics(): array
+    public function getComponentStatistics(): array
     {
-        $serviceIntervalsByTaskId = [];
-        foreach ($this->getServiceIntervals() as $serviceInterval) {
-            $serviceIntervalsByTaskId[$serviceInterval->getTask()->getId()->toString()] = $serviceInterval;
+        $planLinesByTaskId = [];
+        foreach ($this->getTrackedPlanLines() as $planLine) {
+            $planLinesByTaskId[$planLine->getTask()->getId()->toString()] = $planLine;
         }
 
         $serviceStatusesByTaskId = [];
-        foreach ($this->getServiceIntervalStatuses() as $status) {
+        foreach ($this->getServiceStatuses() as $status) {
             $serviceStatusesByTaskId[$status['task']->getId()->toString()] = $status;
         }
 
-        $parts = [];
-        foreach ($this->getRelevantPartTasks() as $task) {
-            $part = $task->getPart();
+        $components = [];
+        foreach ($this->getRelevantComponentTasks() as $task) {
+            $component = $task->getComponent();
 
-            if ($part == null) {
+            if ($component == null) {
                 continue;
             }
 
-            $partId = $part->getId()->toString();
-            if (! array_key_exists($partId, $parts)) {
-                $parts[$partId] = [
-                    'part' => $part,
-                    'name' => $part->getName(),
+            $componentId = $component->getId()->toString();
+            if (! array_key_exists($componentId, $components)) {
+                $components[$componentId] = [
+                    'component' => $component,
+                    'name' => $component->getName(),
                     'taskStats' => [],
                 ];
             }
 
             $taskId = $task->getId()->toString();
-            $parts[$partId]['taskStats'][] = $this->buildPartTaskStatistic(
+            $components[$componentId]['taskStats'][] = $this->buildComponentTaskStatistic(
                 $task,
-                $serviceIntervalsByTaskId[$taskId] ?? null,
+                $planLinesByTaskId[$taskId] ?? null,
                 $serviceStatusesByTaskId[$taskId] ?? null
             );
         }
 
-        foreach ($parts as $partId => $partStatistics) {
-            $history = $this->getPartMaintenanceHistory($partStatistics['part']);
+        foreach ($components as $componentId => $componentStatistics) {
+            $history = $this->getComponentMaintenanceHistory($componentStatistics['component']);
             $historyForAverage = $history;
             usort($historyForAverage, [$this, 'compareMaintenanceHistoryAscending']);
 
@@ -738,8 +855,8 @@ class Bike extends AggregateBase implements iHasServiceIntervals
             $overperformerCount = 0;
             $onTargetCount = 0;
 
-            foreach ($partStatistics['taskStats'] as $taskStat) {
-                if ($taskStat['serviceInterval'] != null) {
+            foreach ($componentStatistics['taskStats'] as $taskStat) {
+                if ($taskStat['planLine'] != null) {
                     $trackedTaskCount++;
                 }
 
@@ -760,10 +877,10 @@ class Bike extends AggregateBase implements iHasServiceIntervals
                 }
             }
 
-            usort($partStatistics['taskStats'], [$this, 'comparePartTaskStatistics']);
+            usort($componentStatistics['taskStats'], [$this, 'compareComponentTaskStatistics']);
 
             $lastService = $history[0] ?? null;
-            $parts[$partId] = array_merge($partStatistics, [
+            $components[$componentId] = array_merge($componentStatistics, [
                 'serviceHistory' => $history,
                 'servicesRecorded' => count($history),
                 'trackedTaskCount' => $trackedTaskCount,
@@ -775,17 +892,15 @@ class Bike extends AggregateBase implements iHasServiceIntervals
                 'lastServiceOdometer' => $lastService['odometer'] ?? null,
                 'averageDistanceBetweenServices' => $this->calculateAverageDistanceBetweenEvents($historyForAverage),
                 'averageDaysBetweenServices' => $this->calculateAverageDaysBetweenEvents($historyForAverage),
-                'status' => $this->resolvePartStatus($alertCount, $underperformerCount, $trackedTaskCount),
+                'status' => $this->resolveComponentStatus($alertCount, $underperformerCount, $trackedTaskCount),
             ]);
         }
 
-        $partStatistics = array_values($parts);
-        usort($partStatistics, [$this, 'comparePartStatistics']);
+        $componentStatistics = array_values($components);
+        usort($componentStatistics, [$this, 'compareComponentStatistics']);
 
-        return $partStatistics;
+        return $componentStatistics;
     }
-    
-    
 
     /**
      *
@@ -866,65 +981,93 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     }
 
     /**
+     * Where one plan line stands: how far it is from being due by distance,
+     * by time, or by both, and which of the two is closer.
      *
-     * @param ServiceInterval $serviceInterval
+     * @param PlanLine $planLine
+     * @param string $source 'model' or 'bike'
      * @param DateTimeImmutable $referenceDate
      * @return array
      */
-    private function buildServiceIntervalStatus(ServiceInterval $serviceInterval, DateTimeImmutable $referenceDate): array
+    private function buildServiceStatus(PlanLine $planLine, string $source, DateTimeImmutable $referenceDate): array
     {
-        $task = $serviceInterval->getTask();
-        $intervalType = $serviceInterval->getIntervalType();
+        $task = $planLine->getTask();
+        $distance = $planLine->getDistance();
+        $months = $planLine->getMonths();
         $lastServiceDate = $this->resolveLastTaskDate($task);
         $lastServiceOdometer = $this->getLastTaskOdometer($task);
 
-        if (in_array($intervalType, [ServiceInterval::ABSOLUTE_DISTANCE, ServiceInterval::RELATIVE_DISTANCE], true)) {
-            $baselineOdometer = $lastServiceOdometer > 0 ? $lastServiceOdometer : $this->getPurchaseOdometer();
-            $warningDistance = $this->resolveServiceWarningThreshold($intervalType, $serviceInterval->getInterval());
-            $dueOdometer = $baselineOdometer + $serviceInterval->getInterval();
-            $remainingDistance = $dueOdometer - $this->getOdometer();
-
-            return [
-                'task' => $task,
-                'interval' => $serviceInterval->getInterval(),
-                'intervalType' => $intervalType,
-                'status' => $this->resolveServiceStatus($remainingDistance, $warningDistance),
-                'remainingDistance' => $remainingDistance,
-                'remainingDays' => null,
-                'warningDistance' => $warningDistance,
-                'warningDays' => null,
-                'dueOdometer' => $dueOdometer,
-                'dueDate' => null,
-                'lastServiceDate' => $lastServiceDate,
-                'lastServiceOdometer' => $lastServiceOdometer > 0 ? $lastServiceOdometer : null,
-                'hasRecordedService' => $lastServiceOdometer > 0,
-                'usesPurchaseBaseline' => $lastServiceOdometer === 0,
-                'sortValue' => $remainingDistance,
-            ];
-        }
-
-        $baselineDate = $lastServiceDate ?? DateTimeImmutable::createFromInterface($this->getPurchaseDate())->setTime(0, 0);
-        $warningDays = $this->resolveServiceWarningThreshold($intervalType, $serviceInterval->getInterval());
-        $dueDate = $this->calculateServiceDueDate($baselineDate, $intervalType, $serviceInterval->getInterval());
-        $remainingDays = (int) $referenceDate->diff($dueDate)->format('%r%a');
-
-        return [
+        $status = [
             'task' => $task,
-            'interval' => $serviceInterval->getInterval(),
-            'intervalType' => $intervalType,
-            'status' => $this->resolveServiceStatus($remainingDays, $warningDays),
+            'planLine' => $planLine,
+            'source' => $source,
+            'distance' => $distance,
+            'months' => $months,
+            'notes' => $planLine->getNotes(),
+            'status' => 'ok',
+            'dueBy' => null,
             'remainingDistance' => null,
-            'remainingDays' => $remainingDays,
+            'remainingDays' => null,
             'warningDistance' => null,
-            'warningDays' => $warningDays,
+            'warningDays' => null,
             'dueOdometer' => null,
-            'dueDate' => $dueDate,
+            'dueDate' => null,
             'lastServiceDate' => $lastServiceDate,
             'lastServiceOdometer' => $lastServiceOdometer > 0 ? $lastServiceOdometer : null,
-            'hasRecordedService' => $lastServiceDate !== null,
-            'usesPurchaseBaseline' => $lastServiceDate === null,
-            'sortValue' => $remainingDays,
+            'hasRecordedService' => $lastServiceDate !== null || $lastServiceOdometer > 0,
+            'usesPurchaseBaseline' => false,
+            'sortValue' => PHP_FLOAT_MAX,
         ];
+
+        // How much of the interval is left, per unit; the smaller one is the
+        // one that comes first.
+        $remainingFractions = [];
+        $statuses = [];
+
+        if ($distance !== null) {
+            $baselineOdometer = $lastServiceOdometer > 0 ? $lastServiceOdometer : $this->getPurchaseOdometer();
+            $status['usesPurchaseBaseline'] = $status['usesPurchaseBaseline'] || $lastServiceOdometer === 0;
+            $status['warningDistance'] = $this->resolveDistanceWarning($distance);
+            $status['dueOdometer'] = $baselineOdometer + $distance;
+            $status['remainingDistance'] = $status['dueOdometer'] - $this->getOdometer();
+
+            $statuses['distance'] = $this->resolveServiceStatus($status['remainingDistance'], $status['warningDistance']);
+            $remainingFractions['distance'] = $status['remainingDistance'] / $distance;
+        }
+
+        if ($months !== null) {
+            $baselineDate = DateTimeImmutable::createFromInterface($lastServiceDate ?? $this->getPurchaseDate())->setTime(0, 0);
+            $dueDate = $baselineDate->add(new DateInterval('P' . $months . 'M'));
+            $intervalDays = max(1, (int) $baselineDate->diff($dueDate)->format('%a'));
+
+            $status['usesPurchaseBaseline'] = $status['usesPurchaseBaseline'] || $lastServiceDate === null;
+            $status['warningDays'] = $this->resolveTimeWarning($months, $intervalDays);
+            $status['dueDate'] = $dueDate;
+            $status['remainingDays'] = (int) $referenceDate->diff($dueDate)->format('%r%a');
+
+            $statuses['time'] = $this->resolveServiceStatus($status['remainingDays'], $status['warningDays']);
+            $remainingFractions['time'] = $status['remainingDays'] / $intervalDays;
+        }
+
+        // The unit to show first is the one in the worst state, and between
+        // equals the one with the least of its interval left.
+        $rank = ['overdue' => 0, 'warning' => 1, 'ok' => 2];
+        $dueBy = null;
+        foreach ($statuses as $unit => $unitStatus) {
+            if ($dueBy === null
+                || $rank[$unitStatus] < $rank[$statuses[$dueBy]]
+                || ($rank[$unitStatus] === $rank[$statuses[$dueBy]] && $remainingFractions[$unit] < $remainingFractions[$dueBy])) {
+                $dueBy = $unit;
+            }
+        }
+
+        if ($dueBy !== null) {
+            $status['dueBy'] = $dueBy;
+            $status['status'] = $statuses[$dueBy];
+            $status['sortValue'] = $remainingFractions[$dueBy];
+        }
+
+        return $status;
     }
 
     /**
@@ -944,44 +1087,35 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     }
 
     /**
-     *
-     * @param DateTimeImmutable $baselineDate
-     * @param int $intervalType
-     * @param int $interval
-     * @return DateTimeImmutable
-     */
-    private function calculateServiceDueDate(DateTimeImmutable $baselineDate, int $intervalType, int $interval): DateTimeImmutable
-    {
-        return match ($intervalType) {
-            ServiceInterval::DAYS => $baselineDate->add(new DateInterval('P' . $interval . 'D')),
-            ServiceInterval::MONTHS => $baselineDate->add(new DateInterval('P' . $interval . 'M')),
-            ServiceInterval::YEARS => $baselineDate->add(new DateInterval('P' . $interval . 'Y')),
-            default => $baselineDate,
-        };
-    }
-
-    /**
-     * How long before the due point a task counts as "due soon", in km for
-     * distance intervals and in days for the others.
+     * How many kilometres before the due point a task counts as "due soon".
      *
      * Short intervals get a proportional window: with a fixed 500 km window a
      * task that repeats every 300 km would never be "ok".
      *
-     * @param int $intervalType
-     * @param int $interval
+     * @param int $distance
      * @return int
      */
-    private function resolveServiceWarningThreshold(int $intervalType, int $interval): int
+    private function resolveDistanceWarning(int $distance): int
     {
-        $proportional = max(1, (int) round($interval * self::SERVICE_WARNING_FRACTION));
+        $proportional = max(1, (int) round($distance * self::SERVICE_WARNING_FRACTION));
 
-        return match ($intervalType) {
-            ServiceInterval::ABSOLUTE_DISTANCE, ServiceInterval::RELATIVE_DISTANCE => min(self::SERVICE_WARNING_MAX_DISTANCE, $proportional),
-            ServiceInterval::DAYS => min(self::SERVICE_WARNING_MAX_DAYS, $proportional),
-            ServiceInterval::MONTHS => 14,
-            ServiceInterval::YEARS => 30,
-            default => 0,
-        };
+        return min(self::SERVICE_WARNING_MAX_DISTANCE, $proportional);
+    }
+
+    /**
+     * How many days before the due date a task counts as "due soon": a tenth
+     * of the interval, but at most two weeks, or a month for yearly tasks.
+     *
+     * @param int $months
+     * @param int $intervalDays
+     * @return int
+     */
+    private function resolveTimeWarning(int $months, int $intervalDays): int
+    {
+        $proportional = max(1, (int) round($intervalDays * self::SERVICE_WARNING_FRACTION));
+        $longest = $months >= 12 ? self::SERVICE_WARNING_MAX_DAYS_YEARLY : self::SERVICE_WARNING_MAX_DAYS;
+
+        return min($longest, $proportional);
     }
 
     /**
@@ -1032,16 +1166,18 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     }
 
     /**
+     * The tasks worth showing per component: the followed ones and the ones
+     * that were ever done on this vehicle.
      *
      * @return array
      */
-    private function getRelevantPartTasks(): array
+    private function getRelevantComponentTasks(): array
     {
         $tasks = [];
 
-        foreach ($this->getServiceIntervals() as $serviceInterval) {
-            $task = $serviceInterval->getTask();
-            if ($task->getPart() == null) {
+        foreach ($this->getTrackedPlanLines() as $planLine) {
+            $task = $planLine->getTask();
+            if ($task->getComponent() == null) {
                 continue;
             }
 
@@ -1051,7 +1187,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
         foreach ($this->maintenances as $maintenance) {
             foreach ($maintenance->getMaintenanceTasks() as $maintenanceTask) {
                 $task = $maintenanceTask->getTask();
-                if ($task->getPart() == null) {
+                if ($task->getComponent() == null) {
                     continue;
                 }
 
@@ -1061,11 +1197,11 @@ class Bike extends AggregateBase implements iHasServiceIntervals
 
         $taskList = array_values($tasks);
         usort($taskList, static function (Task $left, Task $right): int {
-            $leftPart = $left->getPart()?->getName() ?? '';
-            $rightPart = $right->getPart()?->getName() ?? '';
+            $leftComponent = $left->getComponent()?->getName() ?? '';
+            $rightComponent = $right->getComponent()?->getName() ?? '';
 
-            if ($leftPart !== $rightPart) {
-                return strcmp($leftPart, $rightPart);
+            if ($leftComponent !== $rightComponent) {
+                return strcmp($leftComponent, $rightComponent);
             }
 
             return strcmp($left->getName(), $right->getName());
@@ -1077,21 +1213,21 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     /**
      *
      * @param Task $task
-     * @param ServiceInterval|null $serviceInterval
+     * @param PlanLine|null $planLine
      * @param array|null $serviceStatus
      * @return array
      */
-    private function buildPartTaskStatistic(Task $task, ?ServiceInterval $serviceInterval, ?array $serviceStatus): array
+    private function buildComponentTaskStatistic(Task $task, ?PlanLine $planLine, ?array $serviceStatus): array
     {
         $history = $this->getTaskMaintenanceHistory($task);
         $averageDistance = $this->calculateAverageDistanceBetweenEvents($history);
         $averageDays = $this->calculateAverageDaysBetweenEvents($history);
-        $performance = $this->resolveTaskPerformance($serviceInterval, $averageDistance, $averageDays);
+        $performance = $this->resolveTaskPerformance($planLine, $averageDistance, $averageDays);
         $lastService = empty($history) ? null : $history[count($history) - 1];
 
         return [
             'task' => $task,
-            'serviceInterval' => $serviceInterval,
+            'planLine' => $planLine,
             'serviceStatus' => $serviceStatus,
             'servicesRecorded' => count($history),
             'lastServiceDate' => $lastService['date'] ?? null,
@@ -1147,28 +1283,28 @@ class Bike extends AggregateBase implements iHasServiceIntervals
 
     /**
      *
-     * @param Part $part
+     * @param Component $component
      * @return array
      */
-    private function getPartMaintenanceHistory(Part $part): array
+    private function getComponentMaintenanceHistory(Component $component): array
     {
         $history = [];
 
         foreach ($this->maintenances as $maintenance) {
-            $taskNames = [];
+            $tasks = [];
             $taskCost = 0.0;
 
             foreach ($maintenance->getMaintenanceTasks() as $maintenanceTask) {
                 $task = $maintenanceTask->getTask();
-                if ($task->getPart() != $part) {
+                if ($task->getComponent() != $component) {
                     continue;
                 }
 
-                $taskNames[$task->getId()->toString()] = $task->getName();
+                $tasks[$task->getId()->toString()] = $task;
                 $taskCost += $maintenanceTask->getCost();
             }
 
-            if (empty($taskNames)) {
+            if (empty($tasks)) {
                 continue;
             }
 
@@ -1177,7 +1313,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
                 'date' => DateTimeImmutable::createFromInterface($maintenance->getDate()),
                 'dateString' => $maintenance->getDateString(),
                 'odometer' => $maintenance->getOdometer(),
-                'tasks' => array_values($taskNames),
+                'tasks' => array_values($tasks),
                 'taskCost' => $taskCost,
                 'workshop' => $maintenance->getWorkshop()->getName(),
             ];
@@ -1251,15 +1387,21 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     }
 
     /**
+     * Compares how often a task was really done with how often the plan asks
+     * for it.
      *
-     * @param ServiceInterval|null $serviceInterval
+     * A line with both a distance and a time limit is on time when either is
+     * reached, so the unit that came closest to its limit is the one that
+     * counts: an oil change after a year and only 2,000 km is not "too early".
+     *
+     * @param PlanLine|null $planLine
      * @param float|null $averageDistance
      * @param int|null $averageDays
      * @return array
      */
-    private function resolveTaskPerformance(?ServiceInterval $serviceInterval, ?float $averageDistance, ?int $averageDays): array
+    private function resolveTaskPerformance(?PlanLine $planLine, ?float $averageDistance, ?int $averageDays): array
     {
-        if ($serviceInterval == null) {
+        if ($planLine == null || ! $planLine->isTracked()) {
             return [
                 'key' => 'not_tracked',
                 'tone' => 'info',
@@ -1269,77 +1411,44 @@ class Bike extends AggregateBase implements iHasServiceIntervals
             ];
         }
 
-        $intervalType = $serviceInterval->getIntervalType();
-        $expectedValue = $this->isDistanceIntervalType($intervalType)
-            ? $serviceInterval->getInterval()
-            : $this->normalizeIntervalToDays($intervalType, $serviceInterval->getInterval());
-        $actualValue = $this->isDistanceIntervalType($intervalType) ? $averageDistance : $averageDays;
-        $actualUnit = $this->isDistanceIntervalType($intervalType) ? 'km' : 'days';
+        $candidates = [];
+        if ($planLine->getDistance() !== null && $averageDistance != null) {
+            $candidates[] = [
+                'ratio' => $averageDistance / $planLine->getDistance(),
+                'actualValue' => $averageDistance,
+                'actualUnit' => 'km',
+            ];
+        }
+        if ($planLine->getMonths() !== null && $averageDays != null) {
+            $candidates[] = [
+                'ratio' => $averageDays / ($planLine->getMonths() * self::AVERAGE_DAYS_PER_MONTH),
+                'actualValue' => $averageDays,
+                'actualUnit' => 'days',
+            ];
+        }
 
-        if ($actualValue == null || $expectedValue <= 0) {
+        if (empty($candidates)) {
             return [
                 'key' => 'not_enough_history',
                 'tone' => 'info',
                 'ratio' => null,
-                'actualValue' => $actualValue,
-                'actualUnit' => $actualUnit,
+                'actualValue' => null,
+                'actualUnit' => $planLine->getDistance() !== null ? 'km' : 'days',
             ];
         }
 
-        $ratio = $actualValue / $expectedValue;
-        if ($ratio < self::PERFORMANCE_UNDER_THRESHOLD) {
-            return [
-                'key' => 'underperforming',
-                'tone' => 'warning',
-                'ratio' => $ratio,
-                'actualValue' => $actualValue,
-                'actualUnit' => $actualUnit,
-            ];
+        usort($candidates, static fn (array $left, array $right): int => $right['ratio'] <=> $left['ratio']);
+        $closest = $candidates[0];
+
+        if ($closest['ratio'] < self::PERFORMANCE_UNDER_THRESHOLD) {
+            return ['key' => 'underperforming', 'tone' => 'warning'] + $closest;
         }
 
-        if ($ratio > self::PERFORMANCE_OVER_THRESHOLD) {
-            return [
-                'key' => 'overperforming',
-                'tone' => 'ok',
-                'ratio' => $ratio,
-                'actualValue' => $actualValue,
-                'actualUnit' => $actualUnit,
-            ];
+        if ($closest['ratio'] > self::PERFORMANCE_OVER_THRESHOLD) {
+            return ['key' => 'overperforming', 'tone' => 'ok'] + $closest;
         }
 
-        return [
-            'key' => 'on_target',
-            'tone' => 'info',
-            'ratio' => $ratio,
-            'actualValue' => $actualValue,
-            'actualUnit' => $actualUnit,
-        ];
-    }
-
-    /**
-     *
-     * @param int $intervalType
-     * @return bool
-     */
-    private function isDistanceIntervalType(int $intervalType): bool
-    {
-        return in_array($intervalType, [ServiceInterval::ABSOLUTE_DISTANCE, ServiceInterval::RELATIVE_DISTANCE], true);
-    }
-
-    /**
-     *
-     * @param int $intervalType
-     * @param int $interval
-     * @return int
-     */
-    private function normalizeIntervalToDays(int $intervalType, int $interval): int
-    {
-        return match ($intervalType) {
-            ServiceInterval::DAYS => $interval,
-            ServiceInterval::MONTHS => $interval * 30,
-            ServiceInterval::YEARS => $interval * 365,
-            default => $interval,
-        };
+        return ['key' => 'on_target', 'tone' => 'info'] + $closest;
     }
 
     /**
@@ -1349,7 +1458,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
      * @param int $trackedTaskCount
      * @return string
      */
-    private function resolvePartStatus(int $alertCount, int $underperformerCount, int $trackedTaskCount): string
+    private function resolveComponentStatus(int $alertCount, int $underperformerCount, int $trackedTaskCount): string
     {
         if ($alertCount > 0) {
             return 'warning';
@@ -1372,7 +1481,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
      * @param array $right
      * @return int
      */
-    private function comparePartStatistics(array $left, array $right): int
+    private function compareComponentStatistics(array $left, array $right): int
     {
         $priority = [
             'warning' => 0,
@@ -1400,7 +1509,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
      * @param array $right
      * @return int
      */
-    private function comparePartTaskStatistics(array $left, array $right): int
+    private function compareComponentTaskStatistics(array $left, array $right): int
     {
         $leftStatus = $left['serviceStatus']['status'] ?? 'ok';
         $rightStatus = $right['serviceStatus']['status'] ?? 'ok';
@@ -1458,28 +1567,4 @@ class Bike extends AggregateBase implements iHasServiceIntervals
         });
         $this->maintenances = new ArrayCollection(iterator_to_array($iterator));
     }
-
-    // /**
-    // * Returns all of this bike's custom parts.
-    // *
-    // * @return Collection
-    // */
-    // public function getCustomParts(): Collection {
-    // return $this->parts;
-    // }
-
-    // /**
-    // * Returns all the generic parts from the model AND all the custom ones.
-    // *
-    // * {@inheritdoc}
-    // * @see \App\Entity\Part\iHasParts::getParts()
-    // */
-    // public function getParts(): Collection {
-    // $parts = new ArrayCollection ();
-    // foreach ( $this->getModel ()->getParts () as $p )
-    // $parts->add ( $p );
-    // foreach ( $this->getCustomParts () as $p )
-    // $parts->add ( $p );
-    // return $parts;
-    // }
 }

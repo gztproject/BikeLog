@@ -15,7 +15,6 @@ use App\Entity\User\User;
 use App\Entity\Workshop\Workshop;
 use App\Entity\Bike\Bike;
 use App\Entity\Maintenance\CreateMaintenanceCommand;
-use App\Entity\Model\Model;
 use App\Repository\Workshop\WorkshopRepository;
 
 class MaintenanceType extends AbstractType {
@@ -92,8 +91,7 @@ class MaintenanceType extends AbstractType {
 		] )->add ( 'maintenanceTaskCommands', CollectionType::class, [ 
 				'entry_type' => MaintenanceTaskType::class,
 				'entry_options' => [ 
-						'bike' => $options ['bike'],
-						'model' => $options ['model']
+						'bike' => $options ['bike']
 				],				
 				'allow_add' => true,
 				'allow_delete' => true,
@@ -105,8 +103,7 @@ class MaintenanceType extends AbstractType {
 		$resolver->setDefaults ( array (
 				'data_class' => CreateMaintenanceCommand::class,
 				'user' => User::class,
-				'bike' => Bike::class,
-				'model' => Model::class
+				'bike' => Bike::class
 		) );
 	}
 }

@@ -292,7 +292,7 @@ final class MaintenanceShowAuthorizationTest extends WebTestCase
         $command = new CreateTaskCommand();
         $command->name = $name;
         $command->description = $name;
-        $command->part = null;
+        $command->component = null;
         $command->comment = '';
 
         return $command;

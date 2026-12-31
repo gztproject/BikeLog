@@ -9,9 +9,8 @@ use App\Entity\MaintenanceTask\CreateMaintenanceTaskCommand;
 use App\Entity\Manufacturer\CreateManufacturerCommand;
 use App\Entity\Model\CreateModelCommand;
 use App\Entity\Model\Model;
-use App\Entity\Part\CreatePartCommand;
-use App\Entity\ServiceInterval\CreateServiceIntervalCommand;
-use App\Entity\ServiceInterval\ServiceInterval;
+use App\Entity\Component\CreateComponentCommand;
+use App\Entity\ServicePlan\PlanLineCommand;
 use App\Entity\Task\CreateTaskCommand;
 use App\Entity\Task\Task;
 use App\Entity\User\CreateUserCommand;
@@ -159,18 +158,14 @@ class MaintenanceOdometerRollbackTest extends WebTestCase
         $bike = $this->entityManager()->getRepository(Bike::class)->find($seed['bikeId']);
         self::assertInstanceOf(Bike::class, $bike);
         $statuses = [];
-        foreach ($bike->getServiceIntervalStatuses() as $status) {
+        foreach ($bike->getServiceStatuses() as $status) {
             $statuses[$status['task']->getName()] = $status;
         }
 
         foreach ($expectedRemainingByTask as $taskName => $expectedRemaining) {
             self::assertArrayHasKey($taskName, $statuses);
             self::assertSame($expectedRemaining, $statuses[$taskName]['remainingDistance']);
-            self::assertSame(
-                ServiceInterval::ABSOLUTE_DISTANCE === $statuses[$taskName]['intervalType']
-                    || ServiceInterval::RELATIVE_DISTANCE === $statuses[$taskName]['intervalType'],
-                true
-            );
+            self::assertSame('distance', $statuses[$taskName]['dueBy']);
             self::assertStringContainsString('Due in '.number_format($expectedRemaining).' km', $servicePlan);
         }
     }
@@ -201,9 +196,9 @@ class MaintenanceOdometerRollbackTest extends WebTestCase
         $manufacturerCommand->name = 'RollbackMaker';
         $manufacturer = $owner->createManufacturer($manufacturerCommand);
 
-        $partCommand = new CreatePartCommand();
+        $partCommand = new CreateComponentCommand();
         $partCommand->name = 'Engine';
-        $part = $manufacturer->createPart($partCommand, $owner);
+        $part = $owner->createComponent($partCommand);
 
         $oilTask = $this->createTask($owner, 'Oil change', 'Replace oil', $part);
         $chainTask = $this->createTask($owner, 'Chain adjustment', 'Adjust chain', $part);
@@ -218,14 +213,8 @@ class MaintenanceOdometerRollbackTest extends WebTestCase
         $modelCommand->fuelTankSize = 14;
         $modelCommand->pictureFilename = '';
         $model = new Model($modelCommand, $manufacturer, $owner);
-        $absoluteInterval = $model->createServiceInterval(
-            $this->intervalCommand($oilTask, self::ABSOLUTE_INTERVAL_KM, ServiceInterval::ABSOLUTE_DISTANCE),
-            $owner
-        );
-        $relativeInterval = $model->createServiceInterval(
-            $this->intervalCommand($chainTask, self::RELATIVE_INTERVAL_KM, ServiceInterval::RELATIVE_DISTANCE),
-            $owner
-        );
+        $absoluteInterval = $model->createPlanLine($this->lineCommand($oilTask, self::ABSOLUTE_INTERVAL_KM), $owner);
+        $relativeInterval = $model->createPlanLine($this->lineCommand($chainTask, self::RELATIVE_INTERVAL_KM), $owner);
 
         $workshopCommand = new CreateWorkshopCommand();
         $workshopCommand->name = 'Rollback Workshop';
@@ -330,18 +319,17 @@ class MaintenanceOdometerRollbackTest extends WebTestCase
         $command = new CreateTaskCommand();
         $command->name = $name;
         $command->description = $description;
-        $command->part = $part;
+        $command->component = $part;
         $command->comment = '';
 
         return new Task($command, $user);
     }
 
-    private function intervalCommand(Task $task, int $interval, int $intervalType): CreateServiceIntervalCommand
+    private function lineCommand(Task $task, int $distance): PlanLineCommand
     {
-        $command = new CreateServiceIntervalCommand();
+        $command = new PlanLineCommand();
         $command->task = $task;
-        $command->interval = $interval;
-        $command->intervalType = $intervalType;
+        $command->distance = $distance;
 
         return $command;
     }

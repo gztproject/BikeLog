@@ -84,9 +84,15 @@ class MaintenanceTask extends AggregateBaseWithComment {
 		return $this->task;
 	}
 	
-	public function getDescription(): string
+	/**
+	 * What was done, in the given language.
+	 *
+	 * @param string|null $locale
+	 * @return string
+	 */
+	public function getDescription(?string $locale = null): string
 	{
-	    return $this->getTask()->getDescription();
+	    return $this->getTask()->getLocalizedName($locale);
 	}
 	
 	/**

@@ -97,7 +97,10 @@ class NegativeMaintenanceAmountTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $ownerPage = $this->client->getResponse()->getContent();
         self::assertStringContainsString('1. 1. 2026', $ownerPage);
-        self::assertStringContainsString('Lubricate the chain', $ownerPage);
+        // The summary of a service lists the names of its tasks; a task's
+        // description is the explanation shown under its name elsewhere.
+        self::assertStringContainsString('Chain lube', $ownerPage);
+        self::assertStringNotContainsString('Lubricate the chain', $ownerPage);
         self::assertMatchesRegularExpression('/Skupen čas dela(?:(?!<\/section>).)*?2(?:\.0+)?\s*h/su', $ownerPage);
 
         $this->loginRider();
@@ -437,7 +440,7 @@ class NegativeMaintenanceAmountTest extends WebTestCase
         $taskCommand = new CreateTaskCommand();
         $taskCommand->name = 'Chain lube';
         $taskCommand->description = 'Lubricate the chain';
-        $taskCommand->part = null;
+        $taskCommand->component = null;
         $taskCommand->comment = '';
         $task = new Task($taskCommand, $owner);
 

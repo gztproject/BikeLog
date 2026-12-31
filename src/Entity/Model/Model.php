@@ -7,21 +7,16 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use App\Entity\Base\AggregateBase;
 use App\Entity\Manufacturer\Manufacturer;
-use App\Entity\Part\CreatePartCommand;
-use App\Entity\Part\Part;
-use App\Entity\Part\iHasParts;
-use App\Entity\ServiceInterval\CreateServiceIntervalCommand;
-use App\Entity\ServiceInterval\ServiceInterval;
+use App\Entity\ServicePlan\PlanLine;
+use App\Entity\ServicePlan\PlanLineCommand;
 use App\Entity\User\User;
-use App\Entity\ServiceInterval\iHasServiceIntervals;
-use App\Entity\Task\CreateTaskCommand;
 use App\Entity\Task\Task;
 
 /**
  *
  * @ORM\Entity(repositoryClass="App\Repository\Model\ModelRepository")
  */
-class Model extends AggregateBase implements iHasServiceIntervals {
+class Model extends AggregateBase {
 
 	/**
 	 *
@@ -61,9 +56,9 @@ class Model extends AggregateBase implements iHasServiceIntervals {
 
 	/**
 	 *
-	 * @ORM\OneToMany(targetEntity="App\Entity\ServiceInterval\ServiceInterval", mappedBy="model")
+	 * @ORM\OneToMany(targetEntity="App\Entity\ServicePlan\PlanLine", mappedBy="model")
 	 */
-	private $serviceIntervals;
+	private $planLines;
 
 	/**
 	 *
@@ -84,11 +79,6 @@ class Model extends AggregateBase implements iHasServiceIntervals {
 	 */
 	private $pictureFilename;
 
-	// /**
-	// *
-	// * @ORM\ManyToMany(targetEntity="App\Entity\Part\Part", inversedBy="models")
-	// */
-	// private $parts;
 
 	/**
 	 *
@@ -114,7 +104,7 @@ class Model extends AggregateBase implements iHasServiceIntervals {
 
 		$this->vinRanges = $c->vinRanges;
 
-		$this->serviceIntervals = new ArrayCollection ();
+		$this->planLines = new ArrayCollection ();
 
 		$this->pictureFilename = $c->pictureFilename ?? "";
 	}
@@ -133,39 +123,29 @@ class Model extends AggregateBase implements iHasServiceIntervals {
 	}
 
 	/**
-	 * Creates a GENERIC(!) model service interval.
+	 * Adds a line to the plan that every vehicle of this model starts with.
 	 *
-	 * @param CreateServiceIntervalCommand $c
+	 * @param PlanLineCommand $c
 	 * @param User $user
-	 * @return ServiceInterval
+	 * @return PlanLine
 	 */
-	public function createServiceInterval(CreateServiceIntervalCommand $c, User $user): ServiceInterval {
-		$si = new ServiceInterval ( $c, $this, $user );
-		$this->serviceIntervals->add ( $si );
-		return $si;
-	}
-	
-	/**
-	 * 
-	 * @param CreateTaskCommand $c
-	 * @param User $user
-	 * @return Task
-	 */
-	public function createTask(CreateTaskCommand $c, User $user): Task {
-		$task = new Task ( $c, $user );
-		return $task;
+	public function createPlanLine(PlanLineCommand $c, User $user): PlanLine {
+		if ($c->task instanceof Task && $this->getPlanLineFor ( $c->task ) !== null)
+			throw new \Exception ( "This model's plan already has that task." );
+
+		$line = new PlanLine ( $c, $this, $user );
+		$this->planLines->add ( $line );
+		return $line;
 	}
 
-	// /**
-	// * Creates a generic part on a model.
-	// * {@inheritDoc}
-	// * @see \App\Entity\Part\iHasParts::createPart()
-	// */
-	// public function createPart(CreatePartCommand $c, User $user): Part {
-	// $part = new Part($c, $this, $user);
-	// $this->parts->add($part);
-	// return $part;
-	// }
+	/**
+	 * Takes a line out of the plan. The caller removes it from the database.
+	 *
+	 * @param PlanLine $line
+	 */
+	public function removePlanLine(PlanLine $line): void {
+		$this->planLines->removeElement ( $line );
+	}
 
 	/*
 	 * =================================================
@@ -230,13 +210,25 @@ class Model extends AggregateBase implements iHasServiceIntervals {
 	}
 
 	/**
-	 * Returns all the generic serviceIntervals from the model.
+	 * The plan every vehicle of this model starts with.
 	 *
-	 * {@inheritdoc}
-	 * @see \App\Entity\ServiceInterval\iHasServiceIntervals::getServiceIntervals()
+	 * @return Collection
 	 */
-	public function getServiceIntervals(): Collection {
-		return $this->serviceIntervals;
+	public function getPlanLines(): Collection {
+		return $this->planLines;
+	}
+
+	/**
+	 *
+	 * @param Task $task
+	 * @return PlanLine|NULL
+	 */
+	public function getPlanLineFor(Task $task): ?PlanLine {
+		foreach ( $this->planLines as $line ) {
+			if ($line->getTask ()->getId ()->equals ( $task->getId () ))
+				return $line;
+		}
+		return null;
 	}
 
 	/**
@@ -264,13 +256,4 @@ class Model extends AggregateBase implements iHasServiceIntervals {
 	public function __toString():String{
 		return $this->getManufacturer()->getName() . " " . $this->getName();
 	}
-
-	// /**
-	// * Returns all the generic parts from the model.
-	// * {@inheritDoc}
-	// * @see \App\Entity\Part\iHasParts::getParts()
-	// */
-	// public function getParts(): Collection {
-	// return $this->parts;
-	// }
 }

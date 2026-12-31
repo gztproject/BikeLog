@@ -4,6 +4,9 @@ title:
     refueling: New refueling
     user: New user
     maintenance: New maintenance
+    model: New model
+    catalogue_component: New part
+    catalogue_task: New task
   list:
     users: User list
   delete:
@@ -23,7 +26,14 @@ title:
   alerts: Alerts
   parts: Parts
   servicePlan: Service plan
-  bikeOverrides: Bike overrides
+  bikeOverrides: Tasks of this vehicle only
+  edit:
+    catalogue_component: Edit part
+    catalogue_task: Edit task
+  catalogue: Parts and tasks
+  tasks: Tasks
+  fillPlan: Add several tasks at once
+  vehicle: Vehicle
   
 
 label:
@@ -55,15 +65,8 @@ label:
   task: Task
   manufacturer: Manufacturer
   part: Part
-  existingTask: Existing task
-  createNewTask: Create a new task
-  selectPart: Select a part
   selectTask: Select a task
-  searchParts: Search parts
-  noMatchingParts: No matching parts
-  taskName: Task name
   interval: Interval
-  intervalType: Interval type
   remaining: Remaining
   range: Range
   location: Location
@@ -92,12 +95,10 @@ label:
   avgIntervalTime: Avg. time gap
   source: Source
   modelDefault: Model default
-  bikeOverride: Bike override
+  bikeOverride: Set for this vehicle
   notEnoughHistory: Not enough history
   notTracked: Not tracked
   general: General
-  intervalDistanceAbsolute: Absolute distance
-  intervalDistanceRelative: Relative distance
   performanceOver: Overperforming
   performanceUnder: Underperforming
   performance:
@@ -161,17 +162,52 @@ label:
   currentVersion: Current version
   cancel: Cancel
   do-update: Update
+  everyKm: Every (km)
+  everyMonths: Every (months)
+  planNotes: Notes
+  planNotesPlaceholder: e.g. oil grade, torque, part number
+  or: or
+  monthsCount: "%count% month|%count% months"
+  generalTasks: General tasks
+  nameInLanguage: Name (%language%)
+  vehicleKind: Kind of vehicle
+  kind:
+    motorcycle: Motorcycle
+    car: Car
+  noModel: No model
+  searchTasks: Search tasks
+  noMatchingTasks: No matching tasks
+  planSource: Start the service plan from
+  planSourceEmpty: An empty plan
+  selectPlanSource: Select a template or a model
+  planSourceTemplates: Templates
+  planSourceModels: Plan of another model
+  planSwitchedOff: Switched off
+  modelSays: "Model:"
+  usedInPlans: In plans
+  usedInHistory: In history
+  newManufacturer: A new manufacturer
+  newManufacturerName: Name of the new manufacturer
+  modelName: Model
+  alterName: Also known as
+  displacement: Displacement (ccm)
+  yearFrom: Made from
+  yearTo: Made until
 
 
 action:
   add:
     bike: Add bike
     refueling: Add refueling
+    maintenance: Add maintenance
     user: Add user
     task: Add task
     part: Add part
+    model: Add model
+    catalogueTask: Add it to the list of tasks.
   delete:
     user: Delete user
+    entry: Delete
   show: Show
   edit: Edit
   sign_in: Sign in
@@ -186,6 +222,12 @@ action:
   cancel: Cancel
   update:
     check: Check for updates
+  fillPlan: Add the missing tasks
+  importCatalogue: Add standard parts and tasks
+  removeFromPlan: Remove from the plan
+  saveForBike: Save for this vehicle
+  switchOffTask: Does not apply to this vehicle
+  useModelDefault: Go back to the model's plan
 
 update:
   channel:
@@ -263,28 +305,64 @@ body:
     noPartStats: No part-level service history is available yet.
     noPartHistory: No maintenance entries have been recorded for this part yet.
   servicePlan:
-    bike: Review the effective service plan for this bike and add bike-specific interval overrides where needed.
-    bikeCurrent: Model defaults and bike-specific overrides combined for this machine.
-    model: Maintain the reusable service plan for this model, including parts, tasks, and default intervals.
-    modelCurrent: Current model-level tasks and service intervals grouped by part.
-    modelSwitch: Choose a manufacturer and model here. Existing-task suggestions stay limited to the selected model plus universal tasks.
-    override: Add or override an interval for one task on this bike without changing the model defaults.
-    existingTaskModelScoped: Reuse tasks already tracked on this model. Partless tasks are treated as universal and can be reused across models.
-    partOptional: Leave the part empty to create a general task that can also be reused across other models.
-    partEditor: Register a new part for this manufacturer so tasks can be attached to it.
-    taskEditor: Reuse an existing task or create a new one, then attach a default model interval.
-    empty: No service-plan entries are configured yet.
+    bike: The model's plan as it applies to this vehicle. Change an interval, switch off what this vehicle does not have, or add tasks of its own.
+    bikeCurrent: The model's tasks together with this vehicle's own changes.
+    model: What is due how often on this model. Every vehicle of this model follows it unless its owner changes a line for that vehicle.
+    modelCurrent: The tasks of this model, grouped by part. Change the numbers and save the line.
+    override: Follow a task that the model's plan does not have, on this vehicle only.
+    empty: This plan has no tasks yet.
+    emptyNoModel: This vehicle has no model, so it has no service plan. Add tasks of its own here, or keep it for the fuel log only.
+    addLine: Pick a task and say how often it is due.
+    taskMissing: Is the task not on the list?
+    fill: Adds the tasks of a template or of another model that this plan does not have yet. Lines already here stay as they are.
+    newModel: Add a model and give it a first service plan to correct afterwards.
+    switchedOff: Not followed on this vehicle.
+    vehicle: The model decides which service plan this vehicle follows.
   delete:
     userModal: Do you really want to delete the user?
+  admin:
+    catalogue: The parts and tasks that service plans and maintenance entries are made of.
+    servicePlans: What is due how often, per model. A new model can start from a template or from the plan of another model.
+  catalogue:
+    intro: One list of parts and tasks for every model. A service plan only says how often a task is due.
+    parts: A part or a task that is in use cannot be deleted; rename it instead.
+    empty: No parts yet. Add the standard ones to get started.
+    noTasks: No tasks for this part yet.
+    general: Tasks that do not belong to one part.
+    component: A part is what the tasks of a service plan are grouped by.
+    task: A task can be put into the service plan of any model and logged on any vehicle.
 
 flash:
   servicePlan:
-    bikeTaskExists: This bike already has a custom interval for that task.
-    bikeOverrideCreated: Bike-specific service interval saved.
-    partExists: That part already exists for this manufacturer.
-    partCreated: Part added to the manufacturer catalog.
-    modelTaskExists: This model already tracks that task.
-    taskCreated: Task and interval saved to the model service plan.
+    modelTaskExists: This task is already in the plan.
+    lineAdded: Task added to the plan.
+    lineSaved: Plan line saved.
+    lineRemoved: Task removed from the plan.
+    linesAdded: The missing tasks were added to the plan.
+    nothingToAdd: This plan already has all of those tasks.
+    sourceUnknown: Select a template or a model to take the tasks from.
+    checkIntervals: The intervals are typical values, not this model's. Check them against the owner's manual.
+    modelCreated: Model added.
+    taskRequired: Select a task.
+    intervalInvalid: An interval must be a whole number greater than zero.
+    intervalRequired: Enter kilometres, months, or both.
+    intervalTooLong: That interval is too long.
+    notesTooLong: The notes are too long.
+    bikeLineSaved: Saved for this vehicle.
+    bikeLineReset: This vehicle follows the model's plan for that task again.
+    taskSwitchedOff: That task is no longer followed on this vehicle.
+    vehicleSaved: Vehicle saved.
+    modelUnknown: That model does not exist.
+    kindUnknown: Choose the kind of vehicle.
+  catalogue:
+    importNothing: The standard parts and tasks are all here already.
+    imported: Added %components% parts and %tasks% tasks, and filled in %translated% missing translations.
+    componentSaved: Part saved.
+    componentInUse: This part still has tasks and cannot be deleted.
+    componentDeleted: Part deleted.
+    taskSaved: Task saved.
+    taskInUse: This task is used in a service plan or in the maintenance history and cannot be deleted.
+    taskDeleted: Task deleted.
 
 status:
   ok: On schedule
@@ -302,6 +380,8 @@ menu:
   bikes: Bikes
   workshops: Workshops
   updater: Updates
+  catalogue: Parts and tasks
+  servicePlans: Service plans
 
 help:
  login: Login
@@ -323,5 +403,19 @@ help:
  refuelingOdometerTooLow: Odometer is too low for this bike. Minimum expected value
  refuelingTankFull: Keep this checked for full-tank entries so fuel averages stay reliable.
  refuelingContinuum: Keep continuity enabled when this entry belongs directly after the previous refueling.
+ bike:
+   model: The model supplies the service plan. Leave it empty for a vehicle you only keep a fuel log for.
+ servicePlan:
+   interval: Fill in kilometres, months, or both. With both, the task is due at whichever comes first.
+ catalogue:
+   name: The name in English, or in the one language you use. It is shown wherever there is no translation.
+   taskComponent: Leave empty for a task that does not belong to one part.
+   taskDescription: Optional. Shown under the name of the task.
+   import: Adds the standard parts and tasks that are missing here. Nothing is changed or removed.
+   componentInUse: A part that has tasks cannot be deleted.
+   taskInUse: A task that is in a plan or in the history cannot be deleted.
+ model:
+   newManufacturer: Only when the manufacturer is not on the list above.
+   planSource: Template intervals are typical values. Check them against the owner's manual of the model.
 
 Save: Save

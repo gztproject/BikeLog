@@ -4,6 +4,9 @@ title:
     refueling: Novo točenje
     user: Nov uporabnik
     maintenance: Nov servis
+    model: Nov model
+    catalogue_component: Nov del
+    catalogue_task: Novo opravilo
   list:
     users: Seznam uporabnikov
   delete:
@@ -23,7 +26,14 @@ title:
   alerts: Opozorila
   parts: Deli
   servicePlan: Servisni plan
-  bikeOverrides: Prilagoditve motorja
+  bikeOverrides: Opravila samo za to vozilo
+  edit:
+    catalogue_component: Uredi del
+    catalogue_task: Uredi opravilo
+  catalogue: Deli in opravila
+  tasks: Opravila
+  fillPlan: Dodaj več opravil hkrati
+  vehicle: Vozilo
   
 
 label:
@@ -107,15 +117,8 @@ label:
   task: Opravilo
   manufacturer: Proizvajalec
   part: Del
-  existingTask: Obstoječe opravilo
-  createNewTask: Ustvari novo opravilo
-  selectPart: Izberite del
   selectTask: Izberite opravilo
-  searchParts: Išči dele
-  noMatchingParts: Ni ustreznih delov
-  taskName: Naziv opravila
   interval: Interval
-  intervalType: Vrsta intervala
   remaining: Do nasl. servisa
   spentTime: Porabljen čas
   unspecifiedCosts: Neopredeljeni stroški
@@ -156,12 +159,10 @@ label:
   avgIntervalTime: Povp. časovni razmik
   source: Vir
   modelDefault: Modelski privzeto
-  bikeOverride: Prilagoditev motorja
+  bikeOverride: Nastavljeno za to vozilo
   notEnoughHistory: Premalo zgodovine
   notTracked: Ni spremljano
   general: Splošno
-  intervalDistanceAbsolute: Absolutna razdalja
-  intervalDistanceRelative: Relativna razdalja
   performanceOver: Nad pričakovanji
   performanceUnder: Pod pričakovanji
   performance:
@@ -170,6 +171,37 @@ label:
     on_target: V okviru plana
     not_enough_history: Premalo zgodovine
     not_tracked: Ni spremljano
+  everyKm: Na (km)
+  everyMonths: Na (mesecev)
+  planNotes: Opombe
+  planNotesPlaceholder: npr. vrsta olja, moment, številka dela
+  or: ali
+  monthsCount: "%count% mesec|%count% meseca|%count% mesece|%count% mesecev"
+  generalTasks: Splošna opravila
+  nameInLanguage: Ime (%language%)
+  vehicleKind: Vrsta vozila
+  kind:
+    motorcycle: Motocikel
+    car: Avtomobil
+  noModel: Brez modela
+  searchTasks: Išči opravila
+  noMatchingTasks: Ni ustreznih opravil
+  planSource: Servisni plan začni iz
+  planSourceEmpty: Prazen plan
+  selectPlanSource: Izberite predlogo ali model
+  planSourceTemplates: Predloge
+  planSourceModels: Plan drugega modela
+  planSwitchedOff: Izključeno
+  modelSays: "Model:"
+  usedInPlans: V planih
+  usedInHistory: V zgodovini
+  newManufacturer: Nov proizvajalec
+  newManufacturerName: Ime novega proizvajalca
+  modelName: Model
+  alterName: Drugo ime
+  displacement: Prostornina (ccm)
+  yearFrom: V izdelavi od
+  yearTo: V izdelavi do
 
 
 action:
@@ -180,8 +212,11 @@ action:
     maintenance: Dodaj servis
     task: Dodaj opravilo
     part: Dodaj del
+    model: Dodaj model
+    catalogueTask: Dodajte ga na seznam opravil.
   delete:
     user: Izbriši uporabnika
+    entry: Izbriši
   show: Pokaži
   edit: Urejanje
   sign_in: Prijava
@@ -197,6 +232,12 @@ action:
   edit_contents: Uredi vsebino
   update:
     check: Preveri posodobitve
+  fillPlan: Dodaj manjkajoča opravila
+  importCatalogue: Dodaj standardne dele in opravila
+  removeFromPlan: Odstrani iz plana
+  saveForBike: Shrani za to vozilo
+  switchOffTask: Za to vozilo ne velja
+  useModelDefault: Nazaj na plan modela
 
 update:
   channel:
@@ -274,28 +315,64 @@ body:
     noPartStats: Podatki za statistiko delov še niso na voljo.
     noPartHistory: Za ta del še ni zabeleženih servisnih vnosov.
   servicePlan:
-    bike: Preglejte veljavni servisni plan za ta motor in po potrebi dodajte prilagoditve intervalov samo za ta motor.
-    bikeCurrent: Združeni modelski privzeti intervali in prilagoditve za ta motor.
-    model: Urejajte ponovljivo servisno shemo modela, vključno z deli, opravili in privzetimi intervali.
-    modelCurrent: Trenutna modelska opravila in servisni intervali, razvrščeni po delih.
-    modelSwitch: Tukaj izberite proizvajalca in model. Predlogi obstoječih opravil ostanejo omejeni na izbrani model in univerzalna opravila.
-    override: Dodajte ali prilagodite interval posameznega opravila za ta motor, brez spremembe modelskih privzetih nastavitev.
-    existingTaskModelScoped: Ponovno uporabite opravila, ki jih ta model že spremlja. Opravila brez dela se obravnavajo kot univerzalna in jih lahko uporabite na več modelih.
-    partOptional: Polje za del pustite prazno, če želite ustvariti splošno opravilo, ki ga lahko uporabite tudi na drugih modelih.
-    partEditor: Dodajte nov del za tega proizvajalca, da lahko nanj vežete opravila.
-    taskEditor: Uporabite obstoječe opravilo ali ustvarite novo ter mu nastavite privzeti modelski interval.
-    empty: Za ta servisni plan še ni nastavljenih vnosov.
+    bike: Plan modela, kot velja za to vozilo. Spremenite interval, izključite, česar to vozilo nima, ali dodajte njegova lastna opravila.
+    bikeCurrent: Opravila modela skupaj s spremembami za to vozilo.
+    model: Kaj je na tem modelu na vrsti in kako pogosto. Velja za vsa vozila tega modela, razen kjer lastnik vrstico spremeni za svoje vozilo.
+    modelCurrent: Opravila tega modela, združena po delih. Spremenite številke in shranite vrstico.
+    override: Spremljajte opravilo, ki ga plan modela nima, samo za to vozilo.
+    empty: Ta plan še nima opravil.
+    emptyNoModel: To vozilo nima modela, zato nima servisnega plana. Tukaj dodajte njegova lastna opravila ali ga uporabljajte samo za evidenco goriva.
+    addLine: Izberite opravilo in določite, kako pogosto je na vrsti.
+    taskMissing: Opravila ni na seznamu?
+    fill: Doda opravila iz predloge ali drugega modela, ki jih ta plan še nima. Obstoječe vrstice ostanejo nespremenjene.
+    newModel: Dodajte model in mu določite prvi servisni plan, ki ga nato popravite.
+    switchedOff: Na tem vozilu se ne spremlja.
+    vehicle: Model določa, kateremu servisnemu planu to vozilo sledi.
   delete:
     userModal: Ali ste prepričani da želite izbrisati uporabnika?
+  admin:
+    catalogue: Deli in opravila, iz katerih so sestavljeni servisni plani in vnosi servisov.
+    servicePlans: Kaj je treba opraviti in kako pogosto, po modelih. Nov model lahko začnete iz predloge ali iz plana drugega modela.
+  catalogue:
+    intro: En seznam delov in opravil za vse modele. Servisni plan pove le, kako pogosto je opravilo na vrsti.
+    parts: Dela ali opravila, ki je v uporabi, ni mogoče izbrisati; lahko ga preimenujete.
+    empty: Ni še nobenega dela. Za začetek dodajte standardne.
+    noTasks: Za ta del še ni opravil.
+    general: Opravila, ki ne spadajo k enemu delu.
+    component: Po delih so združena opravila servisnega plana.
+    task: Opravilo lahko dodate v servisni plan kateregakoli modela in ga vpišete pri kateremkoli vozilu.
 
 flash:
   servicePlan:
-    bikeTaskExists: Ta motor že ima prilagojen interval za izbrano opravilo.
-    bikeOverrideCreated: Servisni interval za ta motor je shranjen.
-    partExists: Ta del za tega proizvajalca že obstaja.
-    partCreated: Del je dodan v katalog proizvajalca.
-    modelTaskExists: Ta model že spremlja izbrano opravilo.
-    taskCreated: Opravilo in interval sta shranjena v servisni plan modela.
+    modelTaskExists: To opravilo je že v planu.
+    lineAdded: Opravilo je dodano v plan.
+    lineSaved: Vrstica plana je shranjena.
+    lineRemoved: Opravilo je odstranjeno iz plana.
+    linesAdded: Manjkajoča opravila so dodana v plan.
+    nothingToAdd: Ta plan že vsebuje vsa ta opravila.
+    sourceUnknown: Izberite predlogo ali model, iz katerega naj se vzamejo opravila.
+    checkIntervals: Intervali so tipične vrednosti in ne veljajo nujno za ta model. Preverite jih v navodilih proizvajalca.
+    modelCreated: Model je dodan.
+    taskRequired: Izberite opravilo.
+    intervalInvalid: Interval mora biti celo število, večje od nič.
+    intervalRequired: Vnesite kilometre, mesece ali oboje.
+    intervalTooLong: Ta interval je predolg.
+    notesTooLong: Opombe so predolge.
+    bikeLineSaved: Shranjeno za to vozilo.
+    bikeLineReset: To vozilo pri tem opravilu spet sledi planu modela.
+    taskSwitchedOff: To opravilo se na tem vozilu ne spremlja več.
+    vehicleSaved: Vozilo je shranjeno.
+    modelUnknown: Ta model ne obstaja.
+    kindUnknown: Izberite vrsto vozila.
+  catalogue:
+    importNothing: Vsi standardni deli in opravila so že tukaj.
+    imported: "Dodanih delov: %components%, opravil: %tasks%, dopolnjenih prevodov: %translated%."
+    componentSaved: Del je shranjen.
+    componentInUse: Ta del še ima opravila, zato ga ni mogoče izbrisati.
+    componentDeleted: Del je izbrisan.
+    taskSaved: Opravilo je shranjeno.
+    taskInUse: To opravilo je uporabljeno v servisnem planu ali v zgodovini servisov, zato ga ni mogoče izbrisati.
+    taskDeleted: Opravilo je izbrisano.
 
 status:
   ok: V planu
@@ -314,6 +391,8 @@ menu:
   bikes: Motorji
   workshops: Delavnice
   updater: Posodobitve
+  catalogue: Deli in opravila
+  servicePlans: Servisni plani
 
 help:
  login: Prijava
@@ -335,5 +414,19 @@ help:
  refuelingOdometerTooLow: Števec je prenizek za ta motor. Najmanj pričakovana vrednost
  refuelingTankFull: Pustite označeno pri polnem točenju, da ostane statistika porabe zanesljiva.
  refuelingContinuum: Pustite kontinuiteto vključeno, ko točenje neposredno sledi prejšnjemu vnosu.
+ bike:
+   model: Model določa servisni plan. Pustite prazno pri vozilu, za katero vodite samo evidenco goriva.
+ servicePlan:
+   interval: Vnesite kilometre, mesece ali oboje. Pri obojem je opravilo na vrsti, ko nastopi prvo od obeh.
+ catalogue:
+   name: Ime v angleščini ali v jeziku, ki ga uporabljate. Prikaže se povsod, kjer ni prevoda.
+   taskComponent: Pustite prazno pri opravilu, ki ne spada k enemu delu.
+   taskDescription: Neobvezno. Prikaže se pod imenom opravila.
+   import: Doda standardne dele in opravila, ki tukaj manjkajo. Nič se ne spremeni ali odstrani.
+   componentInUse: Dela, ki ima opravila, ni mogoče izbrisati.
+   taskInUse: Opravila, ki je v planu ali v zgodovini, ni mogoče izbrisati.
+ model:
+   newManufacturer: Samo če proizvajalca ni na zgornjem seznamu.
+   planSource: Intervali v predlogah so tipične vrednosti. Preverite jih v navodilih proizvajalca za ta model.
 
 Save: Shrani

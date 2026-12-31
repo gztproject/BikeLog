@@ -78,7 +78,7 @@
                             <div class="workshop-bike-block__header">
                                 <div>
                                     <h3 class="workshop-bike-block__title">
-                                        {{ bike.year }} {{ bike.model }} ({{ bike.odometer|number_format }} km)
+                                        {{ bike.year }} {{ bike.model ?: bike.name }} ({{ bike.odometer|number_format }} km)
                                     </h3>
                                     <p class="workshop-bike-block__meta">
                                         {{ bikeMaintenances|length|number_format }} {{ 'label.units.services'|trans }}
@@ -101,7 +101,7 @@
                                         <tr>
                                             <td><strong>{{ maintenance.dateString }}</strong></td>
                                             <td>{{ maintenance.odometer|number_format }} km</td>
-                                            <td>{{ maintenance.description }}</td>
+                                            <td>{{ maintenance.description(0, app.request.locale) }}</td>
                                             <td>{{ maintenance.spentTime|number_format(1) }} {{ 'label.workshop.hours'|trans }}</td>
                                         </tr>
                                         {% else %}

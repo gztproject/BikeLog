@@ -1,0 +1,9 @@
+{# The <option>s of a task picker, grouped by part. Expects taskGroups from the controller. #}
+<option value="">{{ 'label.selectTask'|trans }}</option>
+{% for group in taskGroups %}
+    <optgroup label="{{ group.name }}">
+        {% for entry in group.entries %}
+            <option value="{{ entry.task.id }}">{{ entry.task|localized }}</option>
+        {% endfor %}
+    </optgroup>
+{% endfor %}

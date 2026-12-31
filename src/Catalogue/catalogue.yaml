@@ -1,0 +1,99 @@
+# The standard catalogue: components, the tasks done on them, and starter
+# service plans.
+#
+# The keys are stable codes. Never rename one: installs find their own copy of
+# an entry by its code, so a renamed code would be added a second time. Names
+# and translations can be changed freely; an install keeps the names its
+# administrator has typed in and only receives translations it lacks.
+
+components:
+    engine_oil:            { name: Engine oil,            translations: { sl: Motorno olje } }
+    engine_oil_filter:     { name: Engine oil filter,     translations: { sl: Oljni filter } }
+    air_filter:            { name: Air filter,            translations: { sl: Zračni filter } }
+    spark_plug:            { name: Spark plug,            translations: { sl: Vžigalne svečke } }
+    coolant:               { name: Coolant,               translations: { sl: Hladilna tekočina } }
+    brake_fluid:           { name: Brake fluid,           translations: { sl: Zavorna tekočina } }
+    clutch_fluid:          { name: Clutch fluid,          translations: { sl: Tekočina sklopke } }
+    secondary_drive_oil:   { name: Secondary drive oil,   translations: { sl: Olje v kardanu } }
+    cable_bowdens:         { name: Cable bowdens,         translations: { sl: Bovdni } }
+    belt:                  { name: Belt,                  translations: { sl: Jermen } }
+    chain:                 { name: Chain,                 translations: { sl: Veriga } }
+    steering_stem:         { name: Steering stem,         translations: { sl: Ležaji krmila } }
+    valve:                 { name: Valve,                 translations: { sl: Ventili } }
+    battery:               { name: Battery,               translations: { sl: Akumulator } }
+    front_tire:            { name: Front tire,            translations: { sl: Sprednja pnevmatika } }
+    rear_tire:             { name: Rear tire,             translations: { sl: Zadnja pnevmatika } }
+    front_brake_pads:      { name: Front brake pads,      translations: { sl: Sprednje zavorne ploščice } }
+    rear_brake_pads:       { name: Rear brake pads,       translations: { sl: Zadnje zavorne ploščice } }
+    front_suspension_oil:  { name: Front suspension oil,  translations: { sl: Olje v vilicah } }
+
+tasks:
+    replace_engine_oil:           { component: engine_oil,           name: Replace engine oil,           translations: { sl: Menjava motornega olja } }
+    replace_engine_oil_filter:    { component: engine_oil_filter,    name: Replace engine oil filter,    translations: { sl: Menjava oljnega filtra } }
+    replace_air_filter:           { component: air_filter,           name: Replace air filter,           translations: { sl: Menjava zračnega filtra } }
+    replace_spark_plug:           { component: spark_plug,           name: Replace spark plug,           translations: { sl: Menjava vžigalnih svečk } }
+    replace_coolant:              { component: coolant,              name: Replace coolant,              translations: { sl: Menjava hladilne tekočine } }
+    replace_brake_fluid:          { component: brake_fluid,          name: Replace brake fluid,          translations: { sl: Menjava zavorne tekočine } }
+    replace_clutch_fluid:         { component: clutch_fluid,         name: Replace clutch fluid,         translations: { sl: Menjava tekočine sklopke } }
+    replace_secondary_drive_oil:  { component: secondary_drive_oil,  name: Replace secondary drive oil,  translations: { sl: Menjava olja v kardanu } }
+    lubricate_cable_bowdens:      { component: cable_bowdens,        name: Lubricate cable bowdens,      translations: { sl: Mazanje bovdnov } }
+    check_belt_tension:           { component: belt,                 name: Check belt tension,           translations: { sl: Preverjanje napetosti jermena } }
+    replace_belt:                 { component: belt,                 name: Replace belt,                 translations: { sl: Menjava jermena } }
+    check_chain_tension:          { component: chain,                name: Check chain tension,          translations: { sl: Preverjanje napetosti verige } }
+    lubricate_chain:              { component: chain,                name: Lubricate chain,              translations: { sl: Mazanje verige } }
+    replace_chain:                { component: chain,                name: Replace chain,                translations: { sl: Menjava verige } }
+    repack_steering_stem:         { component: steering_stem,        name: Repack steering stem,         translations: { sl: Mazanje ležajev krmila } }
+    check_valve_clearance:        { component: valve,                name: Check valve clearance,        translations: { sl: Preverjanje zračnosti ventilov } }
+    replace_battery:              { component: battery,              name: Replace battery,              translations: { sl: Menjava akumulatorja } }
+    replace_front_tire:           { component: front_tire,           name: Replace front tire,           translations: { sl: Menjava sprednje pnevmatike } }
+    replace_rear_tire:            { component: rear_tire,            name: Replace rear tire,            translations: { sl: Menjava zadnje pnevmatike } }
+    replace_front_brake_pads:     { component: front_brake_pads,     name: Replace front brake pads,     translations: { sl: Menjava sprednjih zavornih ploščic } }
+    replace_rear_brake_pads:      { component: rear_brake_pads,      name: Replace rear brake pads,      translations: { sl: Menjava zadnjih zavornih ploščic } }
+    replace_front_suspension_oil: { component: front_suspension_oil, name: Replace front suspension oil, translations: { sl: Menjava olja v vilicah } }
+
+# Starter plans for a new model. The intervals are common values, not any
+# manufacturer's: they are there to be corrected from the owner's manual.
+templates:
+    chain:
+        name: Motorcycle with chain drive
+        translations: { sl: Motocikel z verižnim pogonom }
+        lines:
+            replace_engine_oil:        { distance: 6000, months: 12 }
+            replace_engine_oil_filter: { distance: 12000 }
+            replace_air_filter:        { distance: 18000 }
+            replace_spark_plug:        { distance: 12000 }
+            replace_brake_fluid:       { months: 24 }
+            replace_coolant:           { months: 36 }
+            check_valve_clearance:     { distance: 24000 }
+            lubricate_cable_bowdens:   { distance: 6000, months: 12 }
+            repack_steering_stem:      { distance: 24000, months: 24 }
+            lubricate_chain:           { distance: 800 }
+            check_chain_tension:       { distance: 1000 }
+    belt:
+        name: Motorcycle with belt drive
+        translations: { sl: Motocikel z jermenskim pogonom }
+        lines:
+            replace_engine_oil:        { distance: 6000, months: 12 }
+            replace_engine_oil_filter: { distance: 12000 }
+            replace_air_filter:        { distance: 18000 }
+            replace_spark_plug:        { distance: 12000 }
+            replace_brake_fluid:       { months: 24 }
+            replace_coolant:           { months: 36 }
+            check_valve_clearance:     { distance: 24000 }
+            lubricate_cable_bowdens:   { distance: 6000, months: 12 }
+            repack_steering_stem:      { distance: 24000, months: 24 }
+            check_belt_tension:        { distance: 6000 }
+    shaft:
+        name: Motorcycle with shaft drive
+        translations: { sl: Motocikel s kardanskim pogonom }
+        lines:
+            replace_engine_oil:          { distance: 6000, months: 12 }
+            replace_engine_oil_filter:   { distance: 12000 }
+            replace_air_filter:          { distance: 18000 }
+            replace_spark_plug:          { distance: 12000 }
+            replace_brake_fluid:         { months: 24 }
+            replace_coolant:             { months: 36 }
+            check_valve_clearance:       { distance: 24000 }
+            lubricate_cable_bowdens:     { distance: 6000, months: 12 }
+            repack_steering_stem:        { distance: 24000, months: 24 }
+            replace_secondary_drive_oil: { distance: 24000, months: 24 }

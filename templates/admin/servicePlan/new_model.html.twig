@@ -1,0 +1,48 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'admin_model_new' %}
+
+{% block main %}
+<section class="page-shell service-plan-page">
+    <div class="dashboard-page__header">
+        <div>
+            <span class="dashboard-page__eyebrow">{{ 'menu.servicePlans'|trans }}</span>
+            <h1 class="page-shell__title">{{ 'title.new.model'|trans }}</h1>
+            <p class="dashboard-page__intro">{{ 'body.servicePlan.newModel'|trans }}</p>
+        </div>
+        <div class="dashboard-page__header-actions">
+            <a href="{{ path('admin_service_plans') }}" class="btn btn-outline-secondary">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'menu.servicePlans'|trans }}
+            </a>
+        </div>
+    </div>
+
+    <section class="inventory-panel">
+        <div class="form-section">
+            {{ form_start(form, {'attr': {'class': 'service-plan-form'}}) }}
+            {{ form_errors(form) }}
+            <div class="row">
+                <div class="col-lg-6">{{ form_row(form.manufacturer) }}</div>
+                <div class="col-lg-6">{{ form_row(form.manufacturerName) }}</div>
+            </div>
+            <div class="row">
+                <div class="col-lg-6">{{ form_row(form.name) }}</div>
+                <div class="col-lg-6">{{ form_row(form.alterName) }}</div>
+            </div>
+            <div class="row">
+                <div class="col-lg-3">{{ form_row(form.displacement) }}</div>
+                <div class="col-lg-3">{{ form_row(form.yearFrom) }}</div>
+                <div class="col-lg-3">{{ form_row(form.yearTo) }}</div>
+                <div class="col-lg-3">{{ form_row(form.fuelTankSize) }}</div>
+            </div>
+            {{ form_row(form.planSource) }}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-save" aria-hidden="true"></i> {{ 'action.add.model'|trans }}
+                </button>
+            </div>
+            {{ form_end(form) }}
+        </div>
+    </section>
+</section>
+{% endblock %}

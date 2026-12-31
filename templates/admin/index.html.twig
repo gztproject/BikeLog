@@ -4,7 +4,39 @@
 
 {% block main %}
     <h1>{{ 'title.admin'|trans }}</h1>
-    
+
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header">
+                    <a href="{{ path('admin_catalogue') }}"><h2>{{ 'title.catalogue'|trans }}</h2></a>
+                </div>
+                <div class="card-body">
+                    <p>{{ 'body.admin.catalogue'|trans }}</p>
+                    <a href="{{ path('admin_catalogue') }}" class="btn btn-outline-secondary">
+                        <i class="fa fa-list" aria-hidden="true"></i> {{ 'menu.catalogue'|trans }}
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header">
+                    <a href="{{ path('admin_service_plans') }}"><h2>{{ 'menu.servicePlans'|trans }}</h2></a>
+                </div>
+                <div class="card-body">
+                    <p>{{ 'body.admin.servicePlans'|trans }}</p>
+                    <a href="{{ path('admin_service_plans') }}" class="btn btn-outline-secondary">
+                        <i class="fa fa-cogs" aria-hidden="true"></i> {{ 'menu.servicePlans'|trans }}
+                    </a>
+                    <a href="{{ path('admin_model_new') }}" class="btn btn-outline-secondary">
+                        <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.model'|trans }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
     <div class="col-12">
         <div class="bs-component">

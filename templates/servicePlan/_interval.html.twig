@@ -1,0 +1,11 @@
+{# How often a task is due: "6,000 km or 12 months". Expects distance and months, either may be null. #}
+{%- if distance is not null -%}
+    {{ distance|number_format }} km
+{%- endif -%}
+{%- if distance is not null and months is not null %} {{ 'label.or'|trans }} {% endif -%}
+{%- if months is not null -%}
+    {{ 'label.monthsCount'|trans({'%count%': months}) }}
+{%- endif -%}
+{%- if distance is null and months is null -%}
+    {{ 'label.notTracked'|trans }}
+{%- endif -%}

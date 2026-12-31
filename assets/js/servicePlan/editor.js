@@ -50,6 +50,11 @@ function updateSearchableSelect(select, input, status) {
         }
     });
 
+    // A group whose tasks are all filtered out would leave a bare heading behind.
+    select.querySelectorAll('optgroup').forEach((group) => {
+        group.hidden = Array.from(group.children).every((option) => option.hidden);
+    });
+
     if (term !== '' && matchCount === 0) {
         status.hidden = false;
         status.textContent = select.dataset.searchEmpty || 'No matching options';

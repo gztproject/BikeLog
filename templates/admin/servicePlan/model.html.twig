@@ -53,11 +53,13 @@
                             </option>
                         {% endfor %}
                     </select>
-                    <small class="form-text text-muted">{{ 'body.servicePlan.modelSwitch'|trans }}</small>
                 </div>
             </div>
-            <a href="{{ path('admin_index') }}" class="btn btn-outline-secondary">
-                <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'menu.admin'|trans }}
+            <a href="{{ path('admin_model_new') }}" class="btn btn-outline-secondary">
+                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.model'|trans }}
+            </a>
+            <a href="{{ path('admin_catalogue') }}" class="btn btn-outline-secondary">
+                <i class="fa fa-list" aria-hidden="true"></i> {{ 'menu.catalogue'|trans }}
             </a>
         </div>
     </div>
@@ -69,72 +71,153 @@
                     <h2 class="inventory-panel__title">{{ 'title.servicePlan'|trans }}</h2>
                     <p class="inventory-panel__subtitle">{{ 'body.servicePlan.modelCurrent'|trans }}</p>
                 </div>
-                <span class="inventory-panel__badge">{{ model.serviceIntervals|length|number_format }} {{ 'label.trackedTasks'|trans }}</span>
+                <span class="inventory-panel__badge">{{ model.planLines|length|number_format }} {{ 'label.trackedTasks'|trans }}</span>
             </div>
 
-            {{ include('servicePlan/_groups.html.twig', {
-                servicePlanGroups: servicePlanGroups,
-                show_source: false,
-                show_status: false,
-            }, with_context = false) }}
+            {% if servicePlanGroups is not empty %}
+                <div class="table-responsive service-plan-groups">
+                    <table class="table table-hover service-plan-table">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th scope="col">{{ 'label.task'|trans }}</th>
+                                <th scope="col">{{ 'label.everyKm'|trans }}</th>
+                                <th scope="col">{{ 'label.everyMonths'|trans }}</th>
+                                <th scope="col">{{ 'label.planNotes'|trans }}</th>
+                                <th scope="col"><span class="sr-only">{{ 'label.actions'|trans }}</span></th>
+                            </tr>
+                        </thead>
+                        {% for group in servicePlanGroups %}
+                            <tbody>
+                                <tr class="service-plan-table__group">
+                                    <th scope="rowgroup" colspan="5">{{ group.name }}</th>
+                                </tr>
+                                {% for entry in group.entries %}
+                                    {% set formId = 'plan-line-' ~ entry.line.id %}
+                                    <tr>
+                                        <th scope="row">
+                                            {{ entry.task|localized }}
+                                            {% if entry.task.description is not empty %}
+                                                <small class="d-block text-muted">{{ entry.task.description }}</small>
+                                            {% endif %}
+                                        </th>
+                                        <td>
+                                            <input form="{{ formId }}" type="number" name="distance" min="0" step="1" inputmode="numeric" class="form-control form-control-sm service-plan-table__distance" value="{{ entry.line.distance }}" aria-label="{{ 'label.everyKm'|trans }}">
+                                        </td>
+                                        <td>
+                                            <input form="{{ formId }}" type="number" name="months" min="0" step="1" inputmode="numeric" class="form-control form-control-sm service-plan-table__months" value="{{ entry.line.months }}" aria-label="{{ 'label.everyMonths'|trans }}">
+                                        </td>
+                                        <td>
+                                            <input form="{{ formId }}" type="text" name="notes" maxlength="1024" class="form-control form-control-sm service-plan-table__notes" value="{{ entry.line.notes }}" placeholder="{{ 'label.planNotesPlaceholder'|trans }}" aria-label="{{ 'label.planNotes'|trans }}">
+                                        </td>
+                                        <td class="text-nowrap text-right">
+                                            <form id="{{ formId }}" method="post" action="{{ path('admin_model_plan_line_update', {id: model.id, line: entry.line.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                                                <button type="submit" class="btn btn-sm btn-primary" title="{{ 'action.save'|trans }}">
+                                                    <i class="fa fa-save" aria-hidden="true"></i><span class="sr-only">{{ 'action.save'|trans }}</span>
+                                                </button>
+                                            </form>
+                                            <form method="post" action="{{ path('admin_model_plan_line_delete', {id: model.id, line: entry.line.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ 'action.removeFromPlan'|trans }}">
+                                                    <i class="fa fa-trash" aria-hidden="true"></i><span class="sr-only">{{ 'action.removeFromPlan'|trans }}</span>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        {% endfor %}
+                    </table>
+                </div>
+            {% else %}
+                <p class="bike-detail__empty">{{ 'body.servicePlan.empty'|trans }}</p>
+            {% endif %}
         </section>
 
         <div class="service-plan-page__sidebar">
             <section class="inventory-panel">
                 <div class="inventory-panel__header">
                     <div>
-                        <h2 class="inventory-panel__title">{{ 'action.add.part'|trans }}</h2>
-                        <p class="inventory-panel__subtitle">{{ 'body.servicePlan.partEditor'|trans }}</p>
-                    </div>
-                </div>
-
-                <div class="form-section">
-                    {{ form_start(partForm, {'attr': {'class': 'service-plan-form'}}) }}
-                    {{ form_row(partForm.name) }}
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.part'|trans }}
-                        </button>
-                    </div>
-                    {{ form_end(partForm) }}
-                </div>
-            </section>
-
-            <section class="inventory-panel">
-                <div class="inventory-panel__header">
-                    <div>
                         <h2 class="inventory-panel__title">{{ 'action.add.task'|trans }}</h2>
-                        <p class="inventory-panel__subtitle">{{ 'body.servicePlan.taskEditor'|trans }}</p>
+                        <p class="inventory-panel__subtitle">{{ 'body.servicePlan.addLine'|trans }}</p>
                     </div>
                 </div>
 
                 <div class="form-section">
-                    {{ form_start(taskForm, {'attr': {'class': 'service-plan-form'}}) }}
-                    {{ form_row(taskForm.existingTask) }}
-                    <div class="form-group">
-                        {{ form_label(taskForm.part) }}
-                        {{ form_widget(taskForm.part, {
-                            attr: {
-                                'data-searchable-select': 'true',
-                                'data-search-placeholder': 'label.searchParts'|trans,
-                                'data-search-empty': 'label.noMatchingParts'|trans
-                            }
-                        }) }}
-                        {{ form_help(taskForm.part) }}
-                        {{ form_errors(taskForm.part) }}
-                    </div>
-                    {{ form_row(taskForm.name) }}
-                    {{ form_row(taskForm.description) }}
-                    {{ form_row(taskForm.interval) }}
-                    {{ form_row(taskForm.intervalType) }}
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.task'|trans }}
-                        </button>
-                    </div>
-                    {{ form_end(taskForm) }}
+                    <form method="post" action="{{ path('admin_model_plan_line_add', {id: model.id}) }}" class="service-plan-form">
+                        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                        <div class="form-group">
+                            <label for="plan-add-task">{{ 'label.task'|trans }}</label>
+                            <select id="plan-add-task" name="task" class="form-control" required
+                                data-searchable-select="true"
+                                data-search-placeholder="{{ 'label.searchTasks'|trans }}"
+                                data-search-empty="{{ 'label.noMatchingTasks'|trans }}">
+                                {{ include('servicePlan/_task_options.html.twig', {taskGroups: availableTaskGroups}, with_context = false) }}
+                            </select>
+                            <small class="form-text text-muted">
+                                {{ 'body.servicePlan.taskMissing'|trans }}
+                                <a href="{{ path('admin_catalogue_task_new') }}">{{ 'action.add.catalogueTask'|trans }}</a>
+                            </small>
+                        </div>
+                        <div class="form-row align-items-end">
+                            <div class="form-group col-6">
+                                <label for="plan-add-distance">{{ 'label.everyKm'|trans }}</label>
+                                <input id="plan-add-distance" type="number" name="distance" min="0" step="1" inputmode="numeric" class="form-control" placeholder="6000">
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="plan-add-months">{{ 'label.everyMonths'|trans }}</label>
+                                <input id="plan-add-months" type="number" name="months" min="0" step="1" inputmode="numeric" class="form-control" placeholder="12">
+                            </div>
+                        </div>
+                        <small class="form-text text-muted mb-3">{{ 'help.servicePlan.interval'|trans }}</small>
+                        <div class="form-group">
+                            <label for="plan-add-notes">{{ 'label.planNotes'|trans }}</label>
+                            <input id="plan-add-notes" type="text" name="notes" maxlength="1024" class="form-control" placeholder="{{ 'label.planNotesPlaceholder'|trans }}">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.task'|trans }}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </section>
+
+            {% if planSources is not empty %}
+                <section class="inventory-panel">
+                    <div class="inventory-panel__header">
+                        <div>
+                            <h2 class="inventory-panel__title">{{ 'title.fillPlan'|trans }}</h2>
+                            <p class="inventory-panel__subtitle">{{ 'body.servicePlan.fill'|trans }}</p>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <form method="post" action="{{ path('admin_model_plan_fill', {id: model.id}) }}" class="service-plan-form">
+                            <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                            <div class="form-group">
+                                <label for="plan-fill-source">{{ 'label.planSource'|trans }}</label>
+                                <select id="plan-fill-source" name="source" class="form-control" required>
+                                    <option value="">{{ 'label.selectPlanSource'|trans }}</option>
+                                    {% for groupLabel, sources in planSources %}
+                                        <optgroup label="{{ groupLabel|trans }}">
+                                            {% for label, value in sources %}
+                                                <option value="{{ value }}">{{ label }}</option>
+                                            {% endfor %}
+                                        </optgroup>
+                                    {% endfor %}
+                                </select>
+                                <small class="form-text text-muted">{{ 'help.model.planSource'|trans }}</small>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-outline-secondary">
+                                    <i class="fa fa-copy" aria-hidden="true"></i> {{ 'action.fillPlan'|trans }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            {% endif %}
         </div>
     </div>
 </section>

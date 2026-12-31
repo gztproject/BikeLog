@@ -39,8 +39,7 @@ class MaintenanceCommandController extends AbstractController {
 	private function compileForm(CreateMaintenanceCommand $cmc, Request $request, ManagerRegistry $doctrine): Response {	    
 		$form = $this->createForm ( MaintenanceType::class, $cmc, [ 
 				'user' => $this->getUser(),
-				'bike' => $cmc->bike,
-				'model' => $cmc->bike->getModel()
+				'bike' => $cmc->bike
 		] )->add ( 'saveAndCreateNew', SubmitType::class );
 
 		$form->handleRequest ( $request );

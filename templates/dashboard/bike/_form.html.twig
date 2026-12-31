@@ -3,7 +3,7 @@
 
 <div class="form-section">
     <div class="row">
-        <div class="col-lg-6">
+        <div class="col-lg-4">
             <div class="form-group">
                 {{ form_label(form.nickname, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
                 <div class="input-group">
@@ -12,9 +12,21 @@
                     </div>
                     {{ form_widget(form.nickname, {'attr': {'class': 'form-control'}}) }}
                 </div>
+                {{ form_errors(form.nickname) }}
             </div>
         </div>
-        <div class="col-lg-6">
+        <div class="col-lg-3">
+            <div class="form-group">
+                {{ form_label(form.kind, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text mdi mdi-car-side"></span>
+                    </div>
+                    {{ form_widget(form.kind, {'attr': {'class': 'form-control'}}) }}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
             <div class="form-group">
                 {{ form_label(form.model, null, {'label_attr': {'class': 'col-form-label-lg'}}) }}
                 <div class="input-group">
@@ -23,6 +35,8 @@
                     </div>
                     {{ form_widget(form.model, {'attr': {'class': 'form-control'}}) }}
                 </div>
+                {{ form_help(form.model) }}
+                {{ form_errors(form.model) }}
             </div>
         </div>
     </div>

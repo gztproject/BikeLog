@@ -176,14 +176,14 @@ class Maintenance extends AggregateBaseWithComment
      *
      * @return string
      */
-    public function getDescription($maxLen = 0): string
+    public function getDescription($maxLen = 0, ?string $locale = null): string
     {
         $dscs = [];
         $description = "";
         $tasks = $this->getMaintenanceTasks();
 
         foreach ($tasks as $mt) {
-            array_push($dscs, $mt->getDescription());
+            array_push($dscs, $mt->getDescription($locale));
         }
 
         if ($maxLen > 7) {

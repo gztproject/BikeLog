@@ -6,14 +6,18 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use App\Entity\Bike\Bike;
 use App\Entity\Bike\CreateBikeCommand;
 use App\Entity\Model\Model;
 use App\Form\Type\DateTimePickerType;
+use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 class BikeType extends AbstractType {
 	/**
@@ -70,10 +74,23 @@ class BikeType extends AbstractType {
 						'inputmode' => 'numeric',
 						'placeholder' => date('Y')
 				]
-		] )->add ( 'model', EntityType::class, [ 
+		] )->add ( 'kind', ChoiceType::class, [
+				'label' => 'label.vehicleKind',
+				'choices' => [
+						'label.kind.motorcycle' => Bike::KIND_MOTORCYCLE,
+						'label.kind.car' => Bike::KIND_CAR
+				]
+		] )->add ( 'model', EntityType::class, [
 				'label' => 'label.model',
 				'class' => Model::class,
-				'choice_label' => 'name',
+				'query_builder' => static fn ($repository) => $repository->createQueryBuilder ( 'm' )->join ( 'm.manufacturer', 'mf' )->addSelect ( 'mf' )->orderBy ( 'mf.name', 'ASC' )->addOrderBy ( 'm.name', 'ASC' ),
+				'choice_label' => static fn (Model $model): string => trim ( $model->getName () . ' ' . $model->getAlterName () ),
+				'group_by' => static fn (Model $model): string => $model->getManufacturer ()->getName (),
+				'choice_translation_domain' => false,
+				// A vehicle kept only for its fuel log needs no model and no service plan.
+				'required' => false,
+				'placeholder' => 'label.noModel',
+				'help' => 'help.bike.model',
 				'expanded' => false,
 				'multiple' => false
 		] )->add ( 'fuelTanksize', NumberType::class, [
@@ -108,7 +125,20 @@ class BikeType extends AbstractType {
 	}
 	public function configureOptions(OptionsResolver $resolver) {
 		$resolver->setDefaults ( array (
-				'data_class' => CreateBikeCommand::class
+				'data_class' => CreateBikeCommand::class,
+				'constraints' => [
+						new Callback ( [ self::class, 'validateName' ] )
+				]
 		) );
+	}
+
+	/**
+	 * A vehicle is shown under its nickname, or under the name of its model. One of the two has to be there.
+	 */
+	public static function validateName(?CreateBikeCommand $command, ExecutionContextInterface $context): void {
+		if ($command === null || $command->model !== null || trim ( ( string ) $command->nickname ) !== '')
+			return;
+
+		$context->buildViolation ( 'bike.name_required' )->atPath ( 'nickname' )->addViolation ();
 	}
 }

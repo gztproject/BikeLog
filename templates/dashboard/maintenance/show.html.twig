@@ -30,7 +30,7 @@
 	<tbody>
 	{% for t in maintenance.maintenanceTasks %}
 	<tr>
-		<th scope="row">{{ t.task.name }}</td>
+		<th scope="row">{{ t.task|localized }}</td>
 		<td>{{ t.cost | number_format }} €</td>
 
 	</tr>

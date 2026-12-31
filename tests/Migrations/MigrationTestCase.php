@@ -94,6 +94,27 @@ abstract class MigrationTestCase extends KernelTestCase
     }
 
     /**
+     * Makes the database look like one that was never migrated: installs made
+     * before migrations could build a database have the tables and no history.
+     */
+    protected function forgetMigrations(): void
+    {
+        $this->connection()->executeStatement('DROP TABLE '.self::VERSIONS_TABLE);
+        $this->restart();
+    }
+
+    /**
+     * Starts the application again on the same database, the way the next
+     * console command would: a migration that has run cannot run a second
+     * time within one process.
+     */
+    protected function restart(): void
+    {
+        self::ensureKernelShutdown();
+        self::bootKernel();
+    }
+
+    /**
      * @return list<string>
      */
     protected function applicationTables(): array

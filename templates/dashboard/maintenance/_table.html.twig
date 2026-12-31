@@ -32,10 +32,10 @@
 				<td>{{ m.spentTime|number_format(1) }} h</td>
 				<td>
                     <div class="workshop-table__stack">
-                        <strong>{{ m.description(40) }}</strong>
+                        <strong>{{ m.description(40, app.request.locale) }}</strong>
                         {% if primaryTask %}
                             <small class="text-muted">
-                                {{ primaryTask.task.name }}
+                                {{ primaryTask.task|localized }}
                                 {% if m.maintenanceTasks.count > 1 %}
                                     <i id="caret-{{ midx }}" class="arrow fa fa-caret-down" aria-hidden="true"></i>
                                 {% endif %}
@@ -56,7 +56,7 @@
 				<td></td>
 				<td>
                     <div class="workshop-table__stack">
-                        <strong>{{ mt.task.name }}</strong>
+                        <strong>{{ mt.task|localized }}</strong>
                         <small class="text-muted">{{ mt.task.description }}</small>
                     </div>
                 </td>

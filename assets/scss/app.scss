@@ -278,6 +278,7 @@ nav.dev {
     flex-wrap: wrap;
     gap: 0.75rem;
     justify-content: flex-end;
+    align-items: flex-start;
 }
 
 .dashboard-page__primary-action {
@@ -1334,7 +1335,7 @@ nav.dev {
 
 .service-plan-page__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 0.85fr);
+    grid-template-columns: minmax(0, 1fr) 19rem;
     gap: 1rem;
 }
 
@@ -1369,7 +1370,7 @@ nav.dev {
     text-align: left;
 }
 
-.service-plan-form .form-group:last-child {
+.service-plan-form > .form-group:last-child {
     margin-bottom: 0;
 }
 
@@ -1382,9 +1383,47 @@ nav.dev {
     margin-top: -0.15rem;
 }
 
+.service-plan-table {
+    margin-bottom: 0;
+}
+
 .service-plan-table th,
 .service-plan-table td {
     vertical-align: middle;
+}
+
+.service-plan-table tbody th {
+    font-weight: 600;
+}
+
+/* One heading row per part, so a whole plan fits on a screen. */
+.service-plan-table .service-plan-table__group th {
+    padding-top: 0.9rem;
+    padding-bottom: 0.3rem;
+    border-top: 0;
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--theme-muted);
+}
+
+.service-plan-table .service-plan-table__group:hover {
+    background: transparent;
+}
+
+/* Wide enough to show the number that is in them: 100000 km, 120 months. */
+.service-plan-table__distance {
+    min-width: 6.5rem;
+}
+
+.service-plan-table__months {
+    min-width: 4.75rem;
+}
+
+.service-plan-table__notes {
+    min-width: 8rem;
 }
 
 @media (max-width: 991.98px) {

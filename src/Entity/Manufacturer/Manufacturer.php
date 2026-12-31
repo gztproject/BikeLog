@@ -6,18 +6,15 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use App\Entity\Base\AggregateBase;
-use App\Entity\Part\CreatePartCommand;
-use App\Entity\Part\Part;
 use App\Entity\User\User;
 use App\Entity\Model\Model;
 use App\Entity\Model\CreateModelCommand;
-use App\Entity\Part\iHasParts;
 
 /**
  *
  * @ORM\Entity(repositoryClass="App\Repository\Manufacturer\ManufacturerRepository")
  */
-class Manufacturer extends AggregateBase implements iHasParts {
+class Manufacturer extends AggregateBase {
 	/**
 	 *
 	 * @ORM\Column(type="string", length=255)
@@ -29,12 +26,6 @@ class Manufacturer extends AggregateBase implements iHasParts {
 	 * @ORM\OneToMany(targetEntity="App\Entity\Model\Model", mappedBy="manufacturer")
 	 */
 	private $models;
-
-	/**
-	 *
-	 * @ORM\ManyToMany(targetEntity="App\Entity\Part\Part", inversedBy="manufacturers")
-	 */
-	private $parts;
 
 	/**
 	 *
@@ -51,7 +42,6 @@ class Manufacturer extends AggregateBase implements iHasParts {
 		parent::__construct ( $user );
 		$this->name = $c->name;
 		$this->models = new ArrayCollection ();
-		$this->parts = new ArrayCollection ();
 	}
 
 	/**
@@ -65,34 +55,6 @@ class Manufacturer extends AggregateBase implements iHasParts {
 		throw new \Exception ( "Not implemented yet." );
 		parent::updateBase ( $user );
 		return $this;
-	}
-
-	/**
-	 *
-	 * @param CreatePartCommand $c
-	 * @param User $user
-	 * @return Part
-	 */
-	public function createPart(CreatePartCommand $c, User $user): Part {
-		parent::updateBase ( $user );
-		$part = new Part ( $c, $this, $user );
-		$this->parts->add ( $part );
-		return $part;
-	}
-
-	/**
-	 *
-	 * @param Part $part
-	 * @param User $user
-	 * @return Part
-	 */
-	public function addPart(Part $part, User $user): Part {
-		if($this->parts->contains($part))
-			return $part;
-		parent::updateBase ( $user );
-		$this->parts->add ( $part );
-		$part->addManufacturer ( $this, $user );
-		return $part;
 	}
 
 	/**
@@ -121,13 +83,5 @@ class Manufacturer extends AggregateBase implements iHasParts {
 	 */
 	public function getModels(): Collection {
 		return $this->models;
-	}
-
-	/**
-	 *
-	 * @return Collection
-	 */
-	public function getParts(): Collection {
-		return $this->parts;
 	}
 }

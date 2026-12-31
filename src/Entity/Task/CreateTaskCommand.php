@@ -1,20 +1,20 @@
 <?php
-
 namespace App\Entity\Task;
 
 class CreateTaskCommand
 {
-	public $description;
-	public $part;
-	public $name;
-	public $comment;
-	
-	
-	public function __get($name) {
-		return $this->$name;
-	}
-	
-	public function __set($name, $value) {
-		$this->$name = $value;
-	}	
+    /** Stable identifier for entries of the standard catalogue; empty for the ones typed in by hand. */
+    public $code;
+
+    /** The component the work is done on; empty for general work. */
+    public $component;
+
+    public $name;
+
+    /** Names in other languages, by locale code. */
+    public $translations = [];
+
+    public $description;
+
+    public $comment;
 }

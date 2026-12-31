@@ -20,16 +20,14 @@ use App\Entity\Manufacturer\CreateManufacturerCommand;
 use App\Entity\Manufacturer\Manufacturer;
 use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Entity\Refueling\Refueling;
-use App\Entity\ServiceInterval\CreateServiceIntervalCommand;
-use App\Entity\ServiceInterval\ServiceInterval;
 use App\Entity\Maintenance\CreateMaintenanceCommand;
 use App\Entity\Maintenance\Maintenance;
 use App\Entity\MaintenanceTask\CreateMaintenanceTaskCommand;
 use App\Entity\MaintenanceTask\MaintenanceTask;
 use App\Entity\Task\CreateTaskCommand;
 use App\Entity\Task\Task;
-use App\Entity\Part\CreatePartCommand;
-use App\Entity\Part\Part;
+use App\Entity\Component\CreateComponentCommand;
+use App\Entity\Component\Component;
 
 /**
  *
@@ -270,11 +268,20 @@ class User extends AggregateBase implements UserInterface, PasswordAuthenticated
 
 	/**
 	 *
-	 * @param CreatePartCommand $c
-	 * @return Part
+	 * @param CreateComponentCommand $c
+	 * @return Component
 	 */
-	public function createPart(CreatePartCommand $c): Part {
-		return new Part ( $c, $this );
+	public function createComponent(CreateComponentCommand $c): Component {
+		return new Component ( $c, $this );
+	}
+
+	/**
+	 *
+	 * @param CreateTaskCommand $c
+	 * @return Task
+	 */
+	public function createTask(CreateTaskCommand $c): Task {
+		return new Task ( $c, $this );
 	}
 
 	/*

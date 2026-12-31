@@ -19,6 +19,17 @@ A change to an entity mapping needs a migration in `src/Migrations`. CI builds a
 
 `Scripts/PopulateDB.sh` drops the development database, rebuilds it this way and loads the sample data.
 
+## Parts, tasks and service plans
+
+There is one list of parts and tasks for all models, kept under **Administrator → Parts and tasks**. A service plan only says how often a task is due: every N km, every N months, or both, in which case it is due at whichever comes first.
+
+- **Model plans** (**Administrator → Service plans**) apply to every vehicle of the model. A new model starts empty, from a template (chain, belt or shaft drive) or from a copy of another model's plan. Template intervals are typical values, not the manufacturer's: check them against the owner's manual.
+- **A vehicle** follows its model's plan. Its owner can change an interval for that vehicle, switch off a task it does not have, or add tasks of its own. A vehicle without a model has no plan and works as a fuel log.
+
+The standard parts and tasks live in `src/Catalogue/catalogue.yaml`, with their Slovenian names. **Add standard parts and tasks** on the catalogue page adds the ones an install does not have yet and never renames or removes anything. Entries are matched by their key in that file, so do not rename a key once it has been released.
+
+Updating from 0.0.15 or older moves the existing parts, tasks and service intervals into this model and merges the per-model copies of each task into one. The move cannot be undone by a migration, so back up the database before that update.
+
 ## Updates
 
 Production installs should be git clones with `origin` reaching GitHub. Tagging a SemVer release (`X.Y.Z` or `X.Y.Z-rc.N`) runs CI and creates a GitHub Release. Admins can check and apply updates from **Administrator → Updates**, which force-checkouts the selected tag, reinstalls PHP/JS dependencies, runs migrations, and clears the cache via `Update.sh`. The web user needs `git`, `php`, `composer`, `npm`, and `node` on `PATH`.
