@@ -1,4 +1,4 @@
-{# What the vehicle uses on average, and how the last seven tanks that count compare with it: up is more, down is less. #}
+{# What the vehicle uses on average, and how the last seven tanks with enough fuel to say something compare with it: up is more, down is less. #}
 {% set statistics = bike.refuelingStatistics %}
 {% if statistics.qualifiedRefuelings > 0 %}
 {% set average = statistics.averageConsumption %}

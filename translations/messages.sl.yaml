@@ -122,7 +122,9 @@ label:
   pricePerLitre: na liter
   perLitre: Na liter
   vsAverage: Od povprečja
-  notCounted: ne šteje
+  partlyFilled: delno natočeno
+  measuringStarts: začetek merjenja
+  tooLittleToCompare: premalo goriva
   today: Danes
   period: Obdobje
   allTab: Vsa
@@ -348,7 +350,7 @@ update:
 body:
   vehicle:
     nothingFollowed: Na tem vozilu še nič ne spremljate. Dodajte opomnik ali uredite
-    noConsumption: Poraba se izpiše po polnem točenju vsaj %threshold% l.
+    noConsumption: Poraba se izpiše, ko rezervoar dvakrat natočite do vrha in vmes ne izpustite nobenega točenja.
     oneTank: To povprečje je izračunano iz enega samega točenja.
     countedFromPurchase: Servis še ni zabeležen, zato se šteje od nakupa.
   vehicles:
@@ -524,8 +526,10 @@ help:
    below: "pod povprečjem %average%"
    above: "nad povprečjem %average%"
    equal: enako povprečju
-   partial: ne šteje v povprečje
-   first: znana ob naslednjem točenju
+   partial: šteje pri naslednjem polnem rezervoarju
+   notFull: "ni znana, ker ni natočeno do vrha"
+   little: premalo goriva za primerjavo
+   first: znana pri naslednjem polnem rezervoarju
    missing: ni znana, ker prejšnje točenje manjka
    later: izračunana ob shranjevanju
    tooLow: "Vsaj %minimum% km."
@@ -534,7 +538,9 @@ help:
    nothing: Označite vsaj eno opravilo ali vpišite druge stroške.
    latest: "Zadnje stanje števca: %km% km"
  fuel:
-   notCounted: Ni natočeno do vrha ali je goriva premalo, da bi pokazalo porabo vozila.
+   partlyFilled: Ni natočeno do vrha. Poraba se meri od enega polnega rezervoarja do naslednjega.
+   measuringStarts: Poraba bo znana pri naslednjem polnem rezervoarju.
+   tooLittleToCompare: "Šteje v povprečje, a je goriva premalo, da bi samo kaj povedalo."
  bike:
    nickname: Lahko ostane prazen, če izberete model.
    model: Model določa servisni plan. Pustite prazno pri vozilu, za katero vodite samo evidenco goriva.

@@ -1,6 +1,6 @@
 {# Why there is no average consumption yet, or how little it stands on. Expects fuel (bike.refuelingStatistics). #}
 {% if fuel.qualifiedRefuelings == 0 %}
-<p class="fine-print">{{ 'body.vehicle.noConsumption'|trans({'%threshold%': fuel.minimumFuelQuantity|number_format(1)}) }}</p>
+<p class="fine-print">{{ 'body.vehicle.noConsumption'|trans }}</p>
 {% elseif fuel.qualifiedRefuelings == 1 %}
 <p class="fine-print">{{ 'body.vehicle.oneTank'|trans }}</p>
 {% endif %}

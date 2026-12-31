@@ -51,6 +51,7 @@ final class RefuelingFormTest extends CatalogueWebTestCase
         self::assertSame([
             'colour' => 1,
             'previous' => ['odometer' => 20300, 'day' => (new \DateTime('today -2 days'))->format('Y-m-d')],
+            'lastFull' => ['odometer' => 20300, 'litresSince' => 0],
             'onlyOn' => null,
             'average' => 5,
             'leastFuel' => 5,
@@ -58,6 +59,7 @@ final class RefuelingFormTest extends CatalogueWebTestCase
         ], array_replace($this->figures($page->filter('#refueling_bike option[value="'.$tracer->getId().'"]')), ['leastFuel' => 5]));
         $figures = $this->figures($page->filter('#refueling_bike option[value="'.$new->getId().'"]'));
         self::assertNull($figures['previous']);
+        self::assertNull($figures['lastFull']);
         self::assertNull($figures['average']);
         self::assertSame(10000, $figures['purchase']);
         self::assertSame(2, $figures['colour']);

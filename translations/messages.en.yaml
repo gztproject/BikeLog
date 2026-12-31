@@ -152,7 +152,9 @@ label:
   pricePerLitre: per litre
   perLitre: Per litre
   vsAverage: Vs average
-  notCounted: not counted
+  partlyFilled: partly filled
+  measuringStarts: measuring starts
+  tooLittleToCompare: too little fuel
   today: Today
   period: Period
   allTab: All
@@ -348,7 +350,7 @@ update:
 body:
   vehicle:
     nothingFollowed: Nothing is being followed on this vehicle yet. Add a reminder, or set up its
-    noConsumption: Consumption shows after a full tank of at least %threshold% l.
+    noConsumption: Consumption shows once the tank has been filled to the top twice, with no refuelling skipped in between.
     oneTank: This average comes from one tank only.
     countedFromPurchase: No service is recorded yet, so it is counted from the purchase.
   vehicles:
@@ -525,8 +527,10 @@ help:
    below: "below average %average%"
    above: "above average %average%"
    equal: the same as the average
-   partial: does not count towards the average
-   first: known from the next refuelling on
+   partial: counts with the next full tank
+   notFull: "unknown, as the tank was not filled to the top"
+   little: too little fuel to compare
+   first: known at the next full tank
    missing: unknown, as the refuelling before is missing
    later: worked out when you save
    tooLow: "At least %minimum% km."
@@ -535,7 +539,9 @@ help:
    nothing: Tick at least one task, or enter other costs.
    latest: "Latest odometer reading: %km% km"
  fuel:
-   notCounted: Not filled to the top, or too little fuel to say what the vehicle uses.
+   partlyFilled: Not filled to the top. Consumption is measured from one full tank to the next.
+   measuringStarts: The consumption is known at the next full tank.
+   tooLittleToCompare: "Counts towards the average, but is too little fuel to say much by itself."
  bike:
    nickname: Can stay empty when you choose the model.
    model: The model supplies the service plan. Leave it empty for a vehicle you only keep a fuel log for.

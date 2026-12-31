@@ -575,8 +575,10 @@ select.pump__vehicle {
         grid-area: 2 / 3;
     }
 
-    .fuel-log__difference {
+    // Next to a figure this is a few words, which may take a second line.
+    .fuel-log__entry .fuel-log__difference {
         grid-area: 2 / 4 / 3 / 6;
+        white-space: normal;
     }
 
     .fuel-log__distance,

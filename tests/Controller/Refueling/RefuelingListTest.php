@@ -53,17 +53,18 @@ final class RefuelingListTest extends CatalogueWebTestCase
         self::assertCount(0, $page->filter('.average'), 'an average across vehicles says nothing');
     }
 
-    public function testEachTankIsComparedWithTheAverageUnlessItDoesNotCount(): void
+    public function testEachTankIsComparedWithTheAverageOrSaysWhyNot(): void
     {
         $bike = $this->addBike('rider', null, 'Tracer');
         $this->addRefueling($bike, '2026-05-01', 20000, 10);
         $this->addRefueling($bike, '2026-05-05', 20300, 12); // 4.00
         $this->addRefueling($bike, '2026-05-09', 20600, 18); // 6.00
-        $this->refuel($bike, '2026-05-12', 20800, 7, false, '<b>Half</b> a tank'); // 3.50
+        $this->addRefueling($bike, '2026-05-10', 20620, 1); // 5.00, on one litre
+        $this->refuel($bike, '2026-05-12', 20800, 7, false, '<b>Half</b> a tank'); // measured with the next full one
 
         $page = $this->browserInEnglish('rider')->request('GET', '/dashboard/refueling?bike='.$bike->getId());
         self::assertSame(
-            [['3.50', 'not counted'], ['6.00', '+1.00'], ['4.00', '−1.00'], ['–', '–']],
+            [['–', 'partly filled'], ['5.00', 'too little fuel'], ['6.00', '+1.00'], ['4.00', '−1.00'], ['–', 'measuring starts']],
             $page->filter('.fuel-log__entry')->each(static fn (Crawler $entry): array => [
                 trim($entry->filter('.fuel-log__consumption')->text()),
                 trim($entry->filter('.fuel-log__difference')->text()),

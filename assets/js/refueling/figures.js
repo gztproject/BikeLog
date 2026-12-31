@@ -42,35 +42,43 @@ function lowestOdometer(vehicle, day) {
 
 /**
  * The consumption in l/100 km and the price per litre, each null while it is
- * not known, and a word about the consumption:
+ * not known, and a word about the consumption. It is measured from one full
+ * tank to the next, like Refueling::getConsumption() does when it is saved.
+ *   notFull  not filled to the top, which measures nothing
+ *   partial  the same, and its litres count with the next full tank
  *   later    another day: the server knows which refuelling comes before it
- *   first    nothing to measure from yet
+ *   first    there is no full tank to measure from yet
  *   missing  the one before was not recorded
- *   partial  too little fuel, or not filled to the top, to count towards the average
+ *   little   too little fuel to compare with the average
  *   below, equal, above   compared with the average
  */
 function reckon(vehicle, { day, odometer, litres, paid, full, previousIsRecorded }) {
     const pricePerLitre = litres > 0 && paid !== null ? paid / litres : null;
     const without = (verdict) => ({ consumption: null, pricePerLitre, verdict });
+    const isNext = followsOnPrevious(vehicle, day);
 
-    if (!followsOnPrevious(vehicle, day)) {
+    if (!full) {
+        return without(isNext && previousIsRecorded && vehicle.lastFull ? 'partial' : 'notFull');
+    }
+    if (!isNext) {
         return without('later');
     }
-    if (!vehicle.previous) {
-        return without('first');
-    }
-    if (!previousIsRecorded) {
+    if (vehicle.previous && !previousIsRecorded) {
         return without('missing');
     }
+    if (!vehicle.lastFull) {
+        return without('first');
+    }
 
-    const distance = odometer === null ? 0 : odometer - vehicle.previous.odometer;
+    const distance = odometer === null ? 0 : odometer - vehicle.lastFull.odometer;
     if (!(distance > 0) || !(litres > 0)) {
         return without(null);
     }
 
-    const consumption = litres / (distance / 100);
-    if (!full || litres < vehicle.leastFuel) {
-        return { consumption, pricePerLitre, verdict: 'partial' };
+    const used = vehicle.lastFull.litresSince + litres;
+    const consumption = used / (distance / 100);
+    if (used < vehicle.leastFuel) {
+        return { consumption, pricePerLitre, verdict: 'little' };
     }
     if (vehicle.average === null) {
         return { consumption, pricePerLitre, verdict: null };

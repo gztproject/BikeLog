@@ -93,9 +93,9 @@ abstract class CatalogueWebTestCase extends WebTestCase
 
     /**
      * A refuelling on the vehicle, on a day given the way strtotime reads it.
-     * It follows on from the latest one unless told otherwise.
+     * It follows on from the latest one and fills the tank unless told otherwise.
      */
-    protected function addRefueling(Bike $bike, string $date, int $odometer, float $litres = 10.0, bool $followsOn = true): Refueling
+    protected function addRefueling(Bike $bike, string $date, int $odometer, float $litres = 10.0, bool $followsOn = true, bool $full = true): Refueling
     {
         $bike = $this->entityManager()->find(Bike::class, $bike->getId());
         $command = new CreateRefuelingCommand();
@@ -104,7 +104,7 @@ abstract class CatalogueWebTestCase extends WebTestCase
         $command->odometer = $odometer;
         $command->fuelQuantity = $litres;
         $command->price = 20;
-        $command->isTankFull = true;
+        $command->isTankFull = $full;
         $command->isNotBreakingContinuum = $followsOn;
         $command->comment = '';
 

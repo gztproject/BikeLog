@@ -58,10 +58,12 @@
                 <td class="fuel-log__amount fuel-log__price">{{ refueling.price|euros }}</td>
                 <td class="fuel-log__amount fuel-log__per-litre">{{ refueling.fuelQuantity > 0 ? (refueling.price / refueling.fuelQuantity)|euros_per_litre : '–' }}</td>
                 <td class="fuel-log__amount fuel-log__difference">
-                    {%- if refueling.consumption is null -%}
-                        –
+                    {%- if not refueling.isTankFull -%}
+                        <span title="{{ 'help.fuel.partlyFilled'|trans }}">{{ 'label.partlyFilled'|trans }}</span>
+                    {%- elseif refueling.consumption is null -%}
+                        <span title="{{ 'help.fuel.measuringStarts'|trans }}">{{ 'label.measuringStarts'|trans }}</span>
                     {%- elseif not refueling.isStatisticallyRelevant(usual.minimumFuelQuantity) -%}
-                        <span title="{{ 'help.fuel.notCounted'|trans }}">{{ 'label.notCounted'|trans }}</span>
+                        <span title="{{ 'help.fuel.tooLittleToCompare'|trans }}">{{ 'label.tooLittleToCompare'|trans }}</span>
                     {%- else -%}
                         {% set difference = (refueling.consumption - usual.averageConsumption)|round(2) %}
                         {{- difference > 0 ? '+' : difference < 0 ? '−' : '±' }}{{ difference|abs|number_format(2) }}

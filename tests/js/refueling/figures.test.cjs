@@ -1,11 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+const examples = require('../../Fixtures/consumption.json');
 const { lowestOdometer, parseDay, reckon, startOfTrip } = require('../../../assets/js/refueling/figures');
 
 const vehicle = {
     purchase: 10000,
     previous: { odometer: 38412, day: '2026-12-22' },
+    lastFull: { odometer: 38412, litresSince: 0 },
     onlyOn: null,
     average: 4.85,
     leastFuel: 3,
@@ -41,16 +43,27 @@ test('shows only what the figures typed so far can tell', () => {
     assert.deepEqual(round(reckon(vehicle, { ...tank, paid: 0 })), [4.79, 0, 'below']);
 });
 
-test('a tank that says little about the vehicle is not compared with the average', () => {
-    assert.equal(reckon(vehicle, { ...tank, full: false }).verdict, 'partial');
-    assert.equal(reckon(vehicle, { ...tank, litres: 2.9 }).verdict, 'partial');
-    assert.ok(reckon(vehicle, { ...tank, full: false }).consumption > 0);
-});
+// tests/Controller/Refueling/RefuelingPreviewTest.php saves the same ones.
+for (const { name, corrected, typed, previous, lastFull, consumption, verdict } of examples) {
+    test(`shows what is saved: ${name}`, () => {
+        const figures = {
+            previous: previous === null ? null : { odometer: previous, day: '2026-12-22' },
+            lastFull,
+            onlyOn: corrected === null ? null : '2026-12-31',
+            average: 5,
+            leastFuel: 3,
+        };
+        const shown = reckon(figures, { ...typed, day: '2026-12-31', paid: 20 });
+        assert.deepEqual([shown.consumption && Number(shown.consumption.toFixed(4)), shown.verdict], [consumption, verdict]);
+    });
+}
 
 test('says why there is no consumption', () => {
-    assert.deepEqual(round(reckon({ ...vehicle, previous: null }, tank)), [null, 1.47, 'first']);
+    assert.deepEqual(round(reckon({ ...vehicle, previous: null, lastFull: null }, tank)), [null, 1.47, 'first']);
     assert.deepEqual(round(reckon(vehicle, { ...tank, previousIsRecorded: false })), [null, 1.47, 'missing']);
     assert.deepEqual(round(reckon(vehicle, { ...tank, day: '2026-12-21' })), [null, 1.47, 'later']);
+    // A part of a tank measures nothing on any day.
+    assert.deepEqual(round(reckon(vehicle, { ...tank, day: '2026-12-21', full: false })), [null, 1.47, 'notFull']);
     // The same day still follows on.
     assert.equal(reckon(vehicle, { ...tank, day: '2026-12-22' }).verdict, 'below');
 });

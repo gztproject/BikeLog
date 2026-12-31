@@ -7,7 +7,8 @@ use App\Entity\Refueling\Refueling;
 
 /**
  * What the form has to know about a vehicle to work out the tank while it is
- * being typed in: where the last one ended and what is usual for the vehicle.
+ * being typed in: the refuelling before it, when the tank was last full, what
+ * went in since, and what is usual for the vehicle.
  *
  * Only a help for the eye. What is saved is worked out by RefuelingChain and
  * Refueling::getConsumption().
@@ -53,9 +54,31 @@ final class PumpFigures
                 'odometer' => $previous->getOdometer(),
                 'day' => $previous->getDate()->format('Y-m-d'),
             ],
+            'lastFull' => self::lastFull($previous),
             'onlyOn' => $onlyOn?->format('Y-m-d'),
             'average' => $statistics['qualifiedRefuelings'] > 0 ? round($statistics['averageConsumption'], 2) : null,
             'leastFuel' => $statistics['minimumFuelQuantity'],
         ];
+    }
+
+    /**
+     * The last time the tank was full, and the litres of the partial
+     * refuellings after it: the next full tank is measured from there. Null
+     * when that is not known, because the tank was never full or something was
+     * not recorded since. Refueling::getConsumption() measures the same way.
+     *
+     * @return array{odometer: int, litresSince: float}|null
+     */
+    private static function lastFull(?Refueling $previous): ?array
+    {
+        $litres = 0.0;
+        for ($at = $previous; $at !== null; $at = $at->getPreviousRefueling()) {
+            if ($at->isTankFull()) {
+                return ['odometer' => $at->getOdometer(), 'litresSince' => round($litres, 2)];
+            }
+            $litres += $at->getFuelQuantity();
+        }
+
+        return null;
     }
 }

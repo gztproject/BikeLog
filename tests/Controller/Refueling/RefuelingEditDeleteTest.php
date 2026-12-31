@@ -124,8 +124,8 @@ class RefuelingEditDeleteTest extends CatalogueWebTestCase
         // Only the last one is listed: the full tank it is measured from is outside the period.
         $from = \DateTimeImmutable::createFromInterface($third->getDate())->modify('-1 day')->getTimestamp();
         $list = $rider->request('GET', '/dashboard/refueling?bike='.$this->bike->getId().'&dateFrom='.$from);
-        self::assertCount(1, $list->filter('.workshop-table--refueling tbody tr'));
-        self::assertStringContainsString(number_format($third->getMeasuredFuel() / 7, 2).' l/100km', $list->filter('.workshop-table--refueling')->text());
+        self::assertCount(1, $list->filter('.fuel-log__entry'));
+        self::assertSame(number_format($third->getMeasuredFuel() / 7, 2), $list->filter('.fuel-log__consumption')->text());
     }
 
     public function testTheListSaysWhyARefuellingHasNoConsumption(): void
@@ -133,21 +133,13 @@ class RefuelingEditDeleteTest extends CatalogueWebTestCase
         $rider = $this->browserInEnglish('rider');
         $this->correct($rider, $this->second, [], ['refueling[isTankFull]']);
 
-        foreach (['/dashboard/refueling?bike='.$this->bike->getId(), '/dashboard/bike/'.$this->bike->getId(), '/dashboard/refueling'] as $url) {
-            $rows = $rider->request('GET', $url)->filter('.workshop-table--refueling tbody tr');
+        foreach (['/dashboard/refueling?bike='.$this->bike->getId(), '/dashboard/bike/'.$this->bike->getId().'/fuel', '/dashboard/refueling'] as $url) {
+            $rows = $rider->request('GET', $url)->filter('.fuel-log__entry');
             self::assertResponseIsSuccessful();
             self::assertCount(3, $rows, $url);
-            [$third, $second, $first] = [$rows->eq(0)->text(), $rows->eq(1)->text(), $rows->eq(2)->text()];
-
-            self::assertStringContainsString('l/100km', $third, $url);
-            self::assertStringContainsString('Partly filled, counts with the next full tank', $second, $url);
-            self::assertStringContainsString('Measuring starts here', $first, $url);
-            foreach ([$second, $first] as $row) {
-                self::assertStringNotContainsString('l/100km', $row, $url);
-                self::assertStringNotContainsString('performing', $row, $url);
-            }
             // The only tank measured is the average: neither better nor worse.
-            self::assertStringNotContainsString('performing', $third, $url);
+            self::assertSame(['±0.00', 'partly filled', 'measuring starts'], $rows->filter('.fuel-log__difference')->each(static fn ($cell): string => trim($cell->text())), $url);
+            self::assertSame(['–', '–'], $rows->filter('.fuel-log__consumption')->slice(1)->each(static fn ($cell): string => $cell->text()), $url);
         }
     }
 
