@@ -2,6 +2,7 @@ import 'eonasdan-bootstrap-datetimepicker';
 import moment from 'moment';
 
 const { createDateTimePickerOptions, DATE_FORMAT } = require('../common/dateTimePickerOptions');
+const { formatEuros } = require('../common/money');
 const {
     calculateMaintenanceDraftSummary,
     canRemoveMaintenanceTask,
@@ -47,8 +48,8 @@ function refreshMaintenanceSummary() {
     );
 
     $('#maintenance-task-count').text(summary.taskCount);
-    $('#maintenance-task-cost').text(summary.taskCost.toFixed(2));
-    $('#maintenance-total-cost').text(summary.totalCost.toFixed(2));
+    $('#maintenance-task-cost').text(formatEuros(summary.taskCost));
+    $('#maintenance-total-cost').text(formatEuros(summary.totalCost));
 
     const disableRemoval = !canRemoveMaintenanceTask(summary.taskCount);
 
@@ -74,7 +75,7 @@ function buildMaintenanceTaskRow(index, formMarkup) {
     const $costGroup = $(`
         <div class="input-group unit-input">
             <div class="input-group-append">
-                <span class="input-group-text">EUR</span>
+                <span class="input-group-text">€</span>
             </div>
         </div>
     `);

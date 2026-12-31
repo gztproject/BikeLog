@@ -1,5 +1,6 @@
 function normalizeAmount(value) {
-    const normalized = Number.parseFloat(value);
+    // A Slovenian form writes 14,50; the server takes a comma and a point alike.
+    const normalized = Number.parseFloat(String(value).replace(',', '.'));
 
     return Number.isFinite(normalized) ? normalized : 0;
 }

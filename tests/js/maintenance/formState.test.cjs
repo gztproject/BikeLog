@@ -10,6 +10,13 @@ const {
 test('normalizeAmount coerces invalid values to zero', () => {
     assert.equal(normalizeAmount('12.50'), 12.5);
     assert.equal(normalizeAmount('invalid'), 0);
+    assert.equal(normalizeAmount(''), 0);
+    assert.equal(normalizeAmount(undefined), 0);
+});
+
+test('normalizeAmount keeps the cents of an amount written with a comma', () => {
+    assert.equal(normalizeAmount('14,50'), 14.5);
+    assert.equal(calculateMaintenanceDraftSummary(2, ['14,50', '62,25'], '0,25').totalCost, 77);
 });
 
 test('calculateMaintenanceDraftSummary aggregates task and extra costs', () => {

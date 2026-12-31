@@ -156,7 +156,7 @@
                                     <td><a href="{{ path('bike_show', {id: reminder.bike.id}) }}">{{ reminder.bike.name }}</a></td>
                                 {% endif %}
                                 <td>{{ reminder.completedOn|date }}</td>
-                                <td>{{ reminder.totalCost|number_format(2) }} EUR</td>
+                                <td>{{ reminder.totalCost|euros }}</td>
                                 <td class="text-nowrap text-right">
                                     <a href="{{ path('reminder_edit', {id: reminder.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.setAgain'|trans }}">
                                         <i class="fa fa-redo" aria-hidden="true"></i> {{ 'action.setAgain'|trans }}
@@ -177,7 +177,7 @@
     {% endif %}
 
     {% if totalCost > 0 %}
-        <p class="reminder-page__total text-muted">{{ 'label.reminderCostsToDate'|trans }} <strong>{{ totalCost|number_format(2) }} EUR</strong></p>
+        <p class="reminder-page__total text-muted">{{ 'label.reminderCostsToDate'|trans }} <strong>{{ totalCost|euros }}</strong></p>
     {% endif %}
 </section>
 {% endblock %}

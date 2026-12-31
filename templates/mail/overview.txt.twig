@@ -11,7 +11,7 @@
 {%- endif %}
 {% if overview.previousTotal.hasActivity %}
 
-{{ (yearly ? 'mail.overview.previousYear' : 'mail.overview.previousMonth')|trans }}: {{ overview.previousTotal.distance|format_number }} km, {{ overview.previousTotal.totalCost|format_currency('EUR') }}.
+{{ (yearly ? 'mail.overview.previousYear' : 'mail.overview.previousMonth')|trans }}: {{ overview.previousTotal.distance|format_number }} km, {{ overview.previousTotal.totalCost|mail_euros }}.
 {% endif %}
 {% if attention is not empty %}
 

@@ -62,6 +62,7 @@ class RefuelingType extends AbstractType {
 				]
 		] )->add ( 'price', NumberType::class, [ 
 				'label' => 'label.price',
+				'scale' => 2,
 				'attr' => [
 						'min' => 0,
 						'step' => '0.01',

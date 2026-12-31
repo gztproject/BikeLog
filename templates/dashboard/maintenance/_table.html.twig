@@ -44,7 +44,7 @@
                         {% endif %}
                     </div>
                 </td>
-				<td>{{ m.totalCost|number_format(2) }} €</td>
+				<td>{{ m.totalCost|euros }}</td>
 				<td>{{ m.comment }}</td>
 				<td class="text-right text-nowrap entry-actions-cell">
                     {{ include('dashboard/_entry_actions.html.twig', {
@@ -69,7 +69,7 @@
                         <small class="text-muted">{{ mt.task.description }}</small>
                     </div>
                 </td>
-				<td>{{ mt.cost|number_format(2) }} €</td>
+				<td>{{ mt.cost|euros }}</td>
 				<td>{{ mt.comment }}</td>
 				<td class="entry-actions-cell"></td>
 			</tr>

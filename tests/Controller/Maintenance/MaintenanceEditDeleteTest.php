@@ -82,7 +82,7 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
             [(string) $this->oil->getId(), (string) $this->chain->getId()],
             array_column($values['maintenanceTaskCommands'], 'task')
         );
-        self::assertSame(['10', '10'], array_column($values['maintenanceTaskCommands'], 'cost'));
+        self::assertSame(['10.00', '10.00'], array_column($values['maintenanceTaskCommands'], 'cost'));
 
         // Each row says which place it has in the form, for the script that adds and removes rows.
         self::assertSame(['0', '1'], $crawler->filter('tr.maintenance-task-row')->each(static fn ($row): string => (string) $row->attr('data-item-index')));

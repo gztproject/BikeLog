@@ -241,7 +241,7 @@ label:
     inspection: Technical inspection
     insurance: Insurance
     vignette: Vignette
-  costEur: Cost (EUR)
+  costEur: Cost (€)
   emailReminders: Reminders
   emailMonthlyOverview: Monthly overview
   emailYearlyOverview: Yearly overview

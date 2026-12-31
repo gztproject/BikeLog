@@ -53,18 +53,15 @@
         </article>
         <article class="dashboard-stat-card">
             <span class="dashboard-stat-card__label">{{ 'label.totalMaintenanceCosts'|trans }}</span>
-            <strong class="dashboard-stat-card__value">{{ totalMaintenanceCost|number_format(2) }}</strong>
-            <span class="dashboard-stat-card__meta">EUR</span>
+            <strong class="dashboard-stat-card__value">{{ totalMaintenanceCost|euros }}</strong>
         </article>
         <article class="dashboard-stat-card">
             <span class="dashboard-stat-card__label">{{ 'label.totalFuelCosts'|trans }}</span>
-            <strong class="dashboard-stat-card__value">{{ totalFuelCost|number_format(2) }}</strong>
-            <span class="dashboard-stat-card__meta">EUR</span>
+            <strong class="dashboard-stat-card__value">{{ totalFuelCost|euros }}</strong>
         </article>
         <article class="dashboard-stat-card">
             <span class="dashboard-stat-card__label">{{ 'label.totalOtherCosts'|trans }}</span>
-            <strong class="dashboard-stat-card__value">{{ totalOtherCost|number_format(2) }}</strong>
-            <span class="dashboard-stat-card__meta">EUR</span>
+            <strong class="dashboard-stat-card__value">{{ totalOtherCost|euros }}</strong>
         </article>
     </div>
 

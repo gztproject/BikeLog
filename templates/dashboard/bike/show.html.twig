@@ -100,7 +100,7 @@
                 </article>
                 <article class="bike-detail__meta-card">
                     <span class="bike-detail__meta-label">{{ 'label.purchasePrice'|trans }}</span>
-                    <strong class="bike-detail__meta-value">{{ bike.purchasePrice|number_format(2) }} EUR</strong>
+                    <strong class="bike-detail__meta-value">{{ bike.purchasePrice|euros }}</strong>
                 </article>
                 <article class="bike-detail__meta-card">
                     <span class="bike-detail__meta-label">{{ 'label.fuelTankSize'|trans }}</span>
@@ -194,8 +194,7 @@
         </article>
         <article class="dashboard-stat-card">
             <span class="dashboard-stat-card__label">{{ 'label.totalSpend'|trans }}</span>
-            <strong class="dashboard-stat-card__value">{{ totalSpend|number_format(2) }}</strong>
-            <span class="dashboard-stat-card__meta">EUR</span>
+            <strong class="dashboard-stat-card__value">{{ totalSpend|euros }}</strong>
         </article>
     </div>
 
@@ -212,15 +211,15 @@
             <div class="bike-detail__facts-grid">
                 <div class="bike-detail__fact">
                     <span>{{ 'label.totalFuelCosts'|trans }}</span>
-                    <strong>{{ bike.totalFuelPrice|number_format(2) }} EUR</strong>
+                    <strong>{{ bike.totalFuelPrice|euros }}</strong>
                 </div>
                 <div class="bike-detail__fact">
                     <span>{{ 'label.totalMaintenanceCosts'|trans }}</span>
-                    <strong>{{ bike.totalMaintenanceCosts|number_format(2) }} EUR</strong>
+                    <strong>{{ bike.totalMaintenanceCosts|euros }}</strong>
                 </div>
                 <div class="bike-detail__fact">
                     <span>{{ 'label.totalOtherCosts'|trans }}</span>
-                    <strong>{{ bike.totalOtherCosts|number_format(2) }} EUR</strong>
+                    <strong>{{ bike.totalOtherCosts|euros }}</strong>
                 </div>
                 <div class="bike-detail__fact">
                     <span>{{ 'title.refueling'|trans }}</span>

@@ -93,6 +93,7 @@ class MaintenanceType extends AbstractType {
 				]
 		] )->add ( 'unspecifiedCosts', NumberType::class, [ 
 				'label' => 'label.unspecifiedCosts',
+				'scale' => 2,
 				'attr' => [ 
 						'class' => 'unspecifiedCostsInput',
 						'min' => 0,

@@ -12,7 +12,7 @@
 {{ include('mail/_figures.html.twig', {figures: overview.total, heading: 'mail.overview.allVehicles'|trans}, with_context = false) }}
 {% endif %}
 {% if overview.previousTotal.hasActivity %}
-<p style="margin:16px 0 0 0;color:#3d4b59;">{{ (yearly ? 'mail.overview.previousYear' : 'mail.overview.previousMonth')|trans }}: {{ overview.previousTotal.distance|format_number }} km, {{ overview.previousTotal.totalCost|format_currency('EUR') }}.</p>
+<p style="margin:16px 0 0 0;color:#3d4b59;">{{ (yearly ? 'mail.overview.previousYear' : 'mail.overview.previousMonth')|trans }}: {{ overview.previousTotal.distance|format_number }} km, {{ overview.previousTotal.totalCost|mail_euros }}.</p>
 {% endif %}
 {% if attention is not empty %}
 <h2 style="margin:24px 0 4px 0;font-size:16px;">{{ 'mail.overview.attention'|trans }}</h2>

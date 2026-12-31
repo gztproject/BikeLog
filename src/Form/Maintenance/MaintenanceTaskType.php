@@ -33,6 +33,7 @@ class MaintenanceTaskType extends AbstractType {
 				]
 		] )->add ( 'cost', NumberType::class, [
 				'label' => false,
+				'scale' => 2,
 				'attr' => [
 						'class' => 'costInput',
 						'min' => 0,

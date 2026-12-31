@@ -51,6 +51,7 @@ class BikeType extends AbstractType {
 				]
 		] )->add ( 'purchasePrice', NumberType::class, [
 				'label' => 'label.purchasePrice',
+				'scale' => 2,
 				'attr' => [
 						'min' => 0,
 						'step' => '0.01',

@@ -47,11 +47,11 @@ class OverviewEmailTest extends NotificationTestCase
         self::assertStringContainsString('Fuel: 50.00 l', $text);
         // Only the second fill-up has a distance to measure against: 20 l over 400 km.
         self::assertStringContainsString('Consumption: 5.00 l/100 km', $text);
-        self::assertStringContainsString('Fuel cost: €75.50', $text);
+        self::assertStringContainsString("Fuel cost: 75.50\u{00A0}€", $text);
         self::assertStringContainsString('Maintenance entries: 1', $text);
-        self::assertStringContainsString('Maintenance cost: €10.00', $text);
-        self::assertStringContainsString('Other costs: €38.50', $text);
-        self::assertStringContainsString('Total cost: €124.00', $text);
+        self::assertStringContainsString("Maintenance cost: 10.00\u{00A0}€", $text);
+        self::assertStringContainsString("Other costs: 38.50\u{00A0}€", $text);
+        self::assertStringContainsString("Total cost: 124.00\u{00A0}€", $text);
         self::assertStringNotContainsString('All vehicles', $text, 'One vehicle needs no sum.');
         self::assertStringContainsString('Total cost', (string) $mails[0]->getHtmlBody());
         self::assertSame(['monthly '.$this->last->format('Y-m')], $this->recorded('rider'));
@@ -129,7 +129,7 @@ class OverviewEmailTest extends NotificationTestCase
         self::assertLessThan(strpos($text, 'Berlingo'), strpos($text, 'Tracer'), 'Tracer covered 2,000 km, Berlingo 950.');
         self::assertStringNotContainsString('Parked all month', $text);
         self::assertStringContainsString("All vehicles\n  Distance: 2,950 km", $text);
-        self::assertStringContainsString('Total cost: €144.00', $text);
+        self::assertStringContainsString("Total cost: 144.00\u{00A0}€", $text);
         self::assertMatchesRegularExpression('/NEEDS ATTENTION\n- Inspection \(Berlingo\) - Overdue\n\s+Overdue by 2 days/', $text);
         self::assertMatchesRegularExpression('/COMING UP\n- Vignette \(Berlingo\)\n\s+Due in 90 days/', $text);
     }
@@ -145,7 +145,7 @@ class OverviewEmailTest extends NotificationTestCase
 
         $text = (string) $this->mails()[0]->getTextBody();
         self::assertStringContainsString('Distance: 400 km', $text);
-        self::assertStringContainsString('The month before: 600 km, €45.25.', $text);
+        self::assertStringContainsString("The month before: 600 km, 45.25\u{00A0}€.", $text);
     }
 
     public function testADayCountsForTheMonthItIsIn(): void
@@ -187,7 +187,7 @@ class OverviewEmailTest extends NotificationTestCase
         $text = (string) $mails[0]->getTextBody();
         self::assertStringContainsString('Distance: 9,500 km', $text);
         self::assertStringContainsString('Refuelings: 2', $text);
-        self::assertStringContainsString('Total cost: €130.00', $text);
+        self::assertStringContainsString("Total cost: 130.00\u{00A0}€", $text);
         self::assertSame(['yearly '.$year], $this->recorded('rider'));
 
         $this->send(['--date' => ($year + 1).'-01-20']);

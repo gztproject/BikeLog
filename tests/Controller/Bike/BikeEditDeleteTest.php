@@ -47,7 +47,7 @@ class BikeEditDeleteTest extends CatalogueWebTestCase
         self::assertSame('motorcycle', $form['bike[kind]']->getValue());
         self::assertSame('', $form['bike[model]']->getValue());
         self::assertSame((new \DateTime('today -2 months'))->format('j. n. Y'), $form['bike[purchaseDate]']->getValue());
-        self::assertSame('1000', $form['bike[purchasePrice]']->getValue());
+        self::assertSame('1000.00', $form['bike[purchasePrice]']->getValue());
         self::assertSame('10000', $form['bike[purchaseOdometer]']->getValue());
         self::assertSame('2024', $form['bike[year]']->getValue());
         self::assertSame('14', $form['bike[fuelTanksize]']->getValue());

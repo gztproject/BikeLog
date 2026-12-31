@@ -10,16 +10,16 @@
     {% if figures.consumption is not null %}
         {% set rows = rows|merge([['mail.overview.consumption', figures.consumption|format_number({fraction_digit: 2}) ~ ' l/100 km']]) %}
     {% endif %}
-    {% set rows = rows|merge([['mail.overview.fuelCost', figures.fuelCost|format_currency('EUR')]]) %}
+    {% set rows = rows|merge([['mail.overview.fuelCost', figures.fuelCost|mail_euros]]) %}
 {% endif %}
 {% if figures.maintenances > 0 %}
     {% set rows = rows|merge([
         ['mail.overview.maintenances', figures.maintenances|format_number],
-        ['mail.overview.maintenanceCost', figures.maintenanceCost|format_currency('EUR')],
+        ['mail.overview.maintenanceCost', figures.maintenanceCost|mail_euros],
     ]) %}
 {% endif %}
 {% if figures.otherCost > 0 %}
-    {% set rows = rows|merge([['mail.overview.otherCost', figures.otherCost|format_currency('EUR')]]) %}
+    {% set rows = rows|merge([['mail.overview.otherCost', figures.otherCost|mail_euros]]) %}
 {% endif %}
 {% for row in rows %}
 <tr>
@@ -29,6 +29,6 @@
 {% endfor %}
 <tr>
 <td style="padding:8px 14px;border-top:1px solid #dde3ea;font-weight:bold;">{{ 'mail.overview.totalCost'|trans }}</td>
-<td align="right" style="padding:8px 14px;border-top:1px solid #dde3ea;font-weight:bold;white-space:nowrap;">{{ figures.totalCost|format_currency('EUR') }}</td>
+<td align="right" style="padding:8px 14px;border-top:1px solid #dde3ea;font-weight:bold;white-space:nowrap;">{{ figures.totalCost|mail_euros }}</td>
 </tr>
 </table>

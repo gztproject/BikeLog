@@ -165,7 +165,7 @@
                                         <th scope="row">{{ event.dateString }}</th>
                                         <td>{{ event.odometer|number_format }} km</td>
                                         <td>{% for task in event.tasks %}{{ task|localized }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
-                                        <td>{{ event.taskCost|number_format(2) }} EUR</td>
+                                        <td>{{ event.taskCost|euros }}</td>
                                         <td>{{ event.workshop }}</td>
                                     </tr>
                                 {% else %}

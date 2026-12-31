@@ -7,13 +7,13 @@
 {% if figures.consumption is not null %}
   {{ 'mail.overview.consumption'|trans }}: {{ figures.consumption|format_number({fraction_digit: 2}) }} l/100 km
 {% endif %}
-  {{ 'mail.overview.fuelCost'|trans }}: {{ figures.fuelCost|format_currency('EUR') }}
+  {{ 'mail.overview.fuelCost'|trans }}: {{ figures.fuelCost|mail_euros }}
 {% endif %}
 {% if figures.maintenances > 0 %}
   {{ 'mail.overview.maintenances'|trans }}: {{ figures.maintenances|format_number }}
-  {{ 'mail.overview.maintenanceCost'|trans }}: {{ figures.maintenanceCost|format_currency('EUR') }}
+  {{ 'mail.overview.maintenanceCost'|trans }}: {{ figures.maintenanceCost|mail_euros }}
 {% endif %}
 {% if figures.otherCost > 0 %}
-  {{ 'mail.overview.otherCost'|trans }}: {{ figures.otherCost|format_currency('EUR') }}
+  {{ 'mail.overview.otherCost'|trans }}: {{ figures.otherCost|mail_euros }}
 {% endif %}
-  {{ 'mail.overview.totalCost'|trans }}: {{ figures.totalCost|format_currency('EUR') }}
+  {{ 'mail.overview.totalCost'|trans }}: {{ figures.totalCost|mail_euros }}
