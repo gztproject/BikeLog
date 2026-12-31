@@ -4,6 +4,8 @@
 
 {% block main %}
 <section class="page-shell">
+    {{ include('dashboard/_log_tabs.html.twig', {current: 'refueling_index', bike: bike ?? null}, with_context = false) }}
+
     <div class="dashboard-page__header">
         <div>
             {% if bike %}

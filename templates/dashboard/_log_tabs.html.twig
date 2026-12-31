@@ -1,0 +1,6 @@
+{# The log has two lists: refuellings and services. Going from one to the other keeps the vehicle. Expects current and bike (or null). #}
+<nav class="register" aria-label="{{ 'menu.log'|trans }}">
+    {% for list, text in {refueling_index: 'title.refueling', maintenance_index: 'title.maintenance'} %}
+        <a class="register__tab" href="{{ path(list, bike ? {bike: bike.id} : {}) }}"{% if list == current %} aria-current="page"{% endif %}>{{ text|trans }}</a>
+    {% endfor %}
+</nav>

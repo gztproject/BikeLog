@@ -1,10 +1,12 @@
-{% set hasBikeFuelBaseline = bike is not null and bike.qualifiedRefuelings > 0 %}
-
+{# Without a vehicle the list is about all of them, and each row says which one it belongs to. #}
 <div class="table-responsive-xl {% if scrollable|default(false) %}inventory-panel__table-scroll{% else %}inventory-panel__table-shell{% endif %}">
 	<table class="table table-hover table-bordered workshop-table workshop-table--refueling">
 		<thead class="thead-dark">
 			<tr>
 				<th scope="col">{{ 'label.date'|trans }}</th>
+				{% if bike is null %}
+				<th scope="col">{{ 'label.bike'|trans }}</th>
+				{% endif %}
 				<th scope="col">{{ 'label.odometer'|trans }}</th>
 				<th scope="col">{{ 'label.distance'|trans }}</th>
 				<th scope="col">{{ 'label.fuelQuantity'|trans }}</th>
@@ -18,44 +20,47 @@
 		</thead>
 		<tbody>
 			{% for refueling in refuelings %}
+			{% set vehicle = bike ?? refueling.bike %}
+			{% set hasBikeFuelBaseline = vehicle.qualifiedRefuelings > 0 %}
 			<tr>
 				<th scope="row">{{ refueling.dateString }}</th>
+				{% if bike is null %}
+				<td><a href="{{ path('bike_show', {id: vehicle.id}) }}">{{ vehicle.name }}</a></td>
+				{% endif %}
 				<td>{{ refueling.odometer|number_format }} km</td>
 				<td>{{ refueling.distance|number_format }} km</td>
 				<td>{{ refueling.fuelQuantity|number_format(2) }} l</td>
 				<td>{{ refueling.price|euros }}</td>
 				<td>
-                    {% set consumptionTone = hasBikeFuelBaseline ? (refueling.consumption < bike.averageConsumption ? 'ok' : (refueling.consumption > bike.averageConsumption ? 'overdue' : 'info')) : 'info' %}
                     <div class="workshop-table__stack">
                         <strong>{{ refueling.consumption|number_format(2) }} l/100km</strong>
-                        <span class="status-pill status-pill--{{ consumptionTone }}">
-                            {% if not hasBikeFuelBaseline %}
-                                {{ 'label.notRecorded'|trans }}
-                            {% elseif refueling.consumption < bike.averageConsumption %}
+                        {% if hasBikeFuelBaseline %}
+                        <small class="text-muted">
+                            {% if refueling.consumption < vehicle.averageConsumption %}
                                 {{ 'label.performanceOver'|trans }}
-                            {% elseif refueling.consumption > bike.averageConsumption %}
+                            {% elseif refueling.consumption > vehicle.averageConsumption %}
                                 {{ 'label.performanceUnder'|trans }}
                             {% else %}
                                 {{ 'status.ok'|trans }}
                             {% endif %}
-                        </span>
+                        </small>
+                        {% endif %}
                     </div>
                 </td>
 				<td>
-                    {% set rangeTone = hasBikeFuelBaseline ? (refueling.range > bike.averageRange ? 'ok' : (refueling.range < bike.averageRange ? 'warning' : 'info')) : 'info' %}
                     <div class="workshop-table__stack">
                         <strong>{{ refueling.range|number_format(2) }} km</strong>
-                        <span class="status-pill status-pill--{{ rangeTone }}">
-                            {% if not hasBikeFuelBaseline %}
-                                {{ 'label.notRecorded'|trans }}
-                            {% elseif refueling.range > bike.averageRange %}
+                        {% if hasBikeFuelBaseline %}
+                        <small class="text-muted">
+                            {% if refueling.range > vehicle.averageRange %}
                                 {{ 'label.performanceOver'|trans }}
-                            {% elseif refueling.range < bike.averageRange %}
+                            {% elseif refueling.range < vehicle.averageRange %}
                                 {{ 'label.performanceUnder'|trans }}
                             {% else %}
                                 {{ 'status.ok'|trans }}
                             {% endif %}
-                        </span>
+                        </small>
+                        {% endif %}
                     </div>
                 </td>
 				<td>
@@ -79,7 +84,7 @@
 			</tr>
 			{% else %}
 			<tr class="table-warning">
-				<td colspan="10" align="center">{{ 'label.noneFound.refuelings'|trans }}</td>
+				<td colspan="{{ bike is null ? 11 : 10 }}" align="center">{{ 'label.noneFound.refuelings'|trans }}</td>
 			</tr>
 			{% endfor %}
 		</tbody>

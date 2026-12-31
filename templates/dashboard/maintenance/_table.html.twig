@@ -1,8 +1,12 @@
+{# Without a vehicle the list is about all of them, and each row says which one it belongs to. #}
 <div class="table-responsive-xl {% if scrollable|default(false) %}inventory-panel__table-scroll{% else %}inventory-panel__table-shell{% endif %}">
 	<table class="table table-hover table-bordered workshop-table maintenance-table">
 		<thead class="thead-dark">
 			<tr>
 				<th scope="col">{{ 'label.date'|trans }}</th>
+				{% if bike is null %}
+				<th scope="col">{{ 'label.bike'|trans }}</th>
+				{% endif %}
 				<th scope="col">{{ 'title.workshop'|trans }}</th>
 				<th scope="col">{{ 'label.odometer'|trans }}</th>
 				<th scope="col">{{ 'label.spentTime'|trans }}</th>
@@ -28,6 +32,9 @@
                         {% endif %}
                     </div>
                 </td>
+				{% if bike is null %}
+				<td><a href="{{ path('bike_show', {id: m.bike.id}) }}">{{ m.bike.name }}</a></td>
+				{% endif %}
 				<td>{{ m.workshop.name }}</td>
 				<td>{{ m.odometer|number_format }} km</td>
 				<td>{{ m.spentTime|number_format(1) }} h</td>
@@ -60,6 +67,9 @@
 			<tr class="collapse maintenance-{{ midx }} workshop-table__subrow"
 				id="task-{{ midx }}-{{ loop.index0 }}">
 				<td></td>
+				{% if bike is null %}
+				<td></td>
+				{% endif %}
 				<td></td>
 				<td></td>
 				<td></td>
@@ -76,7 +86,7 @@
 			{% endfor %}
 			{% else %}
 			<tr class="table-warning">
-				<td colspan="8" align="center">{{ 'label.noneFound.maintenances'|trans }}</td>
+				<td colspan="{{ bike is null ? 9 : 8 }}" align="center">{{ 'label.noneFound.maintenances'|trans }}</td>
 			</tr>
 			{% endfor %}
 		</tbody>

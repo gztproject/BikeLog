@@ -58,7 +58,6 @@ label:
   update:
     bike: Update vehicle
     refueling: Update refuelling
-  workshopProfile: Workshop profile
   workshopActions: Workshop actions
   workshopCount: Workshops shown
   workshopOverview: Workshop overview
@@ -132,7 +131,6 @@ label:
     workshops: workshops
   workshop:
     workshop: Workshop
-    mine: Mine
     owner: Owner
     clients: Clients
     totalWorkTime: Total work time
@@ -363,19 +361,16 @@ body:
   dashboard:
     summary: Your vehicles, what they need next, and what you logged last.
     inventory: Mileage, fuel and service figures for each vehicle.
-    sidebar: Add another vehicle to follow its fuel, service and reminders.
     due: Service tasks and reminders that are overdue or due soon, on all your vehicles.
     nothingDue: Nothing is due. Everything you follow is on schedule.
     nothingFollowed: Nothing is being followed yet. Give a vehicle a model with a service plan, or add a reminder.
   bikeIndex:
     summary: All your vehicles with their mileage, fuel and service figures.
     inventory: Open a vehicle, or log a refuelling or a service on it.
-    sidebar: Add a vehicle or log the next refuelling.
     empty: Add your first vehicle to start logging.
   workshopIndex:
     summary: Workshops you belong to, with ownership and logged service time at a glance.
     inventory: Open a workshop to review clients, vehicles, and maintenance history recorded there.
-    sidebar: Return to the dashboard or open a workshop from the list to continue shop-floor work.
   workshopShow:
     ownerSummary: Client vehicles and maintenance logged against this workshop, with total time spent.
     ownerSidebar: Review ownership, client count, and accumulated work time for this workshop.
@@ -539,10 +534,17 @@ status:
 
   
 menu:
+  main: Main menu
   home: Home
-  admin: Administrator
-  user: User
-  logout: Logout
+  log: History
+  add: Add
+  account: My account
+  settings: Settings
+  language: Language
+  overview: Overview
+  admin: Administration
+  user: My details
+  logout: Sign out
   users: Users
   bikes: Vehicles
   workshops: Workshops

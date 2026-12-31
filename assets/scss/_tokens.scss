@@ -1,0 +1,95 @@
+// The look of the app in one place: font, colours, sizes. Everything else refers to these.
+
+// The font comes with the app. The -ext files hold č, š and ž.
+@import '~@fontsource/barlow/latin-400.css';
+@import '~@fontsource/barlow/latin-500.css';
+@import '~@fontsource/barlow/latin-600.css';
+@import '~@fontsource/barlow/latin-700.css';
+@import '~@fontsource/barlow/latin-ext-400.css';
+@import '~@fontsource/barlow/latin-ext-500.css';
+@import '~@fontsource/barlow/latin-ext-600.css';
+@import '~@fontsource/barlow/latin-ext-700.css';
+@import '~@fontsource/barlow-semi-condensed/latin-600.css';
+@import '~@fontsource/barlow-semi-condensed/latin-ext-600.css';
+
+// What Bootstrap builds its own styles from.
+$font-family-sans-serif: Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-size-base: 1.0625rem;
+$line-height-base: 1.4;
+$headings-font-weight: 700;
+$headings-line-height: 1.15;
+$h2-font-size: 1.3125rem;
+$h3-font-size: 1.1875rem;
+$h4-font-size: $font-size-base;
+$h5-font-size: $font-size-base;
+$h6-font-size: $font-size-base;
+$label-margin-bottom: 0.25rem;
+$border-radius: 0.5rem;
+$border-radius-lg: 0.5rem;
+$border-radius-sm: 0.375rem;
+$btn-font-weight: 600;
+
+:root {
+    color-scheme: light;
+
+    --theme-ground: #ffffff;
+    --theme-tint: #f4f3f6;
+    --theme-text: #1d1b22;
+    --theme-soft: #5a5663;
+    --theme-rule: #d8d6de;
+    --theme-edge: #878391;
+    --theme-strong: #1d1b22;
+    --theme-strong-hover: #3a3743;
+    --theme-on-strong: #ffffff;
+    --theme-success: #0b6e4f;
+    --theme-danger: #b30d27;
+    --theme-danger-ground: #fdf0f2;
+    --theme-danger-fill: #c20f2b;
+    --theme-danger-fill-hover: #9c0b22;
+    --theme-on-danger: #ffffff;
+
+    // Plates look the same in both themes, as signs do.
+    --theme-soon: #ffcc00;
+    --theme-on-soon: #1d1b22;
+    --theme-over: #ffffff;
+    --theme-over-edge: #c20f2b;
+    --theme-on-over: #b30d27;
+
+    --text-small: 0.9375rem;
+    --text-base: 1.0625rem;
+    --text-large: 1.3125rem;
+    --text-title: 1.8125rem;
+    --font-plate: 'Barlow Semi Condensed', #{$font-family-sans-serif};
+
+    --space: 1rem;
+    --space-l: 1.75rem;
+
+    --radius: 0.5625rem;
+    --radius-small: 0.3125rem;
+    --line: 1.5px;
+
+    --frame-width: 78rem;
+    --nav-height: 4.25rem;
+
+    @media (min-width: 768px) {
+        --text-title: 2.25rem;
+    }
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --theme-ground: #18171b;
+    --theme-tint: #232127;
+    --theme-text: #f3f2f5;
+    --theme-soft: #b6b2be;
+    --theme-rule: #3f3c46;
+    --theme-edge: #827d8e;
+    --theme-strong: #f3f2f5;
+    --theme-strong-hover: #cfccd6;
+    --theme-on-strong: #1d1b22;
+    --theme-success: #3ecf8e;
+    --theme-danger: #ff9b8f;
+    --theme-danger-ground: #34191e;
+    --theme-over-edge: #e04257;
+}

@@ -15,14 +15,8 @@
 <section class="page-shell dashboard-page dashboard-page--workshops">
     <div class="dashboard-page__header">
         <div>
-            <span class="dashboard-page__eyebrow">{{ 'label.workshopProfile'|trans }}</span>
             <h1 class="page-shell__title">{{ 'title.workshops'|trans }}</h1>
             <p class="dashboard-page__intro">{{ 'body.workshopIndex.summary'|trans }}</p>
-        </div>
-        <div class="dashboard-page__header-actions">
-            <a href="{{ path('dashboard_index') }}" class="btn btn-outline-secondary">
-                <i class="fa fa-tachometer-alt" aria-hidden="true"></i> {{ 'menu.home'|trans }}
-            </a>
         </div>
     </div>
 
@@ -67,16 +61,4 @@
         {{ knp_pagination_render(workshops) }}
     </div>
 </section>
-{% endblock %}
-
-{% block sidebar %}
-    {{ parent() }}
-
-    <section class="sidebar-card">
-        <h2 class="sidebar-card__title">{{ 'label.workshopActions'|trans }}</h2>
-        <p class="sidebar-card__text">{{ 'body.workshopIndex.sidebar'|trans }}</p>
-        <a href="{{ path('dashboard_index') }}" class="btn btn-outline-secondary btn-block">
-            <i class="fa fa-tachometer-alt" aria-hidden="true"></i> {{ 'menu.home'|trans }}
-        </a>
-    </section>
 {% endblock %}

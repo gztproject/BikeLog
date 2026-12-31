@@ -794,6 +794,16 @@
   resolved "https://registry.npmjs.org/@discoveryjs/json-ext/-/json-ext-0.6.3.tgz"
   integrity sha512-4B4OijXeVNOPZlYA2oEwWOTkzyltLao+xbotHQeqN++Rv27Y6s818+n2Qkp8q+Fxhn0t/5lA5X1Mxktud8eayQ==
 
+"@fontsource/barlow-semi-condensed@^6.0.2":
+  version "6.0.2"
+  resolved "https://registry.npmjs.org/@fontsource/barlow-semi-condensed/-/barlow-semi-condensed-6.0.2.tgz"
+  integrity sha512-6nLtkeLUsd61ZJmUHPYlwrBbPi21yDheq0YksgQG7n1afi63d+gg3mwtWfccRrZLown8/r3dkuKIciMftnxMdA==
+
+"@fontsource/barlow@^6.0.2":
+  version "6.0.2"
+  resolved "https://registry.npmjs.org/@fontsource/barlow/-/barlow-6.0.2.tgz"
+  integrity sha512-nHV8hCo9bT3QlJ6Ds6bC1jmGmfBpj12T3zqDV/4wY/ZERx/KsIjndzZtlBUSqEUuLHGyu7GkvqHOH1ypLS08tQ==
+
 "@fortawesome/fontawesome-free@^6.7.2":
   version "6.7.2"
   resolved "https://registry.npmjs.org/@fortawesome/fontawesome-free/-/fontawesome-free-6.7.2.tgz"

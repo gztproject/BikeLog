@@ -9,13 +9,17 @@
 
 {% block main %}
 <section class="page-shell">
+    {{ include('dashboard/_log_tabs.html.twig', {current: 'maintenance_index', bike: bike ?? null}, with_context = false) }}
+
     <div class="dashboard-page__header">
         <div>
             {% if bike %}
                 <span class="dashboard-page__eyebrow">{% if bike.manufacturerName %}{{ bike.manufacturerName }} · {% endif %}{{ bike.year }}</span>
             {% endif %}
             <h1 class="page-shell__title">{{ 'title.maintenance'|trans }}</h1>
-            <p class="dashboard-page__intro">{{ 'body.bikeShow.maintenance'|trans }}</p>
+            {% if bike %}
+                <p class="dashboard-page__intro">{{ 'body.bikeShow.maintenance'|trans }}</p>
+            {% endif %}
         </div>
         <div class="dashboard-page__header-actions">
             <a

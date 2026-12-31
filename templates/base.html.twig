@@ -6,7 +6,7 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 <html lang="{{ app.request.locale }}">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <title>{% block title %}GZT Bike Log{% endblock %}</title>
 <script>
@@ -43,190 +43,117 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
 </head>
 
-<body id="{% block body_id %}{% endblock %}">
+<body id="{% block body_id %}{% endblock %}"{% if app.user %} class="has-nav"{% endif %}>
 
 	{% block header %}
-	<header class="{{ app.environment }}">
-		<nav
-			class="navbar navbar-expand-md fixed-top navbar-dark bg-primary {{ app.environment }}"
-			role="navigation">
-			<div class="container-fluid">
-				<div class="navbar-header">
-					<a href="{{ path('dashboard_index') }}" class="navbar-brand">{{ 'title.homepage'|trans }}</a>
-					<button class="navbar-toggler" type="button" data-toggle="collapse"
-						data-target="#navbarResponsive" aria-controls="navbarResponsive"
-						aria-expanded="false" aria-label="Toggle navigation">
-						<span class="navbar-toggler-icon"></span>
-					</button>
-				</div>
-				<div class="navbar-collapse collapse" id="navbarResponsive">
-					<ul class="navbar-nav">
+	{% set route = app.request.attributes.get('_route')|default('') %}
+	<header class="app-bar {{ app.environment }}">
+		<a href="{{ path('dashboard_index') }}" class="app-bar__brand">{{ 'title.homepage'|trans }}</a>
 
-						{% if app.user %}
-						<li class="nav-item active"><a class="nav-link"
-							href="{{ path('dashboard_index') }}"> <i class="fa fa-home"
-								aria-hidden="true"></i> {{ 'menu.home'|trans }}</a></li>
-						{% if bikesDropDown.getList is not empty %}
-						<li class="nav-item dropdown"><a
-							class="nav-link dropdown-toggle" data-toggle="dropdown"
-							href="{{ path('dashboard_index') }}"> <i class="fa fa-motorcycle"
-								aria-hidden="true"></i> {{ 'menu.bikes'|trans }}
-						</a>
-							<div class="dropdown-menu" aria-labelledby="admin">
-								{% for bike in bikesDropDown.getList %}
-								<a class="dropdown-item"
-									href={{ path('bike_show', { 'id': bike.id } )}}>{{ bike.name }}</a>
-								{% endfor %}
-							</div></li>
-						{% endif %}
-						{% if bikesDropDown.getList is not empty %}
-						<li class="nav-item"><a class="nav-link"
-							href="{{ path('reminder_index') }}"> <i class="fa fa-bell"
-								aria-hidden="true"></i> {{ 'menu.reminders'|trans }}</a></li>
-						{% endif %}
-						{% if workshopsDropDown.getList is not empty or workshopsDropDown.getMyList is not empty%}
-						<li class="nav-item dropdown"><a
-							class="nav-link dropdown-toggle" data-toggle="dropdown"
-							href="{{ path('dashboard_index') }}"> <i class="fa fa-wrench"
-								aria-hidden="true"></i> {{ 'menu.workshops'|trans }}
-						</a>
-							<div class="dropdown-menu" aria-labelledby="workshops">
-								{% if workshopsDropDown.getMyList is not empty%}
-								<a class="dropdown-item disabled"><b>{{ 'label.workshop.mine'|trans }}</b></a>
-								{% for workshop in workshopsDropDown.getMyList %}
-								<a class="dropdown-item"
-									href={{ path('workshop_show', { 'id': workshop.id } )}}><b>{{ workshop.name }}</b></a>
-								{% endfor %}
-								<div class="dropdown-divider"></div>
-								{% endif %}
-								{% for workshop in workshopsDropDown.getList %}
-								<a class="dropdown-item"
-									href={{ path('workshop_show', { 'id': workshop.id } )}}>{{ workshop.name }}</a>
-								{% endfor %}
-
-							</div></li>
-						{% endif %}
-
-						{% endif %}
-						{% block header_navigation_links %}
-
-						{% if is_granted('ROLE_ADMIN') %}
-						<li class="nav-item dropdown"><a
-							class="nav-link dropdown-toggle" data-toggle="dropdown"
-							href="{{ path('admin_index') }}"> <i class="fa fa-id-badge"
-								aria-hidden="true"></i> {{ 'menu.admin'|trans }}
-						</a>
-							<div class="dropdown-menu" aria-labelledby="admin">
-								<a class="dropdown-item" href="{{ path('admin_index') }}">{{ 'menu.admin'|trans }}</a>
-								<a class="dropdown-item js-update-badge" href="{{ path('admin_update') }}" data-status-url="{{ path('admin_update_status') }}">
-									{{ 'menu.updater'|trans }}
-									<span class="update-nav-badge js-update-badge-dot" hidden></span>
-								</a>
-								<div class="dropdown-divider"></div>
-								<a class="dropdown-item" href="{{ path('admin_catalogue') }}">{{ 'menu.catalogue'|trans }}</a>
-								<a class="dropdown-item" href="{{ path('admin_service_plans') }}">{{ 'menu.servicePlans'|trans }}</a>
-								<div class="dropdown-divider"></div>
-								<a class="dropdown-item" href="{{ path('admin_user_index') }}">{{ 'menu.users'|trans }}</a>
-							</div></li>
-						{% endif %}
-						{% endblock %}
-					</ul>
-					<ul class="navbar-nav navbar-right">
-						<li class="nav-item theme-nav-item">
-							<div class="theme-switch" data-theme-switcher role="group" aria-label="{{ 'label.theme'|trans }}">
-								<button type="button" class="theme-switch__button" data-theme-mode="light" title="{{ 'label.themeLight'|trans }}" aria-label="{{ 'label.themeLight'|trans }}">
-									<i class="fa fa-sun" aria-hidden="true"></i>
-									<span class="theme-switch__label">{{ 'label.themeLight'|trans }}</span>
-								</button>
-								<button type="button" class="theme-switch__button" data-theme-mode="system" title="{{ 'label.themeSystem'|trans }}" aria-label="{{ 'label.themeSystem'|trans }}">
-									<i class="fa fa-desktop" aria-hidden="true"></i>
-									<span class="theme-switch__label">{{ 'label.themeSystem'|trans }}</span>
-								</button>
-								<button type="button" class="theme-switch__button" data-theme-mode="dark" title="{{ 'label.themeDark'|trans }}" aria-label="{{ 'label.themeDark'|trans }}">
-									<i class="fa fa-moon" aria-hidden="true"></i>
-									<span class="theme-switch__label">{{ 'label.themeDark'|trans }}</span>
-								</button>
-							</div>
-						</li>
-						{% if app.user %}
-						<li class="nav-item dropdown"><a
-							class="nav-link dropdown-toggle" data-toggle="dropdown"
-							href="{{ path('user_show', {'id': app.user.id}) }}"> <i
-								class="fa fa-user" aria-hidden="true"></i> {{ app.user.fullname }}
-						</a>
-							<ul class="dropdown-menu" aria-labelledby="user">
-								<li><a class="dropdown-item"
-									href="{{ path('user_show', {'id': app.user.id}) }}"> <i
-										class="fa fa-edit" aria-hidden="true"></i> {{ 'menu.user'|trans }}
-								</a></li>
-								<li><a class="dropdown-item"
-									href="{{ path('user_notifications') }}"> <i
-										class="fa fa-envelope" aria-hidden="true"></i> {{ 'menu.notifications'|trans }}
-								</a></li>
-								<li class="divider"></li>
-								<li><a class="dropdown-item"
-									href="{{ path('app_logout') }}"> <i
-										class="fa fa-sign-out-alt" aria-hidden="true"></i> {{ 'menu.logout'|trans }}
-								</a></li>
-							</ul></li>
-
-
-						<li class="nav-item dropdown"><a href="#"
-							class="nav-link dropdown-toggle" data-toggle="dropdown"
-							aria-expanded="false" id="locales"> <i class="fa fa-globe"
-								aria-hidden="true"></i> {{ app.request.locale }}
-						</a>
-							<div class="dropdown-menu" aria-labelledby="locales">
-								{% for locale in localesDropDown|split('|') %}
-								<a class="dropdown-item" {% if app.request.locale == locale %}
-									aria-checked="true" {% else %} aria-checked="false" {% endif %}
-									href="{{ path(app.request.get('_route', 'dashboard_index'), app.request.get('_route_params', [])|merge({_locale: locale})) }}">{{ locale|locale_name|capitalize }}</a>
-								{% endfor %}
-							</div></li>
-						{% endif %}
-					</ul>
-				</div>
-			</div>
+		{% if app.user %}
+		<nav class="app-nav" aria-label="{{ 'menu.main'|trans }}">
+			{% for place in [
+				{icon: 'home', text: 'menu.home', to: 'dashboard_index', here: route == 'dashboard_index'},
+				{icon: 'vehicle', text: 'menu.bikes', to: 'bike_index', here: route starts with 'bike_'},
+				{icon: 'book', text: 'menu.log', to: 'refueling_index', here: route starts with 'refueling_' or route starts with 'maintenance_'},
+				{icon: 'bell', text: 'menu.reminders', to: 'reminder_index', here: route starts with 'reminder_'},
+			] %}
+			<a class="app-nav__link" href="{{ path(place.to) }}"{% if place.here %} aria-current="page"{% endif %}>
+				{{ include('common/_icon.html.twig', {name: place.icon}, with_context = false) }}
+				{{ place.text|trans }}
+			</a>
+			{% endfor %}
+			<a class="app-nav__add btn btn-primary" href="{{ path('refueling_new') }}">
+				{{ include('common/_icon.html.twig', {name: 'plus', size: 26}, with_context = false) }}
+				<span class="app-nav__add-short">{{ 'menu.add'|trans }}</span>
+				<span class="app-nav__add-long">{{ 'action.add.refueling'|trans }}</span>
+			</a>
 		</nav>
+		{% endif %}
+
+		<div class="account-menu dropdown">
+			<button type="button" class="account-menu__toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ (app.user ? 'menu.account' : 'menu.settings')|trans }}">
+				{{ include('common/_icon.html.twig', {name: 'user', size: 26}, with_context = false) }}
+			</button>
+			<div class="account-menu__list dropdown-menu dropdown-menu-right">
+				{% if app.user %}
+				<p class="account-menu__heading account-menu__name">{{ app.user.fullname }}</p>
+				<a class="dropdown-item" href="{{ path('user_show', {id: app.user.id}) }}">{{ 'menu.user'|trans }}</a>
+				<a class="dropdown-item" href="{{ path('user_notifications') }}">{{ 'menu.notifications'|trans }}</a>
+
+				{# The workshops of the user first, then the ones the user brings vehicles to. #}
+				{% set ownWorkshops = workshopsDropDown.getMyList %}
+				{% set otherWorkshops = workshopsDropDown.getList|filter(workshop => not ownWorkshops.contains(workshop)) %}
+				{% if ownWorkshops is not empty or otherWorkshops is not empty %}
+				<div class="dropdown-divider"></div>
+				<p class="account-menu__heading">{{ 'menu.workshops'|trans }}</p>
+				{% for workshop in ownWorkshops %}
+				<a class="dropdown-item" href="{{ path('workshop_show', {id: workshop.id}) }}">{{ workshop.name }}</a>
+				{% endfor %}
+				{% for workshop in otherWorkshops %}
+				<a class="dropdown-item" href="{{ path('workshop_show', {id: workshop.id}) }}">{{ workshop.name }}</a>
+				{% endfor %}
+				{% endif %}
+
+				{% if is_granted('ROLE_ADMIN') %}
+				<div class="dropdown-divider"></div>
+				<p class="account-menu__heading">{{ 'menu.admin'|trans }}</p>
+				<a class="dropdown-item" href="{{ path('admin_index') }}">{{ 'menu.overview'|trans }}</a>
+				<a class="dropdown-item" href="{{ path('admin_catalogue') }}">{{ 'menu.catalogue'|trans }}</a>
+				<a class="dropdown-item" href="{{ path('admin_service_plans') }}">{{ 'menu.servicePlans'|trans }}</a>
+				<a class="dropdown-item" href="{{ path('admin_user_index') }}">{{ 'menu.users'|trans }}</a>
+				<a class="dropdown-item js-update-badge" href="{{ path('admin_update') }}" data-status-url="{{ path('admin_update_status') }}">
+					{{ 'menu.updater'|trans }}
+					<span class="update-nav-badge js-update-badge-dot" hidden></span>
+				</a>
+				{% endif %}
+				<div class="dropdown-divider"></div>
+				{% endif %}
+
+				<p class="account-menu__heading">{{ 'label.theme'|trans }}</p>
+				<div class="account-menu__choice">
+					<div class="segmented" data-theme-switcher role="group" aria-label="{{ 'label.theme'|trans }}">
+						<button type="button" class="segmented__item" data-theme-mode="light">{{ 'label.themeLight'|trans }}</button>
+						<button type="button" class="segmented__item" data-theme-mode="system">{{ 'label.themeSystem'|trans }}</button>
+						<button type="button" class="segmented__item" data-theme-mode="dark">{{ 'label.themeDark'|trans }}</button>
+					</div>
+				</div>
+
+				{% if app.user %}
+				<p class="account-menu__heading">{{ 'menu.language'|trans }}</p>
+				<div class="account-menu__choice">
+					<div class="segmented">
+						{% for locale in localesDropDown|split('|') %}
+						<a class="segmented__item" lang="{{ locale }}"{% if app.request.locale == locale %} aria-current="true"{% endif %}
+							href="{{ path(route ?: 'dashboard_index', app.request.attributes.get('_route_params', {})|merge({_locale: locale})) }}">{{ locale|locale_name(locale)|capitalize }}</a>
+						{% endfor %}
+					</div>
+				</div>
+				<div class="dropdown-divider"></div>
+				<a class="dropdown-item" href="{{ path('app_logout') }}">{{ 'menu.logout'|trans }}</a>
+				{% endif %}
+			</div>
+		</div>
 	</header>
 	{% endblock %}
 
-
-	<div id="main_container" class="container-fluid">
+	<div id="main_container">
 		{% block body %}
-		<div class="row">
-			<div id="main" class="col-sm-10">
-				{{ include('default/_flash_messages.html.twig') }}
-				{% block main %}
+		<main id="main">
+			{{ include('default/_flash_messages.html.twig') }}
+			{% block main %}{% endblock %}
+		</main>
 
-				{% endblock %}
-			</div>
-
-			<div id="sidebar" class="col-sm-2">
-				{% block sidebar %}
-
-				{% endblock %}
-			</div>
-		</div>
+		{% set sidebar %}{% block sidebar %}{% endblock %}{% endset %}
+		{% if sidebar|trim %}
+		<aside id="sidebar">{{ sidebar }}</aside>
+		{% endif %}
 		{% endblock %}
-
 	</div>
 
 	{% block footer %}
-	<footer class="page-footer font-small stylish-color-dark pt-4">
-		<div class="container">
-			<div class="row">
-				<div id="footer-copyright" class="col-sm-6">
-					<p>
-					    {{ app_version }}
-						<span class="mdi mdi-open-source-initiative"></span> 2020 -
-						{{ 'now'|date('Y') }}
-						GZT Project
-					</p>
-				</div>
-				<div id="footer-resources" class="col-sm-6"></div>
-			</div>
-		</div>
+	<footer class="page-footer">
+		<p>BikeLog {{ app_version }}, 2020–{{ 'now'|date('Y') }} GZT Project</p>
 	</footer>
 	{% endblock %}
 

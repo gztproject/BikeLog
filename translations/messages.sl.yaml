@@ -58,7 +58,6 @@ label:
   update:
     bike: Posodobi vozilo
     refueling: Posodobi točenje
-  workshopProfile: Profil delavnice
   workshopActions: Dejanja delavnice
   workshopCount: Prikazane delavnice
   workshopOverview: Pregled delavnic
@@ -144,7 +143,6 @@ label:
   save_and_create_new: Shrani in ustvari novo
   workshop:
     workshop: Delavnica
-    mine: Moje 
     owner: Lastnik
     clients: Stranke
     totalWorkTime: Skupen čas dela
@@ -363,19 +361,16 @@ body:
   dashboard:
     summary: Vaša vozila, kaj potrebujejo in kaj ste nazadnje vnesli.
     inventory: Kilometri, gorivo in servisi za vsako vozilo.
-    sidebar: Dodajte še eno vozilo in spremljajte njegovo gorivo, servise in opomnike.
     due: Servisna opravila in opomniki, ki so zamujeni ali kmalu na vrsti, za vsa vaša vozila.
     nothingDue: Nič ni na vrsti. Vse, kar spremljate, je v roku.
     nothingFollowed: Zaenkrat se ne spremlja nič. Vozilu določite model s servisnim planom ali dodajte opomnik.
   bikeIndex:
     summary: Vsa vaša vozila s kilometri, gorivom in servisi.
     inventory: Odprite vozilo ali zanj vnesite točenje oziroma servis.
-    sidebar: Dodajte vozilo ali vnesite naslednje točenje.
     empty: Za začetek dodajte svoje prvo vozilo.
   workshopIndex:
     summary: Delavnice, v katerih sodelujete, z lastništvom in zabeleženim delovnim časom na prvi pogled.
     inventory: Odprite delavnico za pregled strank, vozil in servisne zgodovine.
-    sidebar: Vrnite se na nadzorno ploščo ali odprite delavnico s seznama za nadaljnje delo.
   workshopShow:
     ownerSummary: Vozila strank in servisi, zabeleženi v tej delavnici, s skupnim porabljenim časom.
     ownerSidebar: Preglejte lastništvo, število strank in skupni delovni čas te delavnice.
@@ -537,9 +532,16 @@ status:
   overdue: Zapadlo
 
 menu:
+  main: Glavni meni
   home: Domov
-  admin: Administrator
-  user: Uporabnik
+  log: Dnevnik
+  add: Vnesi
+  account: Moj račun
+  settings: Nastavitve
+  language: Jezik
+  overview: Pregled
+  admin: Administracija
+  user: Moji podatki
   logout: Odjava
   users: Uporabniki
   bikes: Vozila

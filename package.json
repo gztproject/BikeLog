@@ -23,6 +23,8 @@
         "build": "encore production --progress"
     },
     "dependencies": {
+        "@fontsource/barlow": "^6.0.2",
+        "@fontsource/barlow-semi-condensed": "^6.0.2",
         "@mdi/font": "^7.4.47",
         "eonasdan-bootstrap-datetimepicker": "^4.17.49",
         "jquery": "^3.7.1",
