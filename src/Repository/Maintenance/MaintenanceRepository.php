@@ -5,6 +5,7 @@ namespace App\Repository\Maintenance;
 use App\Entity\Maintenance\Maintenance;
 use App\Entity\User\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -39,15 +40,15 @@ class MaintenanceRepository extends ServiceEntityRepository
         if($from)
         {
             $qb
-            ->andwhere('t.datetime >= :from')
-            ->setParameter('from', date('Y-m-d G:i:s', $from));
+            ->andWhere('t.date >= :from')
+            ->setParameter('from', $this->filterDay($from, 12), Types::DATE_IMMUTABLE);
         }
         
         if($to)
         {
             $qb
-            ->andWhere('t.datetime <= :to')
-            ->setParameter('to', date('Y-m-d G:i:s', $to));
+            ->andWhere('t.date <= :to')
+            ->setParameter('to', $this->filterDay($to, -12), Types::DATE_IMMUTABLE);
         }
         
         if($bikeId)
@@ -56,10 +57,21 @@ class MaintenanceRepository extends ServiceEntityRepository
             $qb->andWhere('t.bike = :bikeid')
             ->setParameter('bikeid', $bikeId);
         }
-        $qb->orderBy('t.datetime', $order);
-        $qb->orderBy('t.odometer', $order);
+        $qb->orderBy('t.date', $order);
+        $qb->addOrderBy('t.odometer', $order);
         
         return $qb;
+    }
+
+    /**
+     * Maintenance stores a calendar date, while the filter sends the start or the
+     * end of the picked day in the browser's timezone as a Unix timestamp. Shifting
+     * it to that day's noon gives the same calendar day in UTC, so the result does
+     * not depend on the server's timezone.
+     */
+    private function filterDay($timestamp, int $hoursToNoon): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable('@'.((int) $timestamp + $hoursToNoon * 3600));
     }
 
     // /**

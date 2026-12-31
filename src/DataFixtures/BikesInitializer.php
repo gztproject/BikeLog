@@ -61,7 +61,8 @@ class BikesInitializer implements IEntityInitializer {
 			$cbc->vin = $row ["vin"] ?? "";
 			$cbc->year = $row ["year"] ?? 2000;
 			$cbc->pictureFilename = $row ["picture"];
-			$cbc->fuelTanksize = $row ["fuelTankSize"];
+			$tankSize = trim ( ( string ) ($row ["fuelTankSize"] ?? "") );
+			$cbc->fuelTanksize = $tankSize === "" ? null : ( float ) str_replace ( ",", ".", $tankSize );
 
 			$bike = $owner->createBike ( $cbc );
 

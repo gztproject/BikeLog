@@ -308,7 +308,6 @@ user:
 menu:
   home: Domov
   admin: Administrator
-  POC: POC
   user: Uporabnik
   logout: Odjava
   users: Uporabniki

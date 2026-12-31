@@ -11,6 +11,7 @@ use App\Entity\Part\CreatePartCommand;
 use App\Entity\Part\Part;
 use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Entity\ServiceInterval\CreateServiceIntervalCommand;
+use App\Entity\ServiceInterval\ServiceInterval;
 use App\Entity\Task\CreateTaskCommand;
 use App\Entity\Task\Task;
 use App\Entity\User\User;
@@ -56,6 +57,75 @@ class BikeStatisticsTest extends TestCase
             (new \DateTimeImmutable('today'))->diff($alerts[0]['dueDate'])->format('%r%a'),
             (string) $alerts[0]['remainingDays']
         );
+    }
+
+    /**
+     * @dataProvider dueSoonWindows
+     */
+    public function testDueSoonWindowNeverSwallowsAShortInterval(int $interval, int $intervalType, string $windowKey, int $expectedWindow): void
+    {
+        $bike = $this->createBike();
+        $this->attachServiceInterval($bike, $this->createTask('Task', 'Task'), $interval, $intervalType);
+
+        $status = $bike->getServiceIntervalStatuses()[0];
+
+        self::assertSame($expectedWindow, $status[$windowKey]);
+    }
+
+    /**
+     * @return array<string, array{int, int, string, int}>
+     */
+    public function dueSoonWindows(): array
+    {
+        return [
+            'chain lube every 300 km' => [300, ServiceInterval::RELATIVE_DISTANCE, 'warningDistance', 30],
+            'every 4,000 km' => [4000, ServiceInterval::RELATIVE_DISTANCE, 'warningDistance', 400],
+            'every 6,000 km is capped at 500 km' => [6000, ServiceInterval::RELATIVE_DISTANCE, 'warningDistance', 500],
+            'absolute distance of 300 km' => [300, ServiceInterval::ABSOLUTE_DISTANCE, 'warningDistance', 30],
+            'every 5 days' => [5, ServiceInterval::DAYS, 'warningDays', 1],
+            'every 30 days' => [30, ServiceInterval::DAYS, 'warningDays', 3],
+            'every 180 days is capped at a week' => [180, ServiceInterval::DAYS, 'warningDays', 7],
+            'every 6 months' => [6, ServiceInterval::MONTHS, 'warningDays', 14],
+            'every year' => [1, ServiceInterval::YEARS, 'warningDays', 30],
+        ];
+    }
+
+    public function testShortDistanceIntervalIsNotDueRightAfterItsService(): void
+    {
+        $chainLube = $this->createTask('Chain lube', 'Lubricate chain');
+        $inspection = $this->createTask('Inspection', 'General inspection');
+        $bike = $this->createBike();
+        $this->attachServiceInterval($bike, $chainLube, 300, ServiceInterval::RELATIVE_DISTANCE);
+
+        $this->addMaintenance($bike, '2025-03-01', 10000, [[$chainLube, 0.0]]);
+        self::assertSame('ok', $bike->getServiceIntervalStatuses()[0]['status'], '300 km left');
+        self::assertSame([], $bike->getServiceAlerts());
+
+        $this->addMaintenance($bike, '2025-03-10', 10269, [[$inspection, 0.0]]);
+        self::assertSame('ok', $bike->getServiceIntervalStatuses()[0]['status'], '31 km left');
+
+        $this->addMaintenance($bike, '2025-03-11', 10270, [[$inspection, 0.0]]);
+        self::assertSame('warning', $bike->getServiceIntervalStatuses()[0]['status'], '30 km left');
+
+        $this->addMaintenance($bike, '2025-03-12', 10301, [[$inspection, 0.0]]);
+        self::assertSame('overdue', $bike->getServiceIntervalStatuses()[0]['status'], '1 km over');
+    }
+
+    public function testDecimalTankSizeIsKeptAndAnEmptyOneFallsBackToTheModel(): void
+    {
+        $bike = $this->createBike();
+        $tankSize = new \ReflectionProperty(Bike::class, 'fuelTankSize');
+        $tankSize->setAccessible(true);
+
+        // Decimal columns are hydrated as strings.
+        $tankSize->setValue($bike, '12.50');
+        self::assertSame(12.5, $bike->getFuelTankSize());
+
+        $tankSize->setValue($bike, '0.00');
+        self::assertSame(14.0, $bike->getFuelTankSize());
+
+        $tankSize->setValue($bike, null);
+        self::assertSame(14.0, $bike->getFuelTankSize());
     }
 
     public function testPartStatisticsGroupServiceHistoryAndPerformanceAgainstIntervals(): void

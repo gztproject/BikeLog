@@ -73,7 +73,7 @@ class Model extends AggregateBase implements iHasServiceIntervals {
 	
 	/**
 	 *
-	 * @ORM\Column(type="integer")
+	 * @ORM\Column(type="decimal", precision=5, scale=2)
 	 */
 	private $fuelTankSize;
 	
@@ -254,7 +254,7 @@ class Model extends AggregateBase implements iHasServiceIntervals {
 	 * @return float
 	 */
 	public function getFuelTankSize(): float{
-		return $this->fuelTankSize;
+		return (float) $this->fuelTankSize;
 	}
 	
 	/**

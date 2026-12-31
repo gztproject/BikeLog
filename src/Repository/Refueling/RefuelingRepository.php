@@ -60,7 +60,7 @@ class RefuelingRepository extends ServiceEntityRepository
     		->setParameter('bikeid', $bikeId);
     	}
     	$qb->orderBy('t.datetime', $order);
-    	$qb->orderBy('t.odometer', $order);
+    	$qb->addOrderBy('t.odometer', $order);
     	
     	return $qb;
     }

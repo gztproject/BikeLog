@@ -296,7 +296,6 @@ status:
 menu:
   home: Home
   admin: Administrator
-  POC: POC
   user: User
   logout: Logout
   users: Users

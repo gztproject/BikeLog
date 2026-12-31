@@ -66,7 +66,7 @@ class ModelsInitializer implements IEntityInitializer {
 			$cmc->yearFrom = $row ["yearFrom"];
 			$cmc->yearTo = $row ["yearTo"];
 			$this->logger->debug ( $row ["fuelTankSize"] );
-			$cmc->fuelTankSize = $row ["fuelTankSize"];
+			$cmc->fuelTankSize = ( float ) str_replace ( ",", ".", $row ["fuelTankSize"] );
 
 			if ($row ["imageFile"]) {
 				$path = $this->picturePath . $row ["imageFile"];

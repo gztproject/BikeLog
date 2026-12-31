@@ -142,15 +142,6 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 						</li>
 						{% if app.user %}
 						<li class="nav-item dropdown"><a
-							class="nav-link dropdown-toggle" href="#" data-toggle="dropdown"
-							aria-expanded="false"> <i class="fa fa-flask"
-								aria-hidden="true"></i> {{ 'menu.POC'|trans }}
-						</a>
-							<ul class="dropdown-menu poc" role="menu" aria-labelledby="poc">
-
-
-							</ul></li>
-						<li class="nav-item dropdown"><a
 							class="nav-link dropdown-toggle" data-toggle="dropdown"
 							href="{{ path('user_show', {'id': app.user.id}) }}"> <i
 								class="fa fa-user" aria-hidden="true"></i> {{ app.user.fullname }}

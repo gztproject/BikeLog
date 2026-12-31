@@ -43,6 +43,12 @@ class Bike extends AggregateBase implements iHasServiceIntervals
 
     private const PERFORMANCE_OVER_THRESHOLD = 1.15;
 
+    private const SERVICE_WARNING_FRACTION = 0.1;
+
+    private const SERVICE_WARNING_MAX_DISTANCE = 500;
+
+    private const SERVICE_WARNING_MAX_DAYS = 7;
+
     /**
      *
      * @ORM\ManyToOne(targetEntity="App\Entity\User\User", inversedBy="bikes")
@@ -117,7 +123,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
 
     /**
      *
-     * @ORM\Column(type="integer", nullable=true)
+     * @ORM\Column(type="decimal", precision=5, scale=2, nullable=true)
      */
     private $fuelTankSize;
 
@@ -522,9 +528,10 @@ class Bike extends AggregateBase implements iHasServiceIntervals
      */
     public function getFuelTankSize(): float
     {
-        if ($this->fuelTankSize)
-            return $this->fuelTankSize;
-        return $this->getModel()->getfuelTankSize();
+        // Decimal columns come back as strings, and "0.00" is not an empty string.
+        if ((float) $this->fuelTankSize > 0)
+            return (float) $this->fuelTankSize;
+        return $this->getModel()->getFuelTankSize();
     }
 
     /**
@@ -873,7 +880,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
 
         if (in_array($intervalType, [ServiceInterval::ABSOLUTE_DISTANCE, ServiceInterval::RELATIVE_DISTANCE], true)) {
             $baselineOdometer = $lastServiceOdometer > 0 ? $lastServiceOdometer : $this->getPurchaseOdometer();
-            $warningDistance = 500;
+            $warningDistance = $this->resolveServiceWarningThreshold($intervalType, $serviceInterval->getInterval());
             $dueOdometer = $baselineOdometer + $serviceInterval->getInterval();
             $remainingDistance = $dueOdometer - $this->getOdometer();
 
@@ -897,7 +904,7 @@ class Bike extends AggregateBase implements iHasServiceIntervals
         }
 
         $baselineDate = $lastServiceDate ?? DateTimeImmutable::createFromInterface($this->getPurchaseDate())->setTime(0, 0);
-        $warningDays = $this->resolveServiceWarningThreshold($intervalType);
+        $warningDays = $this->resolveServiceWarningThreshold($intervalType, $serviceInterval->getInterval());
         $dueDate = $this->calculateServiceDueDate($baselineDate, $intervalType, $serviceInterval->getInterval());
         $remainingDays = (int) $referenceDate->diff($dueDate)->format('%r%a');
 
@@ -954,15 +961,23 @@ class Bike extends AggregateBase implements iHasServiceIntervals
     }
 
     /**
+     * How long before the due point a task counts as "due soon", in km for
+     * distance intervals and in days for the others.
+     *
+     * Short intervals get a proportional window: with a fixed 500 km window a
+     * task that repeats every 300 km would never be "ok".
      *
      * @param int $intervalType
+     * @param int $interval
      * @return int
      */
-    private function resolveServiceWarningThreshold(int $intervalType): int
+    private function resolveServiceWarningThreshold(int $intervalType, int $interval): int
     {
+        $proportional = max(1, (int) round($interval * self::SERVICE_WARNING_FRACTION));
+
         return match ($intervalType) {
-            ServiceInterval::ABSOLUTE_DISTANCE, ServiceInterval::RELATIVE_DISTANCE => 500,
-            ServiceInterval::DAYS => 7,
+            ServiceInterval::ABSOLUTE_DISTANCE, ServiceInterval::RELATIVE_DISTANCE => min(self::SERVICE_WARNING_MAX_DISTANCE, $proportional),
+            ServiceInterval::DAYS => min(self::SERVICE_WARNING_MAX_DAYS, $proportional),
             ServiceInterval::MONTHS => 14,
             ServiceInterval::YEARS => 30,
             default => 0,
