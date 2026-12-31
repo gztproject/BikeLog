@@ -86,7 +86,7 @@ abstract class Base
      */
     public function getUpdatedOn(): ?\DateTimeInterface
     {
-    	return $this->createdOn;
+    	return $this->updatedOn;
     }
     
     /**
@@ -95,7 +95,7 @@ abstract class Base
      */
     public function getUpdatedOnString(): ?string
     {
-    	return $this->createdOn->format('j. n. Y');
+    	return $this->updatedOn?->format('j. n. Y');
     }
     
     /**
