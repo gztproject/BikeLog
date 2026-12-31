@@ -141,6 +141,8 @@ label:
   datetime: Date
   bike: Vehicle
   year: Year
+  allYears: All years
+  pages: Pages
   dateFrom: From
   dateTo: To  
   odometer: Odometer
@@ -249,6 +251,10 @@ label:
   userDeleted: Deleted
 
 action:
+  close: Close
+  previousPage: Previous page
+  nextPage: Next page
+  showPeriod: Show
   allWorkshops: All workshops
   allUsers: All users
   refuel: Refuel

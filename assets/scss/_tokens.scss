@@ -23,11 +23,18 @@ $h3-font-size: 1.1875rem;
 $h4-font-size: $font-size-base;
 $h5-font-size: $font-size-base;
 $h6-font-size: $font-size-base;
-$label-margin-bottom: 0.25rem;
 $border-radius: 0.5rem;
 $border-radius-lg: 0.5rem;
 $border-radius-sm: 0.375rem;
 $btn-font-weight: 600;
+$btn-focus-width: 0;
+$link-decoration: none;
+$input-disabled-bg: var(--theme-tint);
+// The colours below take the place of those of Bootstrap, in both themes.
+$theme-colors: ();
+$enable-dark-mode: false;
+$enable-rfs: false;
+$enable-smooth-scroll: false;
 
 :root {
     color-scheme: light;

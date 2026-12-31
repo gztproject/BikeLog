@@ -59,6 +59,52 @@ final class ListFilterTest extends CatalogueWebTestCase
         self::assertCount(1, $page->filter('details.filter-panel[open]'), 'dates in use are not hidden');
     }
 
+    /**
+     * @dataProvider lists
+     */
+    public function testAYearCanBeChosenFromTheOldestEntryOn(string $url): void
+    {
+        $task = $this->addTask('Oil change');
+        $thisYear = (int) date('Y');
+        foreach (['rider' => $thisYear - 2, 'other-rider' => $thisYear - 9] as $owner => $year) {
+            $bike = $this->addBike($owner, null);
+            $this->addRefueling($bike, $year.'-07-01', 20000);
+            $this->addService($bike, $year.'-08-01', 20010, [$task]);
+        }
+        $years = static fn (Crawler $page): array => $page->filter('#dateFieldYear option')->each(static fn (Crawler $year): string => $year->text());
+
+        self::assertSame(['All years', (string) $thisYear], $years($this->browserInEnglish('admin')->request('GET', $url)), 'nothing recorded yet');
+
+        $rider = $this->browserInEnglish('rider');
+        $page = $rider->request('GET', $url.'?year='.($thisYear - 1).'&dateFrom=1735686000');
+        self::assertSame(['All years', (string) $thisYear, (string) ($thisYear - 1), (string) ($thisYear - 2)], $years($page), 'what others recorded does not count');
+        self::assertSame((string) ($thisYear - 1), $page->filter('#dateFieldYear option[selected]')->attr('value'));
+    }
+
+    public function testALongListHasItsPagesUnderneath(): void
+    {
+        $bike = $this->addBike('rider', null);
+        for ($day = 1; $day <= 110; ++$day) {
+            $this->addRefueling($bike, 'today -'.(120 - $day).' days', 20000 + $day * 100);
+        }
+        $rider = $this->browserInEnglish('rider');
+        $url = '/dashboard/refueling?bike='.$bike->getId();
+        $pages = static fn (Crawler $page): array => $page->filter('.pages > *')->each(static fn (Crawler $link): string => $link->attr('aria-label') ?? $link->text());
+
+        $page = $rider->request('GET', $url);
+        self::assertSame(['1', '2', '…', '6', 'Next page'], $pages($page));
+        self::assertSame('1', $page->filter('.pages [aria-current="page"]')->text());
+
+        $page = $rider->click($page->selectLink('6')->link());
+        self::assertSame(['Previous page', '1', '…', '5', '6'], $pages($page));
+        self::assertCount(10, $page->filter('.fuel-log__entry'));
+
+        $page = $rider->click($page->filter('.pages [rel="prev"]')->link());
+        self::assertSame(['Previous page', '1', '…', '4', '5', '6', 'Next page'], $pages($page));
+        parse_str((string) parse_url($rider->getRequest()->getUri(), PHP_URL_QUERY), $query);
+        self::assertSame((string) $bike->getId(), $query['bike'], 'the vehicle stays chosen');
+    }
+
     public static function lists(): iterable
     {
         yield 'refuellings' => ['/dashboard/refueling'];

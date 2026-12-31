@@ -89,7 +89,7 @@
                     </summary>
                     <form method="post" action="{{ path('admin_model_plan_line_add', {id: model.id}) }}" class="fold__body">
                         <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                        <div class="form-group">
+                        <div class="field">
                             <label for="plan-add-task">{{ 'label.task'|trans }}</label>
                             <select id="plan-add-task" name="task" class="form-control" required
                                 data-searchable-select="true"
@@ -114,7 +114,7 @@
                     </summary>
                     <form method="post" action="{{ path('admin_model_plan_fill', {id: model.id}) }}" class="fold__body">
                         <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-                        <div class="form-group">
+                        <div class="field">
                             <label for="plan-fill-source">{{ 'label.planSource'|trans }}</label>
                             <select id="plan-fill-source" name="source" class="form-control" required>
                                 <option value="">{{ 'label.selectPlanSource'|trans }}</option>

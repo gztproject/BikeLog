@@ -1,22 +1,11 @@
-/*
- * Welcome to your app's main JavaScript file!
- *
- * We recommend including the built version of this JavaScript file
- * (and its CSS file) in your base layout (base.html.twig).
- */
+// On every page: the menu of the account, messages that can be closed, the theme, and the fields for a day.
+import 'bootstrap/js/dist/alert';
+import 'bootstrap/js/dist/dropdown';
+import './common/theme';
 
-// Need jQuery? Install it with "yarn add jquery", then uncomment to import it.
-import $ from 'jquery';
+const { setUpDayField } = require('./common/dayField');
 
-// this "modifies" the jquery module: adding behavior to it
-// the bootstrap module doesn't export/return anything
-require('bootstrap');
-require('./common/theme');
-
-require('@fortawesome/fontawesome-free/css/all.min.css');
-require('@fortawesome/fontawesome-free/js/all.js');
-
-require('@mdi/font/css/materialdesignicons.min.css');
+document.querySelectorAll('.day-field__picker').forEach(setUpDayField);
 
 (function initUpdateBadge() {
     const badgeLink = document.querySelector('.js-update-badge');

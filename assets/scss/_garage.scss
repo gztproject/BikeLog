@@ -682,6 +682,10 @@
 .fold__body {
     padding: 0.35rem 0 var(--space);
 
+    .field {
+        margin-bottom: var(--space);
+    }
+
     p {
         margin: 0 0 0.75rem;
     }

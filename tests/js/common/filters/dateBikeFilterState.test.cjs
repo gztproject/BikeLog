@@ -1,9 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+const { endOfDay, startOfDay } = require('../../../../assets/js/common/days');
 const {
     buildFilterUrl,
     parseFilterState,
+    periodOfDays,
+    periodOfYear,
 } = require('../../../../assets/js/common/filters/dateBikeFilterState');
 
 test('parseFilterState reads bike, year and unix timestamps from the query string', () => {
@@ -45,4 +48,19 @@ test('buildFilterUrl preserves hash fragments', () => {
         }),
         '/dashboard/maintenance?year=2025#filters'
     );
+});
+
+test('a year is asked for from its first to its last second', () => {
+    assert.deepEqual(periodOfYear('2025'), { year: '2025', dateFrom: startOfDay('2025-01-01'), dateTo: endOfDay('2025-12-31') });
+    assert.deepEqual(periodOfYear(''), {});
+});
+
+test('two days are asked for as a whole, in any order, and either can be left out', () => {
+    const week = { dateFrom: startOfDay('2026-12-24'), dateTo: endOfDay('2026-12-31') };
+
+    assert.deepEqual(periodOfDays('24. 12. 2026', '31. 12. 2026'), week);
+    assert.deepEqual(periodOfDays('31. 12. 2026', '24. 12. 2026'), week);
+    assert.deepEqual(periodOfDays('24. 12. 2026', ' '), { ...week, dateTo: undefined });
+    assert.deepEqual(periodOfDays('', '31. 12. 2026'), { ...week, dateFrom: undefined });
+    assert.equal(periodOfDays('24. 12. 2026', 'today'), false);
 });

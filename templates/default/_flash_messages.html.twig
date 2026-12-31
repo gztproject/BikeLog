@@ -18,11 +18,11 @@
     <div class="messages bs-component">
         {% for type, messages in app.flashes %}
             {% for message in messages %}                
-                <div class="alert alert-dismissible alert-{{ type }}" role="alert">
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                <div class="alert alert--closes alert-{{ type }}" role="alert">
                     {{ message|trans }}
+                    <button type="button" class="alert__close" data-bs-dismiss="alert" aria-label="{{ 'action.close'|trans }}">
+                        {{- include('common/_icon.html.twig', {name: 'close', size: 20}, with_context = false) -}}
+                    </button>
                 </div>
             {% endfor %}
         {% endfor %}

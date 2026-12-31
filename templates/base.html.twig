@@ -73,10 +73,10 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 		{% endif %}
 
 		<div class="account-menu dropdown">
-			<button type="button" class="account-menu__toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ (app.user ? 'menu.account' : 'menu.settings')|trans }}">
+			<button type="button" class="account-menu__toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ (app.user ? 'menu.account' : 'menu.settings')|trans }}">
 				{{ include('common/_icon.html.twig', {name: 'user', size: 26}, with_context = false) }}
 			</button>
-			<div class="account-menu__list dropdown-menu dropdown-menu-right">
+			<div class="account-menu__list dropdown-menu dropdown-menu-end">
 				{% if app.user %}
 				<p class="account-menu__heading account-menu__name">{{ app.user.fullname }}</p>
 				<a class="dropdown-item" href="{{ path('user_show', {id: app.user.id}) }}">{{ 'menu.user'|trans }}</a>

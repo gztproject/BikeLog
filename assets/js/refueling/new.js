@@ -1,7 +1,4 @@
-import 'eonasdan-bootstrap-datetimepicker';
-import moment from 'moment';
-
-const { createDateTimePickerOptions, DATE_FORMAT } = require('../common/dateTimePickerOptions');
+const { dayOf, formatDay } = require('../common/days');
 const { setUpForm } = require('./form');
 
 // Where the refuelling takes place, as the browser tells it.
@@ -44,17 +41,14 @@ function setUpPlace(form) {
     locate();
 }
 
-$(function () {
-    const form = document.querySelector('.pump');
-    const $date = $('#datetimepicker1');
+const form = document.querySelector('.pump');
+// Today where the rider is, which near midnight is not always today where the server is.
+// A form that came back to be corrected keeps the day that was entered.
+if (form.hasAttribute('data-fresh')) {
+    const day = form.querySelector('#refueling_datetime');
+    day.value = formatDay(dayOf(new Date()));
+    day.dispatchEvent(new Event('change', { bubbles: true }));
+}
 
-    $date.datetimepicker(createDateTimePickerOptions({ format: DATE_FORMAT }));
-    // Today where the rider is, which near midnight is not always today where the server is.
-    // A form that came back to be corrected keeps the day that was entered.
-    if (form.hasAttribute('data-fresh')) {
-        $date.data('DateTimePicker').date(moment());
-    }
-
-    setUpForm(form);
-    setUpPlace(form);
-});
+setUpForm(form);
+setUpPlace(form);

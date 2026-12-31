@@ -11,7 +11,6 @@ Encore
     .setOutputPath('public/build/')
     .setPublicPath('/build')
     .cleanupOutputBeforeBuild()
-    .autoProvidejQuery()
 
     //JavaScripts
     .addEntry('js/app', './assets/js/app.js')
@@ -20,7 +19,6 @@ Encore
     //Common
     //  ->filters
     .addEntry('js/common/filters/dateBikeFilter', './assets/js/common/filters/dateBikeFilter.js')
-    .addEntry('js/common/datePicker', './assets/js/common/datePicker.js')
 
     //Refueling
     .addEntry('js/refueling/new', './assets/js/refueling/new.js')
@@ -85,9 +83,6 @@ Encore
     // uncomment to get integrity="..." attributes on your script & link tags
     // requires WebpackEncoreBundle 1.4 or higher
     //.enableIntegrityHashes(Encore.isProduction())
-
-    // uncomment if you're having problems with a jQuery plugin
-    //.autoProvidejQuery()
 
     // uncomment if you use API Platform Admin (composer req api-admin)
     //.enableReactPreset()

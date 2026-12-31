@@ -8,7 +8,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
-use App\Form\Type\DateTimePickerType;
+use App\Form\Type\DayType;
 use App\Entity\User\User;
 use App\Entity\Workshop\Workshop;
 use App\Entity\Maintenance\CreateMaintenanceCommand;
@@ -44,16 +44,8 @@ class MaintenanceType extends AbstractType {
 		] );
 
 		// No vehicle to choose: a new entry is made on the page of one, and a correction stays with it.
-		$builder->add ( 'date', DateTimePickerType::class, [ 
-				'label' => 'label.date',
-				'widget' => 'single_text',
-				'format' => DateTimePickerType::FORMAT,
-				// prevents rendering it as type="date", to avoid HTML5 date pickers
-				'html5' => false,
-				'attr' => [
-						'placeholder' => DateTimePickerType::PLACEHOLDER,
-						'autocomplete' => 'off'
-				]
+		$builder->add ( 'date', DayType::class, [
+				'label' => 'label.date'
 		] )->add ( 'odometer', NumberType::class, [ 
 				'label' => 'label.odometer',
 				'attr' => [ 

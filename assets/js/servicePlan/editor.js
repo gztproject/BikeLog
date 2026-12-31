@@ -16,7 +16,7 @@ function createSearchInput(select) {
     input.setAttribute('aria-label', select.dataset.searchPlaceholder || 'Filter options');
 
     const status = document.createElement('small');
-    status.className = 'form-text text-muted searchable-select__status';
+    status.className = 'form-text searchable-select__status';
     status.hidden = true;
 
     const parent = select.parentNode;

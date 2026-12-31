@@ -10,7 +10,7 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
-use App\Form\Type\DateTimePickerType;
+use App\Form\Type\DayType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use App\Entity\Bike\Bike;
 use App\Refueling\PumpFigures;
@@ -34,15 +34,8 @@ class RefuelingType extends AbstractType {
 	 * @param array $options
 	 */
 	public function buildForm(FormBuilderInterface $builder, array $options) {
-		$builder->add ( 'datetime', DateTimePickerType::class, [ 
-				'label' => 'label.datetime',
-				'widget' => 'single_text',
-				'format' => DateTimePickerType::FORMAT,
-				'html5' => false,
-				'attr' => [
-						'placeholder' => DateTimePickerType::PLACEHOLDER,
-						'autocomplete' => 'off'
-				]
+		$builder->add ( 'datetime', DayType::class, [
+				'label' => 'label.datetime'
 		] )->add ( 'odometer', NumberType::class, [ 
 				'label' => 'label.odometer',
 				'attr' => [

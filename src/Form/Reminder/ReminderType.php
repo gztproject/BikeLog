@@ -7,8 +7,7 @@ use App\Entity\Reminder\ReminderCommand;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use App\Form\Type\DateTimePickerType;
-use Symfony\Component\Form\Extension\Core\Type\DateType;
+use App\Form\Type\DayType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -49,13 +48,8 @@ class ReminderType extends AbstractType
             'help' => 'help.reminder.title',
             'constraints' => [new NotBlank(), new Length(['max' => 255])],
             'attr' => ['list' => 'reminder-titles', 'autocomplete' => 'off', 'maxlength' => 255],
-        ])->add('dueDate', DateType::class, [
+        ])->add('dueDate', DayType::class, [
             'label' => 'label.dueOn',
-            'widget' => 'single_text',
-            // Typed and shown as 31. 12. 2026, with the app's own calendar instead of the browser's.
-            'html5' => false,
-            'format' => DateTimePickerType::FORMAT,
-            'attr' => ['class' => 'js-date-picker', 'placeholder' => DateTimePickerType::PLACEHOLDER, 'autocomplete' => 'off'],
             'invalid_message' => 'reminder.date_invalid',
             'input' => 'datetime_immutable',
             'required' => false,

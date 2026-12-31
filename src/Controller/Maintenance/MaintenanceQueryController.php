@@ -37,6 +37,7 @@ class MaintenanceQueryController extends AbstractController
         return $this->render('dashboard/maintenance/index.html.twig', [
             'maintenances' => $pagination,
             'years' => $maintenances->getYearlyTotals($dateFrom, $dateTo, $bikeId, $this->getUser(), $pagination),
+            'firstYear' => $maintenances->getFirstYear($this->getUser()),
             'bike' => $bike
         ]);
     }

@@ -1,14 +1,14 @@
 {# How often a task is due: kilometres, months, or both, and a note. Expects id (for the labels) and line (or null). #}
 <div class="plan__fields">
-    <div class="form-group">
+    <div class="field">
         <label for="{{ id }}-distance">{{ 'label.everyKm'|trans }}</label>
         <input id="{{ id }}-distance" type="number" name="distance" min="0" step="1" inputmode="numeric" class="form-control" value="{{ line.distance ?? '' }}">
     </div>
-    <div class="form-group">
+    <div class="field">
         <label for="{{ id }}-months">{{ 'label.everyMonths'|trans }}</label>
         <input id="{{ id }}-months" type="number" name="months" min="0" step="1" inputmode="numeric" class="form-control" value="{{ line.months ?? '' }}">
     </div>
-    <div class="form-group plan__notes">
+    <div class="field plan__notes">
         <label for="{{ id }}-notes">{{ 'label.planNotes'|trans }}</label>
         <input id="{{ id }}-notes" type="text" name="notes" maxlength="1024" class="form-control" value="{{ line.notes ?? '' }}" placeholder="{{ 'label.planNotesPlaceholder'|trans }}">
     </div>

@@ -7,6 +7,10 @@
 #}
 {% use 'form_div_layout.html.twig' %}
 
+{%- block day_widget -%}
+    <div class="day-field">{{ block('form_widget_simple') }}{{ include('form/_calendar.html.twig', with_context = false) }}</div>
+{%- endblock day_widget -%}
+
 {%- block form_row_render -%}
     {%- set wrong = errors|length > 0 -%}
     {%- if 'checkbox' in block_prefixes -%}
@@ -21,10 +25,7 @@
         {% if wrong %}<div class="form-error-list">{{ form_errors(form) }}</div>{% endif %}
     </div>
     {%- else -%}
-    {%- set looks = 'file' in block_prefixes ? 'form-control-file' : 'form-control' -%}
-    {%- if 'date' in block_prefixes or 'datetime' in block_prefixes -%}
-        {%- set looks = looks ~ ' js-date-picker' -%}
-    {%- endif -%}
+    {%- set looks = 'file' in block_prefixes ? 'field__file' : 'form-control' -%}
     <div class="field{{ wide|default(false) ? ' field--wide' }}{{ wrong ? ' field--wrong' }}">
         {{ form_label(form) }}
         <div class="field__input">

@@ -48,7 +48,7 @@
         {% endif %}
             <tr class="fuel-log__entry" data-vehicle="{{ usual.colour }}">
                 <td class="fuel-log__consumption">{{ refueling.consumption is null ? '–' : refueling.consumption|number_format(2) }}</td>
-                <th scope="row" class="fuel-log__date"><a class="fuel-log__open" href="{{ path('refueling_edit', {id: refueling.id}) }}">{{ refueling.dateString }}<span class="sr-only">, {{ 'action.edit'|trans }}</span></a></th>
+                <th scope="row" class="fuel-log__date"><a class="fuel-log__open" href="{{ path('refueling_edit', {id: refueling.id}) }}">{{ refueling.dateString }}<span class="visually-hidden">, {{ 'action.edit'|trans }}</span></a></th>
                 {% if bike is null %}
                 <td class="fuel-log__vehicle">{{ vehicle.name }}</td>
                 {% endif %}
@@ -75,7 +75,7 @@
                     {%- if place %}
                     <a class="fuel-log__map" href="{{ place }}" target="_blank" rel="noreferrer" title="{{ 'action.showOnMap'|trans }}">
                         {{- include('common/_icon.html.twig', {name: 'pin', size: 20}, with_context = false) -}}
-                        <span class="sr-only">{{ 'action.showOnMap'|trans }}</span>
+                        <span class="visually-hidden">{{ 'action.showOnMap'|trans }}</span>
                     </a>
                     {%- endif -%}
                 </td>

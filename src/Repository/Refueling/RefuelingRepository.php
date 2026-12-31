@@ -66,6 +66,20 @@ class RefuelingRepository extends ServiceEntityRepository
     }
 
     /**
+     * The year of the oldest entry of the user, for the filter above the list.
+     */
+    public function getFirstYear(User $user): ?int
+    {
+        $first = $this->getFilteredQuery(null, null, null, $user, 'ASC')
+            ->select('t.datetime')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $first === null ? null : (int) $first['datetime']->format('Y');
+    }
+
+    /**
      * Litres and money of every month that the shown refuellings fall in. A
      * month counts as a whole, also what is on another page of the list, as
      * far as the filter allows.

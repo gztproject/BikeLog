@@ -1,7 +1,8 @@
 // The form of a refuelling, new or corrected: shows what the tank comes to while it is typed in.
+const { dayOf, parseDay } = require('../common/days');
 const { formatEurosPerLitre } = require('../common/money');
 const { formatNumber, parseNumber } = require('../common/numbers');
-const { lowestOdometer, parseDay, reckon, startOfTrip } = require('./figures');
+const { lowestOdometer, reckon, startOfTrip } = require('./figures');
 
 function setUpForm(form) {
     const texts = JSON.parse(form.dataset.texts);
@@ -74,8 +75,7 @@ function setUpForm(form) {
     }
 
     function showDay() {
-        const now = new Date();
-        const isToday = dateField.value.replace(/\s/g, '') === `${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()}`;
+        const isToday = day() === dayOf(new Date());
 
         write('[data-when]', isToday ? `${texts.today}, ${dateField.value}` : dateField.value);
     }
@@ -106,8 +106,6 @@ function setUpForm(form) {
     [litres, paid].forEach((field) => field.addEventListener('input', showResult));
     [full, previousIsRecorded].forEach((field) => field.addEventListener('change', refresh));
     dateField.addEventListener('change', refresh);
-    // The calendar says so in its own way when a day is picked.
-    $(dateField).closest('.date').add(dateField).on('dp.change', refresh);
 
     // A field that has to be corrected must not stay folded away.
     form.addEventListener('invalid', (event) => {

@@ -1,7 +1,3 @@
-import '../common/datePicker';
-
 const { setUpForm } = require('./form');
 
-$(function () {
-    setUpForm(document.querySelector('.pump'));
-});
+setUpForm(document.querySelector('.pump'));

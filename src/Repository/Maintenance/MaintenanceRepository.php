@@ -64,6 +64,20 @@ class MaintenanceRepository extends ServiceEntityRepository
     }
 
     /**
+     * The year of the oldest entry of the user, for the filter above the list.
+     */
+    public function getFirstYear(User $user): ?int
+    {
+        $first = $this->getFilteredQuery(null, null, null, $user, 'ASC')
+            ->select('t.date')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $first === null ? null : (int) $first['date']->format('Y');
+    }
+
+    /**
      * How many services there were in every year that the shown ones fall in,
      * and what they cost. A year counts as a whole, also what is on another
      * page of the list, as far as the filter allows.

@@ -1,16 +1,5 @@
 // What a refuelling comes to while it is being typed in. The figures of the vehicle come from App\Refueling\PumpFigures.
 
-// 31. 12. 2026 as 2026-12-31, so that days can be compared; null when it is not a date.
-function parseDay(text) {
-    const [, day, month, year] = /^\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\s*$/.exec(text ?? '') ?? [];
-    if (!year) {
-        return null;
-    }
-    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-
-    return date.getUTCMonth() === Number(month) - 1 ? date.toISOString().slice(0, 10) : null;
-}
-
 // Whether the refuelling comes right after the previous one the form knows of.
 function followsOnPrevious(vehicle, day) {
     if (vehicle.onlyOn) {
@@ -89,4 +78,4 @@ function reckon(vehicle, { day, odometer, litres, paid, full, previousIsRecorded
     return { consumption, pricePerLitre, verdict: difference < 0 ? 'below' : difference > 0 ? 'above' : 'equal' };
 }
 
-module.exports = { lowestOdometer, parseDay, reckon, startOfTrip };
+module.exports = { lowestOdometer, reckon, startOfTrip };

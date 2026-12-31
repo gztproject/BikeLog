@@ -40,7 +40,7 @@
                 <h2>{{ 'label.picture'|trans }}</h2>
             </div>
             <div class="fields">
-                {{ form_row(form.picture, {wide: true, label_attr: {class: 'sr-only'}, help: bike ? 'body.bike.edit' : null}) }}
+                {{ form_row(form.picture, {wide: true, label_attr: {class: 'visually-hidden'}, help: bike ? 'body.bike.edit' : null}) }}
             </div>
             <div class="entry__save">
                 <button type="submit" class="btn btn-vehicle">{{ (bike ? 'action.save' : 'action.add.bike')|trans }}</button>

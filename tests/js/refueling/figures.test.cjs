@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const examples = require('../../Fixtures/consumption.json');
-const { lowestOdometer, parseDay, reckon, startOfTrip } = require('../../../assets/js/refueling/figures');
+const { lowestOdometer, reckon, startOfTrip } = require('../../../assets/js/refueling/figures');
 
 const vehicle = {
     purchase: 10000,
@@ -18,14 +18,6 @@ const round = ({ consumption, pricePerLitre, verdict }) => [
     pricePerLitre && Number(pricePerLitre.toFixed(3)),
     verdict,
 ];
-
-test('reads a day the way it is written, and nothing that is not a day', () => {
-    assert.equal(parseDay('31. 12. 2026'), '2026-12-31');
-    assert.equal(parseDay('05.01.2026'), '2026-01-05');
-    for (const text of ['', null, '31. 2. 2026', '1. 13. 2026', '2026-12-31', '31. 12.']) {
-        assert.equal(parseDay(text), null, String(text));
-    }
-});
 
 test('works out the consumption and the price per litre, and compares with the average', () => {
     assert.deepEqual(round(reckon(vehicle, tank)), [4.79, 1.47, 'below']);

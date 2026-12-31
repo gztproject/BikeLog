@@ -57,13 +57,13 @@
         <div class="pump__head">
             <a class="pump__back" href="{{ back_url }}">
                 {{ include('common/_icon.html.twig', {name: 'back', size: 26}, with_context = false) }}
-                <span class="sr-only">{{ 'action.back_to_list'|trans }}</span>
+                <span class="visually-hidden">{{ 'action.back_to_list'|trans }}</span>
             </a>
             <h1 class="pump__title">{{ title }}</h1>
             {% if edit %}
             <p class="pump__vehicle" id="refueling-vehicle">{{ bike.name }}</p>
             {% else %}
-            {{ form_label(form.bike, null, {label_attr: {class: 'sr-only'}}) }}
+            {{ form_label(form.bike, null, {label_attr: {class: 'visually-hidden'}}) }}
             {{ form_widget(form.bike, {attr: {class: 'pump__vehicle'}}) }}
             {% endif %}
         </div>
@@ -111,12 +111,7 @@
             <div class="pump__fields">
                 <div>
                     {{ form_label(form.datetime) }}
-                    <div class="input-group date"{% if not edit %} id="datetimepicker1"{% endif %}>
-                        {{ form_widget(form.datetime, {attr: {class: edit ? 'form-control js-date-picker' : 'form-control'}}) }}
-                        {% if not edit %}
-                        <span class="input-group-append input-group-addon"><span class="input-group-text mdi mdi-calendar"></span></span>
-                        {% endif %}
-                    </div>
+                    {{ form_widget(form.datetime, {attr: {class: 'form-control'}}) }}
                     {{ _self.errors(form.datetime) }}
                 </div>
                 {% if not edit %}

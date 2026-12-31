@@ -31,7 +31,7 @@
     gap: 0.4rem;
 
     .form-control,
-    .form-control-file {
+    .field__file {
         flex: 1;
         min-width: 0;
         font-variant-numeric: tabular-nums;
@@ -110,6 +110,20 @@
         &:focus {
             box-shadow: none;
         }
+    }
+
+    // A day has room for its icon as far as the frame.
+    .day-field {
+        margin-right: -0.625rem;
+
+        .form-control {
+            padding-right: 1.75rem;
+        }
+    }
+
+    .day-field__picker {
+        width: 1.75rem;
+        padding-right: 0;
     }
 
     select.form-control {

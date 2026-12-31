@@ -1,6 +1,6 @@
 {#
     Narrows the list below it to a year or a range of dates. It stands above the list, so it is in reach on a phone,
-    and stays folded until it is used.
+    and stays folded until it is used. Expects firstYear, the year of the oldest entry, or null.
 #}
 {% set asked = app.request.query %}
 <details class="filter-panel"{% if asked.get('dateFrom') or asked.get('dateTo') %} open{% endif %}>
@@ -8,25 +8,27 @@
         {{ 'label.period'|trans }}
         {{ include('common/_icon.html.twig', {name: 'down', size: 18}, with_context = false) }}
     </summary>
-    <form class="filter-panel__fields">
+    <form class="filter-panel__fields" data-invalid="{{ 'reminder.date_invalid'|trans({}, 'validators') }}">
         <div class="filter-panel__field">
             <label for="dateFieldYear">{{ 'label.year'|trans }}</label>
-            <div class="input-group date" id="filterDateYear">
-                <input type="text" id="dateFieldYear" class="form-control" placeholder="YYYY" autocomplete="off">
-            </div>
+            <select id="dateFieldYear" class="form-control" autocomplete="off">
+                <option value="">{{ 'label.allYears'|trans }}</option>
+                {% set thisYear = 'now'|date('Y') %}
+                {% for year in thisYear..min(firstYear ?? thisYear, thisYear) %}
+                <option value="{{ year }}"{% if asked.get('year') == year %} selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
         </div>
+        {% for name in ['From', 'To'] %}
         <div class="filter-panel__field">
-            <label for="dateFieldFrom">{{ 'label.dateFrom'|trans }}</label>
-            <div class="input-group date" id="filterDateFrom">
-                <input type="text" id="dateFieldFrom" class="form-control" placeholder="D. M. YYYY" autocomplete="off">
+            <label for="dateField{{ name }}">{{ ('label.date' ~ name)|trans }}</label>
+            <div class="day-field">
+                <input type="text" id="dateField{{ name }}" class="form-control" placeholder="D. M. YYYY" autocomplete="off">
+                {{ include('form/_calendar.html.twig', with_context = false) }}
             </div>
         </div>
-        <div class="filter-panel__field">
-            <label for="dateFieldTo">{{ 'label.dateTo'|trans }}</label>
-            <div class="input-group date" id="filterDateTo">
-                <input type="text" id="dateFieldTo" class="form-control" placeholder="D. M. YYYY" autocomplete="off">
-            </div>
-        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">{{ 'action.showPeriod'|trans }}</button>
         <button type="button" id="clearFilterBtn" class="btn btn-outline-secondary">{{ 'label.clear'|trans }}</button>
     </form>
 </details>

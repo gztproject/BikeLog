@@ -1,0 +1,8 @@
+{#
+    Behind the field of a day, inside .day-field: the calendar of the browser or the phone. It lies over the icon, and on a
+    touch screen over the whole field. Who types or listens has the field itself. assets/js/common/dayField.js brings it to life.
+#}
+<span class="day-field__picker" aria-hidden="true" hidden>
+    {{ include('common/_icon.html.twig', {name: 'calendar', size: 20}, with_context = false) }}
+    <input type="date" tabindex="-1">
+</span>

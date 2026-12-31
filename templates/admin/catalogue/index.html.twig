@@ -32,7 +32,7 @@
         <h2><a href="{{ path('admin_catalogue_component_edit', {id: group.component.id}) }}">{{ group.component|localized }}</a>
             {% if group.component|localized != group.component.name %}<small>{{ group.component.name }}</small>{% endif %}
         </h2>
-        <a href="{{ path('admin_catalogue_task_new', {component: group.component.id}) }}">{{ 'action.add.task'|trans }}<span class="sr-only">: {{ group.component|localized }}</span></a>
+        <a href="{{ path('admin_catalogue_task_new', {component: group.component.id}) }}">{{ 'action.add.task'|trans }}<span class="visually-hidden">: {{ group.component|localized }}</span></a>
     </div>
     {{ _self.tasks(group.tasks) }}
     {% else %}

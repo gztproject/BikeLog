@@ -83,12 +83,17 @@
         padding-top: var(--space);
     }
 
+    .field,
     .choice {
         margin-bottom: var(--space);
+    }
+
+    .choice {
         font-weight: 400;
     }
 
     .btn {
+        width: 100%;
         min-height: 3.25rem;
         font-size: 1.1875rem;
     }

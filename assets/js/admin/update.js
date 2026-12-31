@@ -9,33 +9,23 @@ const {
 
 const STEPS = ['requirements', 'fetch', 'preflight', 'backup', 'checkout', 'composer', 'frontend', 'migrate', 'cache'];
 
-const $panel = $('#admin-update-panel');
-const statusUrl = $panel.data('status-url');
-const channelUrl = $panel.data('channel-url');
-const runUrl = $panel.data('run-url');
-const updateToken = $panel.data('update-token');
-const checkFailed = $panel.data('check-failed');
-const startFailed = $panel.data('start-failed');
-const upToDate = $panel.data('up-to-date');
-const noneLabel = $panel.data('none');
-const availableTemplate = $panel.data('available');
-const confirmTemplate = $panel.data('confirm');
-const rollingBack = $panel.data('rolling-back');
+const panel = document.querySelector('#admin-update-panel');
+const { statusUrl, channelUrl, runUrl, updateToken, checkFailed, startFailed } = panel.dataset;
 // The words for every way a run can end.
 const TEXTS = {
     startFailed,
-    startFailedStatus: $panel.data('start-failed-status'),
-    startFailedHint: $panel.data('start-failed-hint'),
-    startFailedForbidden: $panel.data('start-failed-forbidden'),
-    alreadyRunning: $panel.data('already-running'),
-    connectionLost: $panel.data('connection-lost'),
-    updated: $panel.data('result-updated'),
-    unchanged: $panel.data('result-unchanged'),
-    rolledBack: $panel.data('result-rolled-back'),
-    rollbackFailed: $panel.data('result-rollback-failed'),
-    migrations: $panel.data('result-migrations'),
-    backup: $panel.data('result-backup'),
-    noBackup: $panel.data('result-no-backup'),
+    startFailedStatus: panel.dataset.startFailedStatus,
+    startFailedHint: panel.dataset.startFailedHint,
+    startFailedForbidden: panel.dataset.startFailedForbidden,
+    alreadyRunning: panel.dataset.alreadyRunning,
+    connectionLost: panel.dataset.connectionLost,
+    updated: panel.dataset.resultUpdated,
+    unchanged: panel.dataset.resultUnchanged,
+    rolledBack: panel.dataset.resultRolledBack,
+    rollbackFailed: panel.dataset.resultRollbackFailed,
+    migrations: panel.dataset.resultMigrations,
+    backup: panel.dataset.resultBackup,
+    noBackup: panel.dataset.resultNoBackup,
 };
 
 let running = false;
@@ -46,31 +36,33 @@ let currentStep = null;
 let targetVersion = '';
 let installedVersion = '';
 
-const $channelButtons = $panel.find('.js-update-channel');
-const $channelWarning = $panel.find('.js-update-channel-warning');
-const $checking = $panel.find('.js-update-checking');
-const $summary = $panel.find('.js-update-summary');
-const $currentVersion = $panel.find('.js-update-current-version');
-const $latestVersion = $panel.find('.js-update-latest-version');
-const $releaseLink = $panel.find('.js-update-release-link');
-const $summaryText = $panel.find('.js-update-summary-text');
-const $discardWarning = $panel.find('.js-update-discard-warning');
-const $targetWarning = $panel.find('.js-update-target-warning');
-const $prodWarning = $panel.find('.js-update-prod-warning');
-const $error = $panel.find('.js-update-error');
-const $checkButton = $panel.find('.js-update-check');
-const $startButton = $panel.find('.js-update-start');
-const $notesCard = $panel.find('.js-update-notes-card');
-const $notes = $panel.find('.js-update-notes');
-const $progressCard = $panel.find('.js-update-progress-card');
-const $progressValue = $panel.find('.js-update-progress-value');
-const $progressBar = $panel.find('.js-update-progress-bar');
-const $progressLabel = $panel.find('.js-update-progress-label');
-const $runningNotice = $panel.find('.js-update-running-notice');
-const $result = $panel.find('.js-update-result');
-const $log = $panel.find('.js-update-log');
-const $reloadButton = $panel.find('.js-update-reload');
-const $retryButton = $panel.find('.js-update-retry');
+const find = (name) => panel.querySelector(`.js-update-${name}`);
+const channelButtons = [...panel.querySelectorAll('.js-update-channel')];
+const steps = [...panel.querySelectorAll('[data-step]')];
+const channelWarning = find('channel-warning');
+const checking = find('checking');
+const summary = find('summary');
+const currentVersion = find('current-version');
+const latestVersion = find('latest-version');
+const releaseLink = find('release-link');
+const summaryText = find('summary-text');
+const discardWarning = find('discard-warning');
+const targetWarning = find('target-warning');
+const prodWarning = find('prod-warning');
+const errorBox = find('error');
+const checkButton = find('check');
+const startButton = find('start');
+const notesCard = find('notes-card');
+const notes = find('notes');
+const progressCard = find('progress-card');
+const progressValue = find('progress-value');
+const progressBar = find('progress-bar');
+const progressLabel = find('progress-label');
+const runningNotice = find('running-notice');
+const resultBox = find('result');
+const log = find('log');
+const reloadButton = find('reload');
+const retryButton = find('retry');
 
 function onLeave(event) {
     if (!running) {
@@ -83,73 +75,75 @@ function onLeave(event) {
 window.addEventListener('beforeunload', onLeave);
 
 function highlightChannel(channel) {
-    $channelButtons.each(function () {
-        const $button = $(this);
-        const selected = $button.data('channel') === channel;
-        $button.toggleClass('is-active', selected);
-        $button.attr('aria-pressed', selected ? 'true' : 'false');
+    channelButtons.forEach((button) => {
+        const selected = button.dataset.channel === channel;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
     });
 }
 
 function showChecking() {
-    $checking.prop('hidden', false);
-    $summary.prop('hidden', true);
-    $error.prop('hidden', true);
-    $notesCard.prop('hidden', true);
-    $startButton.prop('disabled', true);
+    checking.hidden = false;
+    summary.hidden = true;
+    errorBox.hidden = true;
+    notesCard.hidden = true;
+    startButton.disabled = true;
 }
 
 function showError(message) {
-    $checking.prop('hidden', true);
-    $summary.prop('hidden', true);
-    $error.prop('hidden', false).text(message);
+    checking.hidden = true;
+    summary.hidden = true;
+    errorBox.hidden = false;
+    errorBox.textContent = message;
     canStart = false;
-    $startButton.prop('disabled', true);
+    startButton.disabled = true;
 }
 
 function showLatest(version, url) {
     const label = version || '—';
     const safe = typeof url === 'string' && url.startsWith('https://github.com/gztproject/BikeLog/');
 
-    $latestVersion.prop('hidden', safe).text(label);
-    $releaseLink.prop('hidden', !safe);
+    latestVersion.hidden = safe;
+    latestVersion.textContent = label;
+    releaseLink.hidden = !safe;
     if (safe) {
-        $releaseLink.attr('href', url).text(label);
+        releaseLink.href = url;
+        releaseLink.textContent = label;
     }
 }
 
 function render(data) {
-    $checking.prop('hidden', true);
+    checking.hidden = true;
     highlightChannel(data.channel);
-    $channelWarning.prop('hidden', data.channel !== 'prerelease');
+    channelWarning.hidden = data.channel !== 'prerelease';
 
     if (data.error) {
         showError(checkFailed);
         return;
     }
 
-    $error.prop('hidden', true);
-    $summary.prop('hidden', false);
-    $currentVersion.text(data.currentVersion || '');
+    errorBox.hidden = true;
+    summary.hidden = false;
+    currentVersion.textContent = data.currentVersion || '';
     showLatest(data.latestVersion, data.releaseUrl);
-    $notesCard.prop('hidden', !data.notesHtml);
-    $notes.html(data.notesHtml || '');
+    notesCard.hidden = !data.notesHtml;
+    notes.innerHTML = data.notesHtml || '';
 
     const available = Boolean(data.updateAvailable);
     targetVersion = available ? String(data.latestVersion || '') : '';
     installedVersion = String(data.currentVersion || '');
     canStart = available && Boolean(data.canUpdate);
-    $discardWarning.prop('hidden', !available);
-    $targetWarning.prop('hidden', !(available && data.prerelease));
-    $prodWarning.prop('hidden', !(available && !data.canUpdate));
-    $startButton.prop('disabled', !canStart);
+    discardWarning.hidden = !available;
+    targetWarning.hidden = !(available && data.prerelease);
+    prodWarning.hidden = !(available && !data.canUpdate);
+    startButton.disabled = !canStart;
 
     if (!data.latestVersion) {
-        $summaryText.text(noneLabel);
+        summaryText.textContent = panel.dataset.none;
     } else if (available) {
-        $summaryText.text(String(availableTemplate).split('__VERSION__').join(data.latestVersion));
+        summaryText.textContent = fill(panel.dataset.available, { __VERSION__: data.latestVersion });
     } else {
-        $summaryText.text(upToDate);
+        summaryText.textContent = panel.dataset.upToDate;
     }
 }
 
@@ -172,19 +166,22 @@ async function refresh(force) {
 }
 
 function lock(locked) {
-    $channelButtons.prop('disabled', locked);
-    $checkButton.prop('disabled', locked);
+    [...channelButtons, checkButton].forEach((button) => {
+        button.disabled = locked;
+    });
     if (locked) {
-        $startButton.prop('disabled', true);
+        startButton.disabled = true;
     }
 }
 
 function setProgress(progress, message) {
     const value = Math.max(0, Math.min(100, Number(progress) || 0));
     const text = `${value}%`;
-    $progressValue.text(text);
-    $progressBar.css('width', text).text(text).attr('aria-valuenow', String(value));
-    $progressLabel.text(message || '').prop('hidden', !message);
+    progressValue.textContent = text;
+    progressBar.style.width = text;
+    progressBar.setAttribute('aria-valuenow', String(value));
+    progressLabel.textContent = message || '';
+    progressLabel.hidden = !message;
 }
 
 function markStep(step, failed = false) {
@@ -193,56 +190,61 @@ function markStep(step, failed = false) {
     }
 
     const index = STEPS.indexOf(step);
-    $panel.find('[data-step]').each(function () {
-        const $item = $(this);
-        const itemIndex = STEPS.indexOf($item.data('step'));
+    steps.forEach((item) => {
+        const itemIndex = STEPS.indexOf(item.dataset.step);
         if (step === 'done') {
-            $item.attr('data-state', 'done');
+            item.dataset.state = 'done';
             return;
         }
-        if (failed && $item.data('step') === (step || currentStep)) {
-            $item.attr('data-state', 'failed');
+        if (failed && item.dataset.step === (step || currentStep)) {
+            item.dataset.state = 'failed';
             return;
         }
         if (index === -1) {
             return;
         }
         if (itemIndex < index) {
-            $item.attr('data-state', 'done');
+            item.dataset.state = 'done';
         } else if (itemIndex === index) {
-            $item.attr('data-state', failed ? 'failed' : 'current');
+            item.dataset.state = failed ? 'failed' : 'current';
         } else {
-            $item.attr('data-state', 'pending');
+            item.dataset.state = 'pending';
         }
     });
 }
 
 function resetProgress() {
     currentStep = null;
-    $panel.find('[data-step]').attr('data-state', 'pending');
-    $progressBar.addClass('progress-bar-animated progress-bar-striped').removeClass('bg-danger bg-success bg-warning');
-    $runningNotice.prop('hidden', false);
-    $result.prop('hidden', true).empty();
+    steps.forEach((item) => {
+        item.dataset.state = 'pending';
+    });
+    progressBar.dataset.state = 'running';
+    runningNotice.hidden = false;
+    resultBox.hidden = true;
+    resultBox.replaceChildren();
     setProgress(0, '');
 }
 
 function appendLog(message) {
-    $log.append(document.createTextNode(`${message}\n`));
-    $log.scrollTop($log[0].scrollHeight);
+    log.append(`${message}\n`);
+    log.scrollTop = log.scrollHeight;
 }
 
 // The outcome in words, above the steps: one paragraph per line.
 function showResult(lines, level) {
     const paragraphs = lines
         .filter((line) => line && String(line).trim() !== '')
-        .map((line) => $('<p>').text(line));
+        .map((line) => {
+            const paragraph = document.createElement('p');
+            paragraph.textContent = line;
 
-    $result
-        .empty()
-        .append(paragraphs)
-        .removeClass('alert-danger alert-warning alert-success')
-        .addClass(`alert-${level}`)
-        .prop('hidden', paragraphs.length === 0);
+            return paragraph;
+        });
+
+    resultBox.replaceChildren(...paragraphs);
+    resultBox.classList.remove('alert-danger', 'alert-warning', 'alert-success');
+    resultBox.classList.add(`alert-${level}`);
+    resultBox.hidden = paragraphs.length === 0;
 }
 
 function fail(message) {
@@ -250,13 +252,12 @@ function fail(message) {
     markStep(currentStep, true);
     appendLog(message);
     showResult(String(message).split('\n'), 'danger');
-    $progressBar.removeClass('progress-bar-animated bg-warning').addClass('bg-danger');
-    $runningNotice.prop('hidden', true);
+    progressBar.dataset.state = 'failed';
+    runningNotice.hidden = true;
 }
 
 function stepLabel(step) {
-    const $item = step ? $panel.find('[data-step]').filter((index, item) => $(item).data('step') === step) : $();
-    return $item.length ? $item.first().text().trim() : '';
+    return steps.find((item) => item.dataset.step === step)?.textContent.trim() ?? '';
 }
 
 function handleEvent(event) {
@@ -270,8 +271,8 @@ function handleEvent(event) {
             // A step failed and the script is restoring the previous release:
             // keep that step marked, the bar turns to a warning.
             markStep(currentStep, true);
-            $progressBar.addClass('bg-warning');
-            setProgress(event.progress, rollingBack || event.message);
+            progressBar.dataset.state = 'back';
+            setProgress(event.progress, panel.dataset.rollingBack || event.message);
             appendLog(event.message);
             break;
         }
@@ -286,8 +287,8 @@ function handleEvent(event) {
         markStep('done');
         // The words are in the result box.
         setProgress(100, '');
-        $progressBar.removeClass('progress-bar-animated bg-warning').addClass('bg-success');
-        $runningNotice.prop('hidden', true);
+        progressBar.dataset.state = 'done';
+        runningNotice.hidden = true;
         showResult(describeSuccess(event, TEXTS, targetVersion), 'success');
         break;
     }
@@ -368,11 +369,11 @@ async function stream() {
 }
 
 async function start() {
-    if (running || $startButton.prop('disabled')) {
+    if (running || startButton.disabled) {
         return;
     }
 
-    if (confirmTemplate && !window.confirm(fill(confirmTemplate, { __VERSION__: targetVersion }))) {
+    if (!window.confirm(fill(panel.dataset.confirm, { __VERSION__: targetVersion }))) {
         return;
     }
 
@@ -380,10 +381,10 @@ async function start() {
     outcome = 'running';
     lock(true);
     resetProgress();
-    $progressCard.prop('hidden', false);
-    $reloadButton.prop('hidden', true);
-    $retryButton.prop('hidden', true);
-    $log.text('');
+    progressCard.hidden = false;
+    reloadButton.hidden = true;
+    retryButton.hidden = true;
+    log.textContent = '';
 
     try {
         await stream();
@@ -393,28 +394,27 @@ async function start() {
             fail(TEXTS.connectionLost || startFailed);
         }
     } catch (error) {
-        fail(describeBrokenStream(error, outcome === 'running' && $log.text() !== '', TEXTS));
+        fail(describeBrokenStream(error, outcome === 'running' && log.textContent !== '', TEXTS));
     } finally {
         running = false;
         lock(false);
-        $startButton.prop('disabled', !canStart || outcome === 'success');
-        $reloadButton.prop('hidden', outcome !== 'success');
-        $retryButton.prop('hidden', outcome !== 'failed');
+        startButton.disabled = !canStart || outcome === 'success';
+        reloadButton.hidden = outcome !== 'success';
+        retryButton.hidden = outcome !== 'failed';
     }
 }
 
-$checkButton.on('click', () => {
+checkButton.addEventListener('click', () => {
     if (!running) {
         refresh(true);
     }
 });
 
-$channelButtons.on('click', async function () {
+async function chooseChannel(channel) {
     if (running) {
         return;
     }
 
-    const channel = $(this).data('channel');
     highlightChannel(channel);
     showChecking();
 
@@ -434,7 +434,8 @@ $channelButtons.on('click', async function () {
 
         if (!response.ok) {
             await refresh(false);
-            $error.prop('hidden', false).text(checkFailed);
+            errorBox.hidden = false;
+            errorBox.textContent = checkFailed;
             return;
         }
     } catch (error) {
@@ -443,10 +444,11 @@ $channelButtons.on('click', async function () {
     }
 
     await refresh(true);
-});
+}
 
-$startButton.on('click', start);
-$retryButton.on('click', start);
-$reloadButton.on('click', () => window.location.reload());
+channelButtons.forEach((button) => button.addEventListener('click', () => chooseChannel(button.dataset.channel)));
+startButton.addEventListener('click', start);
+retryButton.addEventListener('click', start);
+reloadButton.addEventListener('click', () => window.location.reload());
 
 refresh(false);

@@ -35,6 +35,7 @@ class RefuelingQueryController extends AbstractController {
 		return $this->render ( 'dashboard/refueling/index.html.twig', [ 
 				'refuelings' => $pagination,
 				'months' => $refuelings->getMonthlyTotals ( $dateFrom, $dateTo, $bikeId, $this->getUser (), $pagination ),
+				'firstYear' => $refuelings->getFirstYear ( $this->getUser () ),
 				'bike' => $bike
 		] );
 	}

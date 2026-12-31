@@ -14,7 +14,7 @@ use App\Bike\VehicleColour;
 use App\Entity\Bike\Bike;
 use App\Entity\Bike\CreateBikeCommand;
 use App\Entity\Model\Model;
-use App\Form\Type\DateTimePickerType;
+use App\Form\Type\DayType;
 use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -35,16 +35,8 @@ class BikeType extends AbstractType {
 				// The model names it too; validateName() wants one of the two.
 				'required' => false,
 				'help' => 'help.bike.nickname'
-		] )->add ( 'purchaseDate', DateTimePickerType::class, [
-				'label' => 'label.purchaseDate',
-				'widget' => 'single_text',
-				'format' => DateTimePickerType::FORMAT,
-				// prevents rendering it as type="date", to avoid HTML5 date pickers
-				'html5' => false,
-				'attr' => [
-						'placeholder' => DateTimePickerType::PLACEHOLDER,
-						'autocomplete' => 'off'
-				]
+		] )->add ( 'purchaseDate', DayType::class, [
+				'label' => 'label.purchaseDate'
 		] )->add ( 'vin', TextType::class, [ 
 				'label' => 'label.vin',
 				'required' => false,

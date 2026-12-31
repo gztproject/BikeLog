@@ -11,5 +11,5 @@
 {%- endif -%}
 <span class="status-pill status-pill--{{ item.status }}">
     {{- words|trans({'%count%': left|abs, '%number%': left|abs|number_format}) -}}
-    {%- if item.status == 'warning' %}<span class="sr-only">, {{ 'status.warning'|trans }}</span>{% endif -%}
+    {%- if item.status == 'warning' %}<span class="visually-hidden">, {{ 'status.warning'|trans }}</span>{% endif -%}
 </span>

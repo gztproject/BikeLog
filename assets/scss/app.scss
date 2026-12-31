@@ -2,17 +2,21 @@
 
 // the ~ allows you to reference things in node_modules
 @import "tokens";
-@import "~bootstrap/scss/bootstrap";
-@import "~@mdi/font/css/materialdesignicons.min.css";
-@import "~@mdi/font/scss/materialdesignicons";
 
-@import '~@fortawesome/fontawesome-free/scss/fontawesome';
-@import '~@fortawesome/fontawesome-free/scss/regular';
-@import '~@fortawesome/fontawesome-free/scss/solid';
-@import '~@fortawesome/fontawesome-free/scss/brands';
-@import '~@fortawesome/fontawesome-free/css/all.min.css';
-
-@import '~eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css';
+// Of Bootstrap only what the pages use; bootstrap/scss/bootstrap.scss lists what else there is.
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+@import "~bootstrap/scss/maps";
+@import "~bootstrap/scss/mixins";
+@import "~bootstrap/scss/root";
+@import "~bootstrap/scss/reboot";
+@import "~bootstrap/scss/forms/form-text";
+@import "~bootstrap/scss/forms/form-control";
+@import "~bootstrap/scss/buttons";
+@import "~bootstrap/scss/dropdown";
+@import "~bootstrap/scss/alert";
+@import "~bootstrap/scss/progress";
+@import "~bootstrap/scss/helpers/visually-hidden";
 
 @import "frame";
 @import "vehicle";
@@ -36,6 +40,7 @@ h1 {
 
 label,
 legend {
+    margin-bottom: 0.25rem;
     padding: 0;
     font-size: var(--text-base);
     font-weight: 600;
@@ -48,6 +53,7 @@ input[type='radio'] {
 }
 
 .form-text {
+    display: block;
     font-size: var(--text-small);
     color: var(--theme-soft);
 }
@@ -80,13 +86,8 @@ a {
     outline-offset: 2px;
 }
 
-.dropdown-menu,
-.input-group-text,
-.form-control {
-    color: var(--theme-text);
-}
-
 .dropdown-menu {
+    color: var(--theme-text);
     background: var(--theme-ground);
     border: var(--line) solid var(--theme-strong);
     border-radius: var(--radius);
@@ -123,9 +124,25 @@ a {
     border-radius: var(--radius);
 }
 
-.alert .close {
+.alert--closes {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space);
+}
+
+.alert__close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.625rem -0.75rem -0.625rem 0;
+    padding: 0;
     color: inherit;
-    text-shadow: none;
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
 }
 
 .alert-success {
@@ -155,13 +172,9 @@ a {
     border-width: var(--line);
     border-radius: 0.5rem;
 
-    &,
-    &:hover {
-        color: var(--theme-text);
-    }
-
-    &:focus {
-        box-shadow: none !important;
+    &:focus-visible {
+        outline: 3px solid var(--theme-text);
+        outline-offset: 2px;
     }
 }
 
@@ -172,23 +185,14 @@ a {
 }
 
 @mixin button($ground, $hover, $text, $edge) {
-    &,
-    &:hover,
-    &:focus,
-    &:disabled,
-    &.disabled,
-    &:not(:disabled):not(.disabled):active,
-    &:not(:disabled):not(.disabled).active,
-    .show > &.dropdown-toggle {
-        color: $text;
-        background-color: $ground;
-        border-color: $edge;
-    }
+    --bs-btn-bg: #{$ground};
+    --bs-btn-hover-bg: #{$hover};
+    --bs-btn-active-bg: #{$hover};
+    --bs-btn-disabled-bg: #{$ground};
 
-    &:not(:disabled):not(.disabled):hover,
-    &:not(:disabled):not(.disabled):active,
-    &:not(:disabled):not(.disabled).active {
-        background-color: $hover;
+    @each $state in '', 'hover-', 'active-', 'disabled-' {
+        --bs-btn-#{$state}color: #{$text};
+        --bs-btn-#{$state}border-color: #{$edge};
     }
 }
 
@@ -241,37 +245,48 @@ a {
     overflow: auto;
 }
 
-.text-muted {
-    color: var(--theme-soft) !important;
+// The pages of a long list.
+.pages {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: var(--space);
 }
 
-.pagination {
-    margin-bottom: 0;
-    gap: 0.3rem;
-}
-
-.page-item .page-link {
-    background: var(--theme-ground);
-    border: 1px solid var(--theme-rule);
+.pages__page {
+    display: grid;
+    flex: 0 1 2.75rem;
+    place-items: center;
+    min-width: 0;
+    height: 2.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     border-radius: var(--radius);
-    color: var(--theme-text);
+
+    &:hover {
+        background: var(--theme-tint);
+    }
+
+    &[aria-current] {
+        color: var(--theme-on-strong);
+        background: var(--theme-strong);
+    }
 }
 
-.page-item.active .page-link {
-    background: var(--theme-strong);
-    border-color: var(--theme-strong);
-}
-
-.input-group-text {
+.pages__gap {
     color: var(--theme-soft);
-    background: var(--theme-tint);
-    border-color: var(--theme-rule);
 }
 
 .form-control {
     min-height: 2.875rem;
+    color: var(--theme-text);
     background: var(--theme-ground);
     border: var(--line) solid var(--theme-edge);
+}
+
+// The browser draws the arrow of a list, in the colours of the theme.
+select.form-control {
+    appearance: auto;
 }
 
 .form-control::placeholder {
@@ -319,12 +334,81 @@ a {
     margin-top: 0.2rem;
 }
 
-.form-control-file {
+.field__file {
+    display: block;
     width: 100%;
     padding: 0.55rem 0.75rem;
     background: var(--theme-tint);
     border: 1px dashed var(--theme-edge);
     border-radius: var(--radius);
+}
+
+// A day, typed or picked. The calendar of the browser lies unseen over the icon.
+.day-field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+
+    .form-control {
+        width: 100%;
+        padding-right: 2.25rem;
+    }
+}
+
+.day-field__picker {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    color: var(--theme-soft);
+
+    &:hover {
+        color: var(--theme-text);
+    }
+
+    input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+}
+
+// A finger opens the calendar from anywhere in the field.
+@media (pointer: coarse) {
+    .day-field__picker {
+        left: 0;
+        justify-items: end;
+        width: auto;
+        padding-right: 0.5rem;
+    }
+}
+
+.progress {
+    --bs-progress-bg: var(--theme-tint);
+    --bs-progress-bar-bg: var(--theme-strong);
+    margin-bottom: 0.75rem;
+}
+
+.progress-bar {
+    &[data-state='done'] {
+        --bs-progress-bar-bg: var(--theme-success);
+    }
+
+    &[data-state='failed'] {
+        --bs-progress-bar-bg: var(--theme-danger-fill);
+    }
+
+    // Something went wrong and the version before is being put back.
+    &[data-state='back'] {
+        --bs-progress-bar-bg: var(--theme-soon);
+    }
 }
 
 .filter-panel {
@@ -431,6 +515,11 @@ a {
 }
 
 @media (max-width: 767.98px) {
+    // The year, the two days, and the two buttons, a row each.
+    .filter-panel__field:first-child {
+        grid-column: 1 / -1;
+    }
+
     .location-panel {
         flex-direction: column;
         align-items: stretch;

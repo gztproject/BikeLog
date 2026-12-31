@@ -1,12 +1,10 @@
-import '../common/datePicker';
+document.querySelector('#bike_vin').addEventListener('input', ({ target }) => {
+    target.value = target.value.toUpperCase().replace(/\s+/g, '');
+});
 
-$(function () {
-    $('#bike_vin').on('input', function onVinInput() {
-        this.value = this.value.toUpperCase().replace(/\s+/g, '');
-    });
-
-    // The form takes the colour that is chosen, so one sees how it looks.
-    $('input[name="bike[colour]"]').on('change', function onColourChosen() {
-        this.form.dataset.vehicle = this.value;
+// The form takes the colour that is chosen, so one sees how it looks.
+document.querySelectorAll('input[name="bike[colour]"]').forEach((choice) => {
+    choice.addEventListener('change', () => {
+        choice.form.dataset.vehicle = choice.value;
     });
 });

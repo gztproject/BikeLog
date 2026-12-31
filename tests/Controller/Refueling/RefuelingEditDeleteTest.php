@@ -78,8 +78,8 @@ class RefuelingEditDeleteTest extends CatalogueWebTestCase
         self::assertSame('Tracer', trim($crawler->filter('#refueling-vehicle')->text()));
         self::assertFalse($form->has('refueling[bike]'));
         self::assertFalse($form->has('refueling[latitude]'));
-        self::assertCount(0, $crawler->filter('#datetimepicker1, #refresh-location, #refueling-relative-mileage'));
-        self::assertCount(1, $crawler->filter('input.js-date-picker'));
+        self::assertCount(0, $crawler->filter('[data-fresh], #refresh-location, #refueling-relative-mileage'));
+        self::assertCount(1, $crawler->filter('.day-field input[type="date"]:not([name])'), 'the calendar only fills in the field');
         self::assertStringNotContainsString('js/refueling/new', $rider->getResponse()->getContent());
     }
 
