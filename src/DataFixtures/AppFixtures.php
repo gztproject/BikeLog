@@ -27,7 +27,7 @@ class AppFixtures extends Fixture {
 	 * @see \Doctrine\Common\DataFixtures\FixtureInterface::load()
 	 */
 	public function load(ObjectManager $manager): void {
-	    $usersInitilizer = new UsersInitializer ( $manager, "/InitData/users.tsv", $this->$passwordHasher, $this->loggerInterface );
+	    $usersInitilizer = new UsersInitializer ( $manager, "/InitData/users.tsv", $this->passwordHasher, $this->loggerInterface );
 		$migrator = $usersInitilizer->createDbMigrator ();
 		$users = $usersInitilizer->generate ( $migrator );
 

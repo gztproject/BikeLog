@@ -28,6 +28,17 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: "!ChangeMe!"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
 
     steps:
       - name: Checkout
@@ -39,7 +50,7 @@ jobs:
           php-version: "8.2"
           coverage: none
           tools: composer:v2
-          extensions: intl, pdo_pgsql
+          extensions: intl, pdo_pgsql, pdo_mysql
 
       - name: Cache Composer dependencies
         uses: actions/cache@v4
@@ -60,6 +71,27 @@ jobs:
 
       - name: Lint YAML config
         run: php bin/console lint:yaml translations/messages.en.yaml translations/messages.sl.yaml config/packages config/routes
+
+      # An empty database built by the migrations alone must end up exactly as
+      # the entity mappings describe it. This fails when a mapping changes
+      # without a migration, or a migration does not match the mapping.
+      - name: Build a PostgreSQL database from the migrations
+        env:
+          DATABASE_URL: "postgresql://app:!ChangeMe!@127.0.0.1:5432/app_migrations?serverVersion=16&charset=utf8"
+        run: |
+          php bin/console doctrine:database:create
+          php bin/console doctrine:migrations:migrate --no-interaction
+          php bin/console doctrine:migrations:up-to-date
+          php bin/console doctrine:schema:validate
+
+      - name: Build a MariaDB database from the migrations
+        env:
+          DATABASE_URL: "mysql://root:!ChangeMe!@127.0.0.1:3306/app_migrations?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
+        run: |
+          php bin/console doctrine:database:create
+          php bin/console doctrine:migrations:migrate --no-interaction
+          php bin/console doctrine:migrations:up-to-date
+          php bin/console doctrine:schema:validate
 
       - name: Run PHPUnit
         run: php bin/phpunit
