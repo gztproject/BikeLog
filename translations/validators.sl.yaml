@@ -1,6 +1,6 @@
 refueling:
   datetime_required: Izberite datum točenja.
-  bike_required: Izberite motor za ta vnos.
+  bike_required: Izberite vozilo za ta vnos.
   odometer_required: Vnesite stanje števca.
   odometer_numeric: Stanje števca mora biti število.
   odometer_non_negative: Stanje števca ne sme biti negativno.
@@ -12,7 +12,7 @@ refueling:
   price_non_negative: Cena ne sme biti negativna.
 maintenance:
   date_required: Izberite datum servisa.
-  bike_required: Izberite motor za ta vnos.
+  bike_required: Izberite vozilo za ta vnos.
   odometer_required: Vnesite stanje števca.
   odometer_numeric: Stanje števca mora biti število.
   odometer_non_negative: Stanje števca ne sme biti negativno.

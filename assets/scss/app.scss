@@ -29,13 +29,18 @@ $web-font-path: 'data:text/css;base64,';
     --theme-border-strong: #bcccdc;
     --theme-body-text: #1f2933;
     --theme-heading: #102a43;
-    --theme-muted: #627d98;
+    --theme-muted: #556f89;
     --theme-link: #155e75;
     --theme-link-hover: #0f4c5c;
     --theme-accent: #9b3412;
     --theme-accent-soft: rgba(249, 115, 22, 0.12);
     --theme-success: #0b6e4f;
     --theme-success-soft: rgba(11, 110, 79, 0.1);
+    --theme-danger: #b42318;
+    --theme-danger-soft: rgba(248, 113, 113, 0.14);
+    --theme-action: #155e75;
+    --theme-action-hover: #0f4c5c;
+    --theme-action-contrast: #ffffff;
     --theme-hover: rgba(16, 42, 67, 0.06);
     --theme-shadow: 0 20px 48px rgba(15, 23, 42, 0.08);
     --theme-shadow-soft: 0 12px 30px rgba(15, 23, 42, 0.18);
@@ -64,6 +69,11 @@ $web-font-path: 'data:text/css;base64,';
     --theme-accent-soft: rgba(245, 158, 11, 0.14);
     --theme-success: #3ecf8e;
     --theme-success-soft: rgba(62, 207, 142, 0.12);
+    --theme-danger: #ff9b8f;
+    --theme-danger-soft: rgba(248, 113, 113, 0.14);
+    --theme-action: #1b7490;
+    --theme-action-hover: #18647c;
+    --theme-action-contrast: #ffffff;
     --theme-hover: rgba(159, 179, 200, 0.12);
     --theme-shadow: 0 24px 60px rgba(2, 6, 23, 0.4);
     --theme-shadow-soft: 0 16px 40px rgba(2, 6, 23, 0.45);
@@ -215,6 +225,54 @@ body,
     border-color: var(--theme-border-strong);
 }
 
+/* One colour for whatever a page is there to do: Bootstrap's own blue and green meant the same thing twice. */
+.btn-primary,
+.btn-success {
+    &,
+    &:disabled,
+    &.disabled {
+        color: var(--theme-action-contrast);
+        background-color: var(--theme-action);
+        border-color: var(--theme-action);
+    }
+
+    &:hover,
+    &:focus,
+    &:not(:disabled):not(.disabled):active,
+    .show > &.dropdown-toggle {
+        color: var(--theme-action-contrast);
+        background-color: var(--theme-action-hover);
+        border-color: var(--theme-action-hover);
+    }
+}
+
+.btn-outline-primary,
+.btn-outline-success {
+    color: var(--theme-link);
+    border-color: var(--theme-link);
+
+    &:hover,
+    &:focus,
+    &:not(:disabled):not(.disabled):active {
+        color: var(--theme-action-contrast);
+        background-color: var(--theme-action);
+        border-color: var(--theme-action);
+    }
+}
+
+.btn-outline-danger {
+    color: var(--theme-danger);
+    border-color: var(--theme-danger);
+}
+
+.btn-link {
+    color: var(--theme-link);
+
+    &:hover {
+        color: var(--theme-link-hover);
+    }
+}
+
 nav.dev {
     background-color: darkred !important;
 }
@@ -279,10 +337,6 @@ nav.dev {
     gap: 0.75rem;
     justify-content: flex-end;
     align-items: flex-start;
-}
-
-.dashboard-page__primary-action {
-    box-shadow: 0 12px 24px rgba(11, 110, 79, 0.22);
 }
 
 .dashboard-stat-strip {
@@ -793,6 +847,11 @@ nav.dev {
 }
 
 .filter-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+    margin-bottom: 1rem;
     padding: 1rem;
     background: color-mix(in srgb, var(--theme-surface) 92%, transparent);
     border: 1px solid var(--theme-border);
@@ -800,8 +859,13 @@ nav.dev {
     box-shadow: var(--theme-shadow);
 }
 
-.filter-panel fieldset:last-child {
-    margin-bottom: 0;
+.filter-panel__field {
+    min-width: 0;
+}
+
+.filter-panel__field label {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
 }
 
 .location-panel {
@@ -822,11 +886,11 @@ nav.dev {
 }
 
 .location-status.status-ready {
-    color: #0b6e4f;
+    color: var(--theme-success);
 }
 
 .location-status.status-error {
-    color: #b42318;
+    color: var(--theme-danger);
 }
 
 .refueling-mileage-assistant {
@@ -1222,8 +1286,8 @@ nav.dev {
 }
 
 .status-pill--overdue {
-    color: #b42318;
-    background: rgba(248, 113, 113, 0.14);
+    color: var(--theme-danger);
+    background: var(--theme-danger-soft);
 }
 
 .service-interval-table__task {

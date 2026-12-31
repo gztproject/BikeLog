@@ -27,6 +27,8 @@
         </div>
     </div>
 
+    {{ include('common/filters/_dateBikeYearFilter.html.twig') }}
+
     <section class="inventory-panel">
         <div class="inventory-panel__header">
             <div>
@@ -44,12 +46,4 @@
 
     {{ knp_pagination_render(maintenances) }}
 </section>
-{% endblock %}
-
-{% block sidebar %}
-
-{{ parent() }}
-{{ include('common/filters/_dateBikeYearFilter.html.twig') }}
-
-
 {% endblock %}

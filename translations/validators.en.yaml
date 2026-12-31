@@ -1,10 +1,10 @@
 refueling:
-  datetime_required: Choose the refueling date.
-  bike_required: Choose the bike for this entry.
+  datetime_required: Choose the refuelling date.
+  bike_required: Choose the vehicle for this entry.
   odometer_required: Enter the odometer reading.
   odometer_numeric: Odometer must be a number.
   odometer_non_negative: Odometer cannot be negative.
-  odometer_below_latest: Odometer must be at least %minimum% km for entries after the latest refueling.
+  odometer_below_latest: Odometer must be at least %minimum% km for entries after the latest refuelling.
   odometer_below_purchase: Odometer must be at least %minimum% km.
   fuel_quantity_required: Enter the fuel quantity.
   fuel_quantity_positive: Fuel quantity must be greater than zero.
@@ -12,7 +12,7 @@ refueling:
   price_non_negative: Price cannot be negative.
 maintenance:
   date_required: Choose the service date.
-  bike_required: Choose the bike for this entry.
+  bike_required: Choose the vehicle for this entry.
   odometer_required: Enter the odometer reading.
   odometer_numeric: Odometer must be a number.
   odometer_non_negative: Odometer cannot be negative.

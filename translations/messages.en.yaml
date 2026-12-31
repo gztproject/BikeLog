@@ -1,7 +1,7 @@
 title:
   new:
-    bike: New bike
-    refueling: New refueling
+    bike: New vehicle
+    refueling: New refuelling
     user: New user
     maintenance: New maintenance
     model: New model
@@ -15,8 +15,8 @@ title:
     bike: Delete vehicle
   login: Safe login
   homepage: BikeLog 
-  myBikes: My bikes
-  refueling: Refueling
+  myBikes: My vehicles
+  refueling: Refuellings
   maintenance: Maintenance
   workshop: Workshop
   workshops: Workshops
@@ -56,23 +56,23 @@ title:
 
 label:
   update:
-    bike: Update bike
-    refueling: Update refueling
+    bike: Update vehicle
+    refueling: Update refuelling
   workshopProfile: Workshop profile
   workshopActions: Workshop actions
   workshopCount: Workshops shown
   workshopOverview: Workshop overview
   name: Name
-  inventoryCount: Bikes shown
+  inventoryCount: Vehicles shown
   visibleOnThisPage: Current page
   totalOdometer: Fleet odometer
   totalDistance: Logged distance
   totalMaintenanceCosts: Maintenance spend
   totalFuelCosts: Fuel spend
   totalSpend: Total spend
-  bikeOverview: Bike overview
+  bikeOverview: Vehicle overview
   costsToDate: Total spend
-  lastRefueling: Last refueling
+  lastRefueling: Last refuelling
   lastMaintenance: Last maintenance
   alertsOpen: Open alerts
   notRecorded: Not recorded
@@ -127,7 +127,7 @@ label:
     not_tracked: Not tracked
     heading: Against the plan
   units:
-    bikes: bikes
+    bikes: vehicles
     services: services
     workshops: workshops
   workshop:
@@ -139,18 +139,18 @@ label:
     hours: h
   noneFound:
     users: Can't find any users.
-    refuelings: Can't find any refuelings
+    refuelings: Can't find any refuellings.
     maintenances: Can't find any maintenance entries.
     workshops: Can't find any workshops.
     clients: No clients yet.
-    bikes: Can't find any bikes.
+    bikes: Can't find any vehicles.
   username: Username
   password: Password
   repeatPassword: Repeat password
   rememberMe: Remember me
   date: Date
   datetime: Date
-  bike: Bike
+  bike: Vehicle
   year: Year
   dateFrom: From
   dateTo: To  
@@ -170,7 +170,7 @@ label:
   picture: Picture
   fuelTankSize: Tank size
   isTankFull: Full tank
-  isNotBreakingContinuum: No skipped refuelings 
+  isNotBreakingContinuum: No skipped refuellings
   email: E-mail
   actions: Actions
   firstname: Name
@@ -247,6 +247,7 @@ label:
   emailYearlyOverview: Yearly overview
   emailLanguage: Language of the emails
   clear: Clear
+  filter: Filter
   create:
     maintenance: Create maintenance
   save:
@@ -265,8 +266,8 @@ label:
 
 action:
   add:
-    bike: Add bike
-    refueling: Add refueling
+    bike: Add vehicle
+    refueling: Add refuelling
     maintenance: Add maintenance
     user: Add user
     task: Add task
@@ -287,9 +288,9 @@ action:
   login: Log in
   save: Save
   locate: Refresh location
-  manageBikePlan: Bike service plan
+  manageBikePlan: Vehicle service plan
   manageModelPlan: Model service plan
-  addBikeOverride: Add bike override
+  addBikeOverride: Add a task for this vehicle
   backToList: Back to list
   back_to_list: Back to list
   cancel: Cancel
@@ -360,47 +361,47 @@ update:
 
 body:
   dashboard:
-    summary: A clear workshop-style view of your bikes, service history, and day-to-day activity.
-    inventory: Current motorcycles prepared for the shop floor and ready for inspection.
-    sidebar: Start a new bike record and keep the workshop inventory current.
+    summary: Your vehicles, what they need next, and what you logged last.
+    inventory: Mileage, fuel and service figures for each vehicle.
+    sidebar: Add another vehicle to follow its fuel, service and reminders.
     due: Service tasks and reminders that are overdue or due soon, on all your vehicles.
     nothingDue: Nothing is due. Everything you follow is on schedule.
     nothingFollowed: Nothing is being followed yet. Give a vehicle a model with a service plan, or add a reminder.
   bikeIndex:
-    summary: A workshop-style bike register with mileage, fuel, and service context available at a glance.
-    inventory: Review each bike, open its detail page, or jump straight into refueling and maintenance work.
-    sidebar: Create a bike or register the next fuel stop without leaving the dashboard.
-    empty: Start the inventory with your first motorcycle and its workshop record.
+    summary: All your vehicles with their mileage, fuel and service figures.
+    inventory: Open a vehicle, or log a refuelling or a service on it.
+    sidebar: Add a vehicle or log the next refuelling.
+    empty: Add your first vehicle to start logging.
   workshopIndex:
     summary: Workshops you belong to, with ownership and logged service time at a glance.
-    inventory: Open a workshop to review clients, bikes, and maintenance history recorded there.
+    inventory: Open a workshop to review clients, vehicles, and maintenance history recorded there.
     sidebar: Return to the dashboard or open a workshop from the list to continue shop-floor work.
   workshopShow:
-    ownerSummary: Client bikes and maintenance logged against this workshop, with total time spent.
+    ownerSummary: Client vehicles and maintenance logged against this workshop, with total time spent.
     ownerSidebar: Review ownership, client count, and accumulated work time for this workshop.
-    clientInventory: Bikes and service entries recorded for this client at this workshop.
+    clientInventory: Vehicles and service entries recorded for this client at this workshop.
     noClients: No clients are linked to this workshop yet.
     memberSummary: Your membership details for this workshop.
     memberInventory: Basic workshop information available to members.
     memberSidebar: Jump back to the workshop list or the main dashboard.
   bikeShow:
-    summary: A workshop-ready bike file with fuel, maintenance, and service timing in one place.
-    statistics: Key running costs, refueling sample quality, and tracked service items.
+    summary: Fuel, maintenance and what is due on this vehicle.
+    statistics: Key running costs, refuelling sample quality, and tracked service items.
     parts: Part-by-part service history, interval adherence, and current performance against the service plan.
     partSelector: Focus one part at a time to review its service trend, interval fit, and history.
     upcoming: The next service events sorted by urgency, including due mileage and dates.
     alerts: Overdue work and weak fuel statistics that need attention first.
     serviceIntervals: Current service intervals with history pulled from recent maintenance entries.
-    refueling: Refueling history with averages based on full, meaningful samples instead of tiny top-ups.
-    maintenance: Workshop history, time spent, and costs recorded for this bike.
+    refueling: Refuelling history with averages based on full, meaningful samples instead of tiny top-ups.
+    maintenance: Workshop history, time spent, and costs recorded for this vehicle.
     sidebar: Log fuel, add maintenance, or jump straight into the service schedule from here.
-    noAlerts: No active alerts. This bike is currently on schedule.
-    noUpcomingEvents: No service intervals are configured for this bike.
+    noAlerts: No active alerts. This vehicle is currently on schedule.
+    noUpcomingEvents: No service intervals are configured for this vehicle.
     usingPurchaseBaseline: When a task has never been recorded, the purchase date or purchase odometer is used as the starting point.
     refuelingThreshold: Fuel averages ignore partial or very small fills below %threshold% l.
-    refuelingPending: Fuel averages need a full refueling of at least %threshold% l before they become reliable.
-    refuelingSingleSample: Fuel averages are currently based on a single qualified full refueling.
-    refuelingFiltered: "%count% small or partial refuelings were excluded from the fuel averages."
+    refuelingPending: Fuel averages need a full refuelling of at least %threshold% l before they become reliable.
+    refuelingSingleSample: Fuel averages are currently based on a single qualified full refuelling.
+    refuelingFiltered: "%count% small or partial refuellings were excluded from the fuel averages."
     noPartStats: No part-level service history is available yet.
     noPartHistory: No maintenance entries have been recorded for this part yet.
   servicePlan:
@@ -543,7 +544,7 @@ menu:
   user: User
   logout: Logout
   users: Users
-  bikes: Bikes
+  bikes: Vehicles
   workshops: Workshops
   updater: Updates
   catalogue: Parts and tasks
@@ -558,19 +559,19 @@ help:
  locationReady: Current location attached.
  locationUnavailable: Current location is unavailable.
  locationUnsupported: Browser location is not available.
- refuelingSelectBike: Select a bike to enable live mileage assistance.
+ refuelingSelectBike: Select a vehicle to enable live mileage assistance.
  refuelingCurrentOdometer: Current recorded odometer
  refuelingRelativeBaseline: Relative mileage baseline
- refuelingBaselineLastRefueling: last refueling
+ refuelingBaselineLastRefueling: last refuelling
  refuelingBaselinePurchase: purchase odometer
  refuelingRelativeReady: Relative mileage adds to
- refuelingRelativeDisabled: Relative mileage is only available for entries on or after the latest refueling.
- refuelingRelativeDisabledContinuum: Relative mileage is disabled while skipped refuelings are allowed.
+ refuelingRelativeDisabled: Relative mileage is only available for entries on or after the latest refuelling.
+ refuelingRelativeDisabledContinuum: Relative mileage is disabled while skipped refuellings are allowed.
  refuelingOdometerMinimum: Minimum odometer for this entry
  refuelingOdometerValid: Odometer is in range. Minimum expected value
- refuelingOdometerTooLow: Odometer is too low for this bike. Minimum expected value
+ refuelingOdometerTooLow: Odometer is too low for this vehicle. Minimum expected value
  refuelingTankFull: Keep this checked for full-tank entries so fuel averages stay reliable.
- refuelingContinuum: Keep continuity enabled when this entry belongs directly after the previous refueling.
+ refuelingContinuum: Keep continuity enabled when this entry belongs directly after the previous refuelling.
  bike:
    model: The model supplies the service plan. Leave it empty for a vehicle you only keep a fuel log for.
  servicePlan:
@@ -615,7 +616,7 @@ mail:
     intro: What you recorded in this period.
     allVehicles: All vehicles
     distance: Distance
-    refuelings: Refuelings
+    refuelings: Refuellings
     fuel: Fuel
     consumption: Consumption
     fuelCost: Fuel cost

@@ -23,9 +23,9 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
- * The maintenance list can be narrowed to a year or a date range from the sidebar.
+ * The maintenance list can be narrowed to a year or a date range with the filter above it.
  *
- * The sidebar sends the start and the end of the picked days as Unix timestamps in
+ * The filter sends the start and the end of the picked days as Unix timestamps in
  * the browser's timezone, while a maintenance only stores a calendar date. These
  * tests fail while the list cannot be filtered at all, and while a rider whose
  * browser is in another timezone than the server gets the neighbouring day too.
