@@ -12,6 +12,8 @@ use App\Entity\Manufacturer\CreateManufacturerCommand;
 use App\Entity\Manufacturer\Manufacturer;
 use App\Entity\Model\CreateModelCommand;
 use App\Entity\Model\Model;
+use App\Entity\Reminder\Reminder;
+use App\Entity\Reminder\ReminderCommand;
 use App\Entity\ServicePlan\PlanLine;
 use App\Entity\ServicePlan\PlanLineCommand;
 use App\Entity\Task\CreateTaskCommand;
@@ -223,6 +225,24 @@ abstract class CatalogueWebTestCase extends WebTestCase
         }
 
         $this->save($maintenance);
+    }
+
+    /**
+     * A reminder on the vehicle, due on a day given the way strtotime reads it
+     * ("today +10 days"), at an odometer reading, or both.
+     */
+    protected function addReminder(Bike $bike, string $title, ?string $due, ?int $dueOdometer = null, ?int $repeatMonths = null, int $warnDays = 30): Reminder
+    {
+        $bike = $this->entityManager()->find(Bike::class, $bike->getId());
+        $command = new ReminderCommand();
+        $command->title = $title;
+        $command->dueDate = null === $due ? null : new \DateTimeImmutable($due);
+        $command->dueOdometer = $dueOdometer;
+        $command->repeatEvery = $repeatMonths;
+        $command->repeatUnit = Reminder::UNIT_MONTHS;
+        $command->warnDays = $warnDays;
+
+        return $this->save($bike->createReminder($command, $bike->getOwner()));
     }
 
     /**

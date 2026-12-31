@@ -1,0 +1,6 @@
+{# How often a reminder comes back, in words: "every year", "every 2 years", "every 6 months". Expects months. #}
+{% if months % 12 == 0 %}
+    {{ 'label.everyYears'|trans({'%count%': months // 12}) }}
+{% else %}
+    {{ 'label.everyMonthsCount'|trans({'%count%': months}) }}
+{% endif %}

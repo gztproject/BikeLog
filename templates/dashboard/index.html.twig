@@ -20,6 +20,57 @@
         </div>
     </div>
 
+    <div id="dashboard-due" class="inventory-panel dashboard-due">
+        <div class="inventory-panel__header">
+            <div>
+                <h2 class="inventory-panel__title">{{ 'title.due'|trans }}</h2>
+                <p class="inventory-panel__subtitle">{{ 'body.dashboard.due'|trans }}</p>
+            </div>
+            <span class="inventory-panel__badge">{{ attentionCount|number_format }}</span>
+        </div>
+
+        {% if attention is not empty %}
+            {# The most urgent and every reminder are in sight; a long list folds the rest away so the vehicles stay within reach. #}
+            <ul class="service-event-list">
+                {% for item in attention %}
+                    {{ include('due/_item.html.twig', {item: item, today: today, showVehicle: true}, with_context = false) }}
+                {% endfor %}
+            </ul>
+            {% if attentionFolded is not empty %}
+                <details class="dashboard-due__more">
+                    <summary>{{ 'action.showMore'|trans({'%count%': attentionFolded|length}) }}</summary>
+                    <ul class="service-event-list">
+                        {% for item in attentionFolded %}
+                            {{ include('due/_item.html.twig', {item: item, today: today, showVehicle: true}, with_context = false) }}
+                        {% endfor %}
+                    </ul>
+                </details>
+            {% endif %}
+        {% elseif followedCount > 0 %}
+            <p class="bike-detail__empty">{{ 'body.dashboard.nothingDue'|trans }}</p>
+        {% else %}
+            <p class="bike-detail__empty">{{ 'body.dashboard.nothingFollowed'|trans }}</p>
+        {% endif %}
+
+        {% if comingUp is not empty %}
+            <h3 class="dashboard-due__subtitle">{{ 'title.comingUp'|trans }}</h3>
+            <ul class="service-event-list service-event-list--compact">
+                {% for item in comingUp %}
+                    {{ include('due/_item.html.twig', {item: item, today: today, showVehicle: true, showActions: false}, with_context = false) }}
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="dashboard-due__actions">
+            <a href="{{ path('reminder_index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fa fa-bell" aria-hidden="true"></i> {{ 'title.reminders'|trans }}
+            </a>
+            <a href="{{ path('reminder_new') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.reminder'|trans }}
+            </a>
+        </div>
+    </div>
+
     <div class="inventory-panel">
         <div class="inventory-panel__header">
             <div>

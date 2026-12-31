@@ -3,12 +3,15 @@ namespace App\Entity\Bike;
 
 use Doctrine\ORM\Mapping as ORM;
 use App\Entity\Base\AggregateBase;
+use App\Due\PlanStatusCalculator;
 use App\Entity\Component\Component;
 use App\Entity\Maintenance\CreateMaintenanceCommand;
 use App\Entity\Maintenance\Maintenance;
 use App\Entity\Model\Model;
 use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Entity\Refueling\Refueling;
+use App\Entity\Reminder\Reminder;
+use App\Entity\Reminder\ReminderCommand;
 use App\Entity\ServicePlan\PlanLine;
 use App\Entity\ServicePlan\PlanLineCommand;
 use App\Entity\Task\Task;
@@ -16,7 +19,6 @@ use App\Entity\User\User;
 use App\Entity\Workshop\Workshop;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use DateInterval;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -42,14 +44,6 @@ class Bike extends AggregateBase
     private const PERFORMANCE_UNDER_THRESHOLD = 0.85;
 
     private const PERFORMANCE_OVER_THRESHOLD = 1.15;
-
-    private const SERVICE_WARNING_FRACTION = 0.1;
-
-    private const SERVICE_WARNING_MAX_DISTANCE = 500;
-
-    private const SERVICE_WARNING_MAX_DAYS = 14;
-
-    private const SERVICE_WARNING_MAX_DAYS_YEARLY = 30;
 
     private const AVERAGE_DAYS_PER_MONTH = 30.44;
 
@@ -110,6 +104,13 @@ class Bike extends AggregateBase
      * @ORM\OneToMany(targetEntity="App\Entity\ServicePlan\PlanLine", mappedBy="bike")
      */
     private $planLines;
+
+    /**
+     * What to remember for this vehicle besides its service plan.
+     *
+     * @ORM\OneToMany(targetEntity="App\Entity\Reminder\Reminder", mappedBy="bike")
+     */
+    private $reminders;
 
     /**
      *
@@ -180,6 +181,7 @@ class Bike extends AggregateBase
         $this->purchaseDate = $c->purchaseDate;
         $this->year = $c->year;
         $this->planLines = new ArrayCollection();
+        $this->reminders = new ArrayCollection();
         $this->vin = $c->vin ?? "";
         $this->purchaseOdometer = $c->purchaseOdometer;
         $this->fuelTankSize = $c->fuelTanksize;
@@ -231,6 +233,31 @@ class Bike extends AggregateBase
     public function removePlanLine(PlanLine $line): void
     {
         $this->planLines->removeElement($line);
+    }
+
+    /**
+     * Adds something to remember for this vehicle.
+     *
+     * @param ReminderCommand $c
+     * @param User $user
+     * @return Reminder
+     */
+    public function createReminder(ReminderCommand $c, User $user): Reminder
+    {
+        $reminder = new Reminder($c, $this, $user);
+        $this->reminders->add($reminder);
+        return $reminder;
+    }
+
+    /**
+     * Takes a reminder off this vehicle. The caller removes it from the
+     * database.
+     *
+     * @param Reminder $reminder
+     */
+    public function removeReminder(Reminder $reminder): void
+    {
+        $this->reminders->removeElement($reminder);
     }
 
     /**
@@ -754,51 +781,73 @@ class Bike extends AggregateBase
     }
 
     /**
+     * Every reminder of this vehicle, finished ones included.
+     *
+     * @return Collection|Reminder[]
+     */
+    public function getReminders(): Collection
+    {
+        return $this->reminders;
+    }
+
+    /**
+     * What was paid when reminders were done: registration, insurance,
+     * inspections and the like.
+     *
+     * @return float
+     */
+    public function getTotalOtherCosts(): float
+    {
+        $total = 0.0;
+        foreach ($this->reminders as $reminder) {
+            $total += $reminder->getTotalCost();
+        }
+        return round($total, 2);
+    }
+
+    /**
+     * Everything this vehicle has cost to run: fuel, maintenance and the
+     * costs recorded with reminders. The purchase price is not part of it.
+     *
+     * @return float
+     */
+    public function getTotalRunningCosts(): float
+    {
+        return round($this->getTotalFuelPrice() + $this->getTotalMaintenanceCosts() + $this->getTotalOtherCosts(), 2);
+    }
+
+    /**
      * Where every followed task of the service plan stands today.
      *
+     * @see PlanStatusCalculator for how a status is worked out
      * @return array
      */
     public function getServiceStatuses(): array
     {
-        $statuses = [];
-        $referenceDate = new DateTimeImmutable('today');
-
-        foreach ($this->getServicePlan() as $entry) {
-            if (! $entry['line']->isTracked())
-                continue;
-
-            $statuses[] = $this->buildServiceStatus($entry['line'], $entry['source'], $referenceDate);
-        }
-
-        return $statuses;
+        return PlanStatusCalculator::statusesFor($this);
     }
 
     /**
+     * The tasks that come up next, the most urgent first.
      *
      * @return array
      */
     public function getUpcomingServiceEvents(): array
     {
-        $statuses = $this->getServiceStatuses();
-        usort($statuses, [$this, 'compareServiceStatuses']);
-
-        return array_slice($statuses, 0, self::UPCOMING_SERVICE_LIMIT);
+        return array_slice(PlanStatusCalculator::sortByUrgency($this->getServiceStatuses()), 0, self::UPCOMING_SERVICE_LIMIT);
     }
 
     /**
+     * The tasks that are overdue or due soon, the most urgent first.
      *
      * @return array
      */
     public function getServiceAlerts(): array
     {
-        $alerts = array_filter(
-            $this->getServiceStatuses(),
-            static fn (array $status): bool => $status['status'] !== 'ok'
-        );
-
-        usort($alerts, [$this, 'compareServiceStatuses']);
-
-        return array_values($alerts);
+        return array_values(array_filter(
+            PlanStatusCalculator::sortByUrgency($this->getServiceStatuses()),
+            static fn (array $status): bool => $status['status'] !== PlanStatusCalculator::STATUS_OK
+        ));
     }
 
     /**
@@ -978,191 +1027,6 @@ class Bike extends AggregateBase
         );
 
         return round($threshold, 2);
-    }
-
-    /**
-     * Where one plan line stands: how far it is from being due by distance,
-     * by time, or by both, and which of the two is closer.
-     *
-     * @param PlanLine $planLine
-     * @param string $source 'model' or 'bike'
-     * @param DateTimeImmutable $referenceDate
-     * @return array
-     */
-    private function buildServiceStatus(PlanLine $planLine, string $source, DateTimeImmutable $referenceDate): array
-    {
-        $task = $planLine->getTask();
-        $distance = $planLine->getDistance();
-        $months = $planLine->getMonths();
-        $lastServiceDate = $this->resolveLastTaskDate($task);
-        $lastServiceOdometer = $this->getLastTaskOdometer($task);
-
-        $status = [
-            'task' => $task,
-            'planLine' => $planLine,
-            'source' => $source,
-            'distance' => $distance,
-            'months' => $months,
-            'notes' => $planLine->getNotes(),
-            'status' => 'ok',
-            'dueBy' => null,
-            'remainingDistance' => null,
-            'remainingDays' => null,
-            'warningDistance' => null,
-            'warningDays' => null,
-            'dueOdometer' => null,
-            'dueDate' => null,
-            'lastServiceDate' => $lastServiceDate,
-            'lastServiceOdometer' => $lastServiceOdometer > 0 ? $lastServiceOdometer : null,
-            'hasRecordedService' => $lastServiceDate !== null || $lastServiceOdometer > 0,
-            'usesPurchaseBaseline' => false,
-            'sortValue' => PHP_FLOAT_MAX,
-        ];
-
-        // How much of the interval is left, per unit; the smaller one is the
-        // one that comes first.
-        $remainingFractions = [];
-        $statuses = [];
-
-        if ($distance !== null) {
-            $baselineOdometer = $lastServiceOdometer > 0 ? $lastServiceOdometer : $this->getPurchaseOdometer();
-            $status['usesPurchaseBaseline'] = $status['usesPurchaseBaseline'] || $lastServiceOdometer === 0;
-            $status['warningDistance'] = $this->resolveDistanceWarning($distance);
-            $status['dueOdometer'] = $baselineOdometer + $distance;
-            $status['remainingDistance'] = $status['dueOdometer'] - $this->getOdometer();
-
-            $statuses['distance'] = $this->resolveServiceStatus($status['remainingDistance'], $status['warningDistance']);
-            $remainingFractions['distance'] = $status['remainingDistance'] / $distance;
-        }
-
-        if ($months !== null) {
-            $baselineDate = DateTimeImmutable::createFromInterface($lastServiceDate ?? $this->getPurchaseDate())->setTime(0, 0);
-            $dueDate = $baselineDate->add(new DateInterval('P' . $months . 'M'));
-            $intervalDays = max(1, (int) $baselineDate->diff($dueDate)->format('%a'));
-
-            $status['usesPurchaseBaseline'] = $status['usesPurchaseBaseline'] || $lastServiceDate === null;
-            $status['warningDays'] = $this->resolveTimeWarning($months, $intervalDays);
-            $status['dueDate'] = $dueDate;
-            $status['remainingDays'] = (int) $referenceDate->diff($dueDate)->format('%r%a');
-
-            $statuses['time'] = $this->resolveServiceStatus($status['remainingDays'], $status['warningDays']);
-            $remainingFractions['time'] = $status['remainingDays'] / $intervalDays;
-        }
-
-        // The unit to show first is the one in the worst state, and between
-        // equals the one with the least of its interval left.
-        $rank = ['overdue' => 0, 'warning' => 1, 'ok' => 2];
-        $dueBy = null;
-        foreach ($statuses as $unit => $unitStatus) {
-            if ($dueBy === null
-                || $rank[$unitStatus] < $rank[$statuses[$dueBy]]
-                || ($rank[$unitStatus] === $rank[$statuses[$dueBy]] && $remainingFractions[$unit] < $remainingFractions[$dueBy])) {
-                $dueBy = $unit;
-            }
-        }
-
-        if ($dueBy !== null) {
-            $status['dueBy'] = $dueBy;
-            $status['status'] = $statuses[$dueBy];
-            $status['sortValue'] = $remainingFractions[$dueBy];
-        }
-
-        return $status;
-    }
-
-    /**
-     *
-     * @param Task $task
-     * @return DateTimeInterface|null
-     */
-    private function resolveLastTaskDate(Task $task): ?DateTimeInterface
-    {
-        $lastTaskTimestamp = $this->getLastTaskDate($task);
-
-        if ($lastTaskTimestamp <= 0) {
-            return null;
-        }
-
-        return (new DateTimeImmutable())->setTimestamp($lastTaskTimestamp);
-    }
-
-    /**
-     * How many kilometres before the due point a task counts as "due soon".
-     *
-     * Short intervals get a proportional window: with a fixed 500 km window a
-     * task that repeats every 300 km would never be "ok".
-     *
-     * @param int $distance
-     * @return int
-     */
-    private function resolveDistanceWarning(int $distance): int
-    {
-        $proportional = max(1, (int) round($distance * self::SERVICE_WARNING_FRACTION));
-
-        return min(self::SERVICE_WARNING_MAX_DISTANCE, $proportional);
-    }
-
-    /**
-     * How many days before the due date a task counts as "due soon": a tenth
-     * of the interval, but at most two weeks, or a month for yearly tasks.
-     *
-     * @param int $months
-     * @param int $intervalDays
-     * @return int
-     */
-    private function resolveTimeWarning(int $months, int $intervalDays): int
-    {
-        $proportional = max(1, (int) round($intervalDays * self::SERVICE_WARNING_FRACTION));
-        $longest = $months >= 12 ? self::SERVICE_WARNING_MAX_DAYS_YEARLY : self::SERVICE_WARNING_MAX_DAYS;
-
-        return min($longest, $proportional);
-    }
-
-    /**
-     *
-     * @param int $remaining
-     * @param int $warningThreshold
-     * @return string
-     */
-    private function resolveServiceStatus(int $remaining, int $warningThreshold): string
-    {
-        if ($remaining < 0) {
-            return 'overdue';
-        }
-
-        if ($remaining <= $warningThreshold) {
-            return 'warning';
-        }
-
-        return 'ok';
-    }
-
-    /**
-     *
-     * @param array $left
-     * @param array $right
-     * @return int
-     */
-    private function compareServiceStatuses(array $left, array $right): int
-    {
-        $priority = [
-            'overdue' => 0,
-            'warning' => 1,
-            'ok' => 2,
-        ];
-
-        $leftPriority = $priority[$left['status']] ?? 99;
-        $rightPriority = $priority[$right['status']] ?? 99;
-
-        if ($leftPriority !== $rightPriority) {
-            return $leftPriority <=> $rightPriority;
-        }
-
-        if ($left['sortValue'] !== $right['sortValue']) {
-            return $left['sortValue'] <=> $right['sortValue'];
-        }
-
-        return strcmp($left['task']->getName(), $right['task']->getName());
     }
 
     /**

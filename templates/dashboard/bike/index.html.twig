@@ -8,12 +8,14 @@
 {% set totalDistance = 0 %}
 {% set totalMaintenanceCost = 0 %}
 {% set totalFuelCost = 0 %}
+{% set totalOtherCost = 0 %}
 
 {% for bike in bikes %}
     {% set totalOdometer = totalOdometer + bike.odometer %}
     {% set totalDistance = totalDistance + bike.totalDistance %}
     {% set totalMaintenanceCost = totalMaintenanceCost + bike.totalMaintenanceCosts %}
     {% set totalFuelCost = totalFuelCost + bike.totalFuelPrice %}
+    {% set totalOtherCost = totalOtherCost + bike.totalOtherCosts %}
 {% endfor %}
 
 <section class="page-shell dashboard-page dashboard-page--bikes">
@@ -57,6 +59,11 @@
         <article class="dashboard-stat-card">
             <span class="dashboard-stat-card__label">{{ 'label.totalFuelCosts'|trans }}</span>
             <strong class="dashboard-stat-card__value">{{ totalFuelCost|number_format(2) }}</strong>
+            <span class="dashboard-stat-card__meta">EUR</span>
+        </article>
+        <article class="dashboard-stat-card">
+            <span class="dashboard-stat-card__label">{{ 'label.totalOtherCosts'|trans }}</span>
+            <strong class="dashboard-stat-card__value">{{ totalOtherCost|number_format(2) }}</strong>
             <span class="dashboard-stat-card__meta">EUR</span>
         </article>
     </div>

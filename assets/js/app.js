@@ -44,3 +44,11 @@ require('@mdi/font/css/materialdesignicons.min.css');
             // Badge is optional; failures stay silent.
         });
 })();
+
+// A form that removes something asks first: <form data-confirm="Really?">.
+document.addEventListener('submit', function (event) {
+    const form = event.target;
+    if (form instanceof HTMLFormElement && form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+        event.preventDefault();
+    }
+});

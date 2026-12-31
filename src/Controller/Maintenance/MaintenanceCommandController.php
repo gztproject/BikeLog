@@ -9,6 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\Bike\Bike;
 use App\Entity\Maintenance\CreateMaintenanceCommand;
+use App\Entity\MaintenanceTask\CreateMaintenanceTaskCommand;
+use App\Entity\Task\Task;
 use App\Form\Maintenance\MaintenanceType;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Doctrine\Persistence\ManagerRegistry;
@@ -26,6 +28,17 @@ class MaintenanceCommandController extends AbstractController {
 
 		$cmc = new CreateMaintenanceCommand ();
 		$cmc->bike = $bike;
+
+		// Coming from the due list: the task that is due is already on the form.
+		$taskId = ( string ) $request->query->get ( 'task', '' );
+		if ($request->isMethod ( 'GET' ) && preg_match ( '/^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$/', $taskId )) {
+			$task = $doctrine->getRepository ( Task::class )->find ( $taskId );
+			if ($task !== null) {
+				$cmtc = new CreateMaintenanceTaskCommand ();
+				$cmtc->task = $task;
+				$cmc->maintenanceTaskCommands = [ $cmtc ];
+			}
+		}
 
 		return $this->compileForm ( $cmc, $request, $doctrine );
 	}

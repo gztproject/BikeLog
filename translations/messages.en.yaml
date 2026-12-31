@@ -7,6 +7,7 @@ title:
     model: New model
     catalogue_component: New part
     catalogue_task: New task
+    reminder: New reminder
   list:
     users: User list
   delete:
@@ -30,10 +31,17 @@ title:
   edit:
     catalogue_component: Edit part
     catalogue_task: Edit task
+    reminder: Edit reminder
   catalogue: Parts and tasks
   tasks: Tasks
   fillPlan: Add several tasks at once
   vehicle: Vehicle
+  due: What's due
+  comingUp: Coming up
+  reminders: Reminders
+  remindersActive: Open reminders
+  remindersFinished: Finished
+  reminderDone: Done
   
 
 label:
@@ -193,6 +201,36 @@ label:
   displacement: Displacement (ccm)
   yearFrom: Made from
   yearTo: Made until
+  expectedAround: expected around
+  repeats: Repeats
+  repeatsNot: Does not repeat
+  everyYears: every year|every %count% years
+  everyMonthsCount: every month|every %count% months
+  allVehicles: All vehicles
+  reminder: Reminder
+  due: Due
+  status: Status
+  doneOn: Done on
+  totalOtherCosts: Other costs
+  reminderCostsToDate: "Costs recorded with reminders:"
+  vehicle: Vehicle
+  chooseVehicle: Choose a vehicle
+  reminderTitle: What to remember
+  dueAtOdometer: Due at (km)
+  repeatEvery: Repeat every
+  repeatUnit: Unit
+  unit:
+    years: years
+    months: months
+  warnDays: Warn (days before)
+  nextDueOn: Next due on
+  nextDueAtOdometer: Next due at (km)
+  reminderPreset:
+    registration: Registration
+    inspection: Technical inspection
+    insurance: Insurance
+    vignette: Vignette
+  costEur: Cost (EUR)
 
 
 action:
@@ -205,6 +243,7 @@ action:
     part: Add part
     model: Add model
     catalogueTask: Add it to the list of tasks.
+    reminder: Add reminder
   delete:
     user: Delete user
     entry: Delete
@@ -228,6 +267,10 @@ action:
   saveForBike: Save for this vehicle
   switchOffTask: Does not apply to this vehicle
   useModelDefault: Go back to the model's plan
+  markDone: Done
+  logService: Log the service
+  setAgain: Set again
+  showMore: Show %count% more
 
 update:
   channel:
@@ -267,6 +310,9 @@ body:
     summary: A clear workshop-style view of your bikes, service history, and day-to-day activity.
     inventory: Current motorcycles prepared for the shop floor and ready for inspection.
     sidebar: Start a new bike record and keep the workshop inventory current.
+    due: Service tasks and reminders that are overdue or due soon, on all your vehicles.
+    nothingDue: Nothing is due. Everything you follow is on schedule.
+    nothingFollowed: Nothing is being followed yet. Give a vehicle a model with a service plan, or add a reminder.
   bikeIndex:
     summary: A workshop-style bike register with mileage, fuel, and service context available at a glance.
     inventory: Review each bike, open its detail page, or jump straight into refueling and maintenance work.
@@ -331,6 +377,16 @@ body:
     general: Tasks that do not belong to one part.
     component: A part is what the tasks of a service plan are grouped by.
     task: A task can be put into the service plan of any model and logged on any vehicle.
+  reminder:
+    summary: "Things to remember that are not part of a service plan: registration, technical inspection, insurance, a vignette."
+    active: The most urgent first. Marking one done records the cost and moves it to its next date.
+    empty: No reminders yet.
+    finished: Done and not due again. Their costs still count.
+    confirmDelete: Delete this reminder? What was recorded for it, costs included, is deleted too.
+    form: Due on a date, at an odometer reading, or at whichever of the two comes first.
+    finishedEdit: This reminder is finished. Saving it makes it due again.
+    doneRepeating: Record when it was done and what it cost. The next date comes from how often it repeats; change it if it differs.
+    doneOnce: Record when it was done and what it cost. Without a next date the reminder is finished.
 
 flash:
   servicePlan:
@@ -363,6 +419,13 @@ flash:
     taskSaved: Task saved.
     taskInUse: This task is used in a service plan or in the maintenance history and cannot be deleted.
     taskDeleted: Task deleted.
+  reminder:
+    saved: Reminder saved.
+    deleted: Reminder deleted.
+    doneAndNext: Recorded. The reminder moved to its next date.
+    doneAndFinished: Recorded. The reminder is finished.
+    alreadyFinished: This reminder is already finished.
+    vehicleFirst: Add a vehicle first; a reminder belongs to one.
 
 status:
   ok: On schedule
@@ -382,6 +445,7 @@ menu:
   updater: Updates
   catalogue: Parts and tasks
   servicePlans: Service plans
+  reminders: Reminders
 
 help:
  login: Login
@@ -417,5 +481,12 @@ help:
  model:
    newManufacturer: Only when the manufacturer is not on the list above.
    planSource: Template intervals are typical values. Check them against the owner's manual of the model.
+ reminder:
+   title: Pick a suggestion or type your own.
+   due: Fill in a date, an odometer reading, or both.
+   repeat: Leave empty for a reminder that happens once.
+   warnDays: From then on it shows as due soon.
+   cost: Counts towards the costs of the vehicle.
+   next: Leave both empty and the reminder is finished.
 
 Save: Save

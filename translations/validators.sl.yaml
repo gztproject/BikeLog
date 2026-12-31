@@ -30,3 +30,11 @@ model:
 
 bike:
   name_required: Vozilu dajte vzdevek ali izberite njegov model.
+
+reminder:
+  vehicle_required: Izberite vozilo.
+  due_required: Vpišite datum, stanje števca ali oboje.
+  repeat_needs_date: Opomnik, ki se ponavlja, potrebuje datum.
+  repeat_too_long: Razmik med ponovitvama je predolg.
+  done_date_required: Vpišite, kdaj je bilo opravljeno.
+  next_before_done: Naslednji rok mora biti po dnevu, ko je bilo opravljeno.

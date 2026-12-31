@@ -16,12 +16,10 @@
 {% set refuelingStats = bike.refuelingStatistics %}
 {% set partStatistics = bike.componentStatistics %}
 {% set trackedTaskCount = bike.trackedPlanLines|length %}
-{% set upcomingServiceEvents = bike.upcomingServiceEvents %}
-{% set serviceAlerts = bike.serviceAlerts %}
-{% set totalSpend = bike.totalFuelPrice + bike.totalMaintenanceCosts %}
+{% set totalSpend = bike.totalRunningCosts %}
 {% set hasFuelAlerts = refuelingStats.qualifiedRefuelings < 2 %}
 {% set fuelAlertCount = refuelingStats.qualifiedRefuelings < 2 ? 1 : 0 %}
-{% set totalAlertCount = serviceAlerts|length + fuelAlertCount %}
+{% set totalAlertCount = dueAlerts|length + fuelAlertCount %}
 
 {% block main %}
 <section class="page-shell bike-detail-page">
@@ -55,7 +53,7 @@
         </a>
         <a href="#bike-upcoming" class="bike-detail__quick-link">
             <span>{{ 'title.upcomingEvents'|trans }}</span>
-            <strong>{{ upcomingServiceEvents|length|number_format }}</strong>
+            <strong>{{ dueUpcoming|length|number_format }}</strong>
         </a>
         <a href="#bike-parts" class="bike-detail__quick-link">
             <span>{{ 'title.parts'|trans }}</span>
@@ -218,6 +216,10 @@
                     <strong>{{ bike.totalMaintenanceCosts|number_format(2) }} EUR</strong>
                 </div>
                 <div class="bike-detail__fact">
+                    <span>{{ 'label.totalOtherCosts'|trans }}</span>
+                    <strong>{{ bike.totalOtherCosts|number_format(2) }} EUR</strong>
+                </div>
+                <div class="bike-detail__fact">
                     <span>{{ 'title.refueling'|trans }}</span>
                     <strong>{{ bike.numberOfRefuelings|number_format }}</strong>
                 </div>
@@ -237,35 +239,10 @@
                 <span class="inventory-panel__badge">{{ totalAlertCount|number_format }}</span>
             </div>
 
-            {% if serviceAlerts is not empty or hasFuelAlerts %}
+            {% if dueAlerts is not empty or hasFuelAlerts %}
                 <ul class="service-event-list service-event-list--compact">
-                    {% for alert in serviceAlerts %}
-                        <li class="service-event-list__item">
-                            <div class="service-event-list__title-row">
-                                <strong>{{ alert.task|localized }}</strong>
-                                <span class="status-pill status-pill--{{ alert.status }}">{{ ('status.' ~ alert.status)|trans }}</span>
-                            </div>
-                            <div class="service-event-list__meta">
-                                {% if alert.remainingDistance is not null %}
-                                    <span>
-                                    {% if alert.remainingDistance >= 0 %}
-                                        {{ 'label.dueIn'|trans }} {{ alert.remainingDistance|number_format }} km
-                                    {% else %}
-                                        {{ 'label.overdueBy'|trans }} {{ (alert.remainingDistance * -1)|number_format }} km
-                                    {% endif %}
-                                    </span>
-                                {% endif %}
-                                {% if alert.remainingDays is not null %}
-                                    <span>
-                                    {% if alert.remainingDays >= 0 %}
-                                        {{ 'label.dueIn'|trans }} {{ alert.remainingDays|number_format }} {{ 'label.days'|trans }}
-                                    {% else %}
-                                        {{ 'label.overdueBy'|trans }} {{ (alert.remainingDays * -1)|number_format }} {{ 'label.days'|trans }}
-                                    {% endif %}
-                                    </span>
-                                {% endif %}
-                            </div>
-                        </li>
+                    {% for item in dueAlerts %}
+                        {{ include('due/_item.html.twig', {item: item, today: today}, with_context = false) }}
                     {% endfor %}
 
                     {% if refuelingStats.qualifiedRefuelings == 0 %}
@@ -297,51 +274,13 @@
                     <h2 class="inventory-panel__title">{{ 'title.upcomingEvents'|trans }}</h2>
                     <p class="inventory-panel__subtitle">{{ 'body.bikeShow.upcoming'|trans }}</p>
                 </div>
-                <span class="inventory-panel__badge">{{ upcomingServiceEvents|length|number_format }}</span>
+                <span class="inventory-panel__badge">{{ dueUpcoming|length|number_format }}</span>
             </div>
 
-            {% if upcomingServiceEvents is not empty %}
+            {% if dueUpcoming is not empty %}
                 <ul class="service-event-list">
-                    {% for event in upcomingServiceEvents %}
-                        <li class="service-event-list__item">
-                            <div class="service-event-list__title-row">
-                                <strong>{{ event.task|localized }}</strong>
-                                <span class="status-pill status-pill--{{ event.status }}">{{ ('status.' ~ event.status)|trans }}</span>
-                            </div>
-                            <div class="service-event-list__meta">
-                                {% if event.remainingDistance is not null %}
-                                    <span>
-                                    {% if event.remainingDistance >= 0 %}
-                                        {{ 'label.dueIn'|trans }} {{ event.remainingDistance|number_format }} km
-                                    {% else %}
-                                        {{ 'label.overdueBy'|trans }} {{ (event.remainingDistance * -1)|number_format }} km
-                                    {% endif %}
-                                    ({{ 'label.dueAt'|trans|lower }} {{ event.dueOdometer|number_format }} km)
-                                    </span>
-                                {% endif %}
-                                {% if event.remainingDays is not null %}
-                                    <span>
-                                    {% if event.remainingDays >= 0 %}
-                                        {{ 'label.dueIn'|trans }} {{ event.remainingDays|number_format }} {{ 'label.days'|trans }}
-                                    {% else %}
-                                        {{ 'label.overdueBy'|trans }} {{ (event.remainingDays * -1)|number_format }} {{ 'label.days'|trans }}
-                                    {% endif %}
-                                    ({{ 'label.dueOn'|trans|lower }} {{ event.dueDate|date('Y-m-d') }})
-                                    </span>
-                                {% endif %}
-                            </div>
-                            <div class="service-event-list__meta">
-                                <span>{{ 'label.interval'|trans }} {{ include('servicePlan/_interval.html.twig', {distance: event.distance, months: event.months}, with_context = false) }}</span>
-                                {% if event.hasRecordedService %}
-                                    <span>
-                                        {{ 'label.lastServiceEntry'|trans }}
-                                        {{ event.lastServiceDate|date('Y-m-d') }} · {{ event.lastServiceOdometer|number_format }} km
-                                    </span>
-                                {% else %}
-                                    <span>{{ 'label.purchaseBaseline'|trans }}</span>
-                                {% endif %}
-                            </div>
-                        </li>
+                    {% for item in dueUpcoming %}
+                        {{ include('due/_item.html.twig', {item: item, today: today, showDetails: true}, with_context = false) }}
                     {% endfor %}
                 </ul>
             {% else %}
@@ -425,6 +364,12 @@
     </a>
     <a href="{{ path('bike_service_plan', { 'id': bike.id }) }}" class="btn btn-outline-secondary btn-block">
         <i class="fa fa-list" aria-hidden="true"></i> {{ 'action.manageBikePlan'|trans }}
+    </a>
+    <a href="{{ path('reminder_index', { 'bike': bike.id }) }}" class="btn btn-outline-secondary btn-block">
+        <i class="fa fa-bell" aria-hidden="true"></i> {{ 'title.reminders'|trans }}
+    </a>
+    <a href="{{ path('reminder_new', { 'bike': bike.id }) }}" class="btn btn-outline-secondary btn-block">
+        <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add.reminder'|trans }}
     </a>
     {% if is_granted('ROLE_ADMIN') and bike.model %}
         <a href="{{ path('admin_model_service_plan', { 'id': bike.model.id }) }}" class="btn btn-outline-secondary btn-block">

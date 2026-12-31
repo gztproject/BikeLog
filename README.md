@@ -30,6 +30,14 @@ The standard parts and tasks live in `src/Catalogue/catalogue.yaml`, with their 
 
 Updating from 0.0.15 or older moves the existing parts, tasks and service intervals into this model and merges the per-model copies of each task into one. The move cannot be undone by a migration, so back up the database before that update.
 
+## Reminders and what is due
+
+A reminder is for what a service plan does not cover: registration, the technical inspection, insurance, a vignette. It belongs to one vehicle and is due on a date, at an odometer reading, or at whichever of the two comes first. It can repeat every N months or years, and it warns a chosen number of days ahead (500 km ahead for an odometer reading).
+
+Marking a reminder done records the day and the cost, which counts towards the costs of the vehicle, and moves it to its next date. The next date stays on the same day of the year however early or late it was done, and can be changed. Without a next date the reminder is finished.
+
+The home page and each vehicle's page show one list of what is due: the tasks of the service plan and the reminders together, the most urgent first. For a task that is due by distance only, the date is estimated from the distance the vehicle covered in the past year; a vehicle with less than 30 days of history gets no estimate. Odometer readings come from fuel and maintenance entries, so distance-based items are only as current as the last entry.
+
 ## Updates
 
 Production installs should be git clones with `origin` reaching GitHub. Tagging a SemVer release (`X.Y.Z` or `X.Y.Z-rc.N`) runs CI and creates a GitHub Release. Admins can check and apply updates from **Administrator → Updates**, which force-checkouts the selected tag, reinstalls PHP/JS dependencies, runs migrations, and clears the cache via `Update.sh`. The web user needs `git`, `php`, `composer`, `npm`, and `node` on `PATH`.

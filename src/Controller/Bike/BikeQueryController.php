@@ -1,6 +1,7 @@
 <?php
 namespace App\Controller\Bike;
 
+use App\Due\DueList;
 use App\Entity\Bike\Bike;
 use App\Repository\Maintenance\MaintenanceRepository;
 use App\Repository\Refueling\RefuelingRepository;
@@ -12,6 +13,9 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class BikeQueryController extends AbstractController
 {
+    /** How many of the next due items the vehicle page lists. */
+    private const UPCOMING = 6;
+
     #[Route('/dashboard/bike', methods: ['GET'], name: 'bike_index')]
     public function index(PaginatorInterface $paginator): Response
     {
@@ -28,7 +32,7 @@ class BikeQueryController extends AbstractController
      * Finds and displays the bike entity.
      */
     #[Route('/dashboard/bike/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}', methods: ['GET'], name: 'bike_show')]
-    public function show(Bike $bike, RefuelingRepository $refuelingRepo, MaintenanceRepository $maintenanceRepo): Response
+    public function show(Bike $bike, RefuelingRepository $refuelingRepo, MaintenanceRepository $maintenanceRepo, DueList $dueList): Response
     {
         if ($bike->getOwner() != $this->getUser())
             throw $this->createAccessDeniedException("Bikes can only be shown to their owners.");
@@ -43,10 +47,15 @@ class BikeQueryController extends AbstractController
             ->getQuery()
             ->getResult();
 
+        $dueItems = $dueList->forBike($bike);
+
         return $this->render('dashboard/bike/show.html.twig', [
             'bike' => $bike,
             'refuelings' => $refuelings,
-            'maintenances' => $maintenances
+            'maintenances' => $maintenances,
+            'dueAlerts' => $dueList->needingAttention($dueItems),
+            'dueUpcoming' => array_slice($dueItems, 0, self::UPCOMING),
+            'today' => new \DateTimeImmutable('today'),
         ]);
     }
 

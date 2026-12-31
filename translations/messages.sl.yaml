@@ -7,6 +7,7 @@ title:
     model: Nov model
     catalogue_component: Nov del
     catalogue_task: Novo opravilo
+    reminder: Nov opomnik
   list:
     users: Seznam uporabnikov
   delete:
@@ -30,10 +31,17 @@ title:
   edit:
     catalogue_component: Uredi del
     catalogue_task: Uredi opravilo
+    reminder: Uredi opomnik
   catalogue: Deli in opravila
   tasks: Opravila
   fillPlan: Dodaj več opravil hkrati
   vehicle: Vozilo
+  due: Kaj je na vrsti
+  comingUp: Sledi
+  reminders: Opomniki
+  remindersActive: Aktivni opomniki
+  remindersFinished: Zaključeni
+  reminderDone: Opravljeno
   
 
 label:
@@ -202,6 +210,36 @@ label:
   displacement: Prostornina (ccm)
   yearFrom: V izdelavi od
   yearTo: V izdelavi do
+  expectedAround: predvidoma okoli
+  repeats: Ponavljanje
+  repeatsNot: Se ne ponavlja
+  everyYears: vsako leto|vsaki %count% leti|vsaka %count% leta|vsakih %count% let
+  everyMonthsCount: vsak mesec|vsaka %count% meseca|vsake %count% mesece|vsakih %count% mesecev
+  allVehicles: Vsa vozila
+  reminder: Opomnik
+  due: Rok
+  status: Stanje
+  doneOn: Opravljeno dne
+  totalOtherCosts: Ostali stroški
+  reminderCostsToDate: "Stroški, zabeleženi pri opomnikih:"
+  vehicle: Vozilo
+  chooseVehicle: Izberite vozilo
+  reminderTitle: Na kaj naj vas opomni
+  dueAtOdometer: Rok pri (km)
+  repeatEvery: Ponovi na vsakih
+  repeatUnit: Enota
+  unit:
+    years: let
+    months: mesecev
+  warnDays: Opozori (dni prej)
+  nextDueOn: Naslednji rok
+  nextDueAtOdometer: Naslednji rok pri (km)
+  reminderPreset:
+    registration: Registracija
+    inspection: Tehnični pregled
+    insurance: Zavarovanje
+    vignette: Vinjeta
+  costEur: Strošek (EUR)
 
 
 action:
@@ -214,6 +252,7 @@ action:
     part: Dodaj del
     model: Dodaj model
     catalogueTask: Dodajte ga na seznam opravil.
+    reminder: Dodaj opomnik
   delete:
     user: Izbriši uporabnika
     entry: Izbriši
@@ -238,6 +277,10 @@ action:
   saveForBike: Shrani za to vozilo
   switchOffTask: Za to vozilo ne velja
   useModelDefault: Nazaj na plan modela
+  markDone: Opravljeno
+  logService: Vnesi servis
+  setAgain: Ponovno nastavi
+  showMore: Pokaži še %count%
 
 update:
   channel:
@@ -277,6 +320,9 @@ body:
     summary: Pregleden delavniški prikaz motorjev, servisne zgodovine in vsakodnevnih opravil.
     inventory: Trenutni motorji v evidenci, pripravljeni za pregled in nadaljnje delo.
     sidebar: Dodajte nov motor in ohranite delavniško evidenco ažurno.
+    due: Servisna opravila in opomniki, ki so zamujeni ali kmalu na vrsti, za vsa vaša vozila.
+    nothingDue: Nič ni na vrsti. Vse, kar spremljate, je v roku.
+    nothingFollowed: Zaenkrat se ne spremlja nič. Vozilu določite model s servisnim planom ali dodajte opomnik.
   bikeIndex:
     summary: Delavniški register motorjev s pregledom kilometrov, goriva in servisov na enem mestu.
     inventory: Preglejte posamezen motor, odprite podrobnosti ali takoj vnesite točenje oziroma servis.
@@ -341,6 +387,16 @@ body:
     general: Opravila, ki ne spadajo k enemu delu.
     component: Po delih so združena opravila servisnega plana.
     task: Opravilo lahko dodate v servisni plan kateregakoli modela in ga vpišete pri kateremkoli vozilu.
+  reminder:
+    summary: "Stvari, ki niso del servisnega plana: registracija, tehnični pregled, zavarovanje, vinjeta."
+    active: Najnujnejši so prvi. Ko opomnik označite kot opravljen, se zabeleži strošek in opomnik se prestavi na naslednji rok.
+    empty: Ni še nobenega opomnika.
+    finished: Opravljeni opomniki, ki se ne ponavljajo. Njihovi stroški se še vedno štejejo.
+    confirmDelete: Želite izbrisati ta opomnik? Izbrisani bodo tudi vsi njegovi vnosi, vključno s stroški.
+    form: Opomnik zapade na datum, pri stanju števca ali pri tistem od obeh, ki nastopi prej.
+    finishedEdit: Ta opomnik je zaključen. Če ga shranite, bo spet aktiven.
+    doneRepeating: Vpišite, kdaj je bilo opravljeno in koliko je stalo. Naslednji rok je izračunan iz ponavljanja; po potrebi ga popravite.
+    doneOnce: Vpišite, kdaj je bilo opravljeno in koliko je stalo. Brez naslednjega roka bo opomnik zaključen.
 
 flash:
   servicePlan:
@@ -373,6 +429,13 @@ flash:
     taskSaved: Opravilo je shranjeno.
     taskInUse: To opravilo je uporabljeno v servisnem planu ali v zgodovini servisov, zato ga ni mogoče izbrisati.
     taskDeleted: Opravilo je izbrisano.
+  reminder:
+    saved: Opomnik je shranjen.
+    deleted: Opomnik je izbrisan.
+    doneAndNext: Zabeleženo. Opomnik je prestavljen na naslednji rok.
+    doneAndFinished: Zabeleženo. Opomnik je zaključen.
+    alreadyFinished: Ta opomnik je že zaključen.
+    vehicleFirst: Najprej dodajte vozilo; opomnik pripada vozilu.
 
 status:
   ok: V planu
@@ -393,6 +456,7 @@ menu:
   updater: Posodobitve
   catalogue: Deli in opravila
   servicePlans: Servisni plani
+  reminders: Opomniki
 
 help:
  login: Prijava
@@ -428,5 +492,12 @@ help:
  model:
    newManufacturer: Samo če proizvajalca ni na zgornjem seznamu.
    planSource: Intervali v predlogah so tipične vrednosti. Preverite jih v navodilih proizvajalca za ta model.
+ reminder:
+   title: Izberite predlog ali vpišite svoje.
+   due: Vpišite datum, stanje števca ali oboje.
+   repeat: Pustite prazno, če se opomnik ne ponavlja.
+   warnDays: Od takrat naprej je prikazan kot kmalu na vrsti.
+   cost: Šteje se med stroške vozila.
+   next: Če oboje pustite prazno, bo opomnik zaključen.
 
 Save: Shrani

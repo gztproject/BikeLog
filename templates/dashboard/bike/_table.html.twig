@@ -49,7 +49,7 @@
                     </div>
                     <div class="bike-card__metric">
                         <span>{{ 'label.costsToDate'|trans }}</span>
-                        <strong>{{ (bike.totalFuelPrice + bike.totalMaintenanceCosts)|number_format(2) }} EUR</strong>
+                        <strong>{{ bike.totalRunningCosts|number_format(2) }} EUR</strong>
                     </div>
                 </div>
 

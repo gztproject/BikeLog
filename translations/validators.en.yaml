@@ -30,3 +30,11 @@ model:
 
 bike:
   name_required: Give the vehicle a nickname, or choose its model.
+
+reminder:
+  vehicle_required: Choose the vehicle.
+  due_required: Enter a due date, an odometer reading, or both.
+  repeat_needs_date: A reminder that repeats needs a due date.
+  repeat_too_long: That is too long between two reminders.
+  done_date_required: Say on which day it was done.
+  next_before_done: The next date has to be after the day it was done.

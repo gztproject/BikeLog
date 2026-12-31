@@ -1123,6 +1123,81 @@ nav.dev {
     margin-top: 0.35rem;
 }
 
+/* One row of the due list: a service task or a reminder. What it says on the left, what can be done on the right. */
+.due-item__body {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.5rem 1rem;
+}
+
+.due-item__facts {
+    min-width: 0;
+}
+
+.due-item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-left: auto;
+}
+
+.dashboard-due__more {
+    margin-top: 0.85rem;
+}
+
+.dashboard-due__more > summary {
+    cursor: pointer;
+    color: var(--theme-muted);
+    font-weight: 600;
+}
+
+.dashboard-due__more[open] > summary {
+    margin-bottom: 0.85rem;
+}
+
+.dashboard-due {
+    margin-bottom: 1rem;
+}
+
+.dashboard-due__subtitle {
+    margin: 1.25rem 0 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--theme-muted);
+}
+
+.dashboard-due__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.reminder-page .inventory-panel + .inventory-panel {
+    margin-top: 1rem;
+}
+
+.reminder-table {
+    margin-bottom: 0;
+}
+
+.reminder-table th,
+.reminder-table td {
+    vertical-align: middle;
+}
+
+.reminder-table tbody th {
+    font-weight: 600;
+}
+
+.reminder-page__total {
+    margin: 1rem 0 0;
+}
+
 .status-pill {
     display: inline-flex;
     flex-shrink: 0;

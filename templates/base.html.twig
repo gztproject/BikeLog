@@ -79,6 +79,11 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 								{% endfor %}
 							</div></li>
 						{% endif %}
+						{% if bikesDropDown.getList is not empty %}
+						<li class="nav-item"><a class="nav-link"
+							href="{{ path('reminder_index') }}"> <i class="fa fa-bell"
+								aria-hidden="true"></i> {{ 'menu.reminders'|trans }}</a></li>
+						{% endif %}
 						{% if workshopsDropDown.getList is not empty or workshopsDropDown.getMyList is not empty%}
 						<li class="nav-item dropdown"><a
 							class="nav-link dropdown-toggle" data-toggle="dropdown"
