@@ -75,8 +75,12 @@ jobs:
       # An empty database built by the migrations alone must end up exactly as
       # the entity mappings describe it. This fails when a mapping changes
       # without a migration, or a migration does not match the mapping.
+      # Run in the test environment: the runner has no .env.local, so the
+      # default (prod) has no APP_SECRET and the console cannot build its
+      # services. The test environment adds "_test" to the database name.
       - name: Build a PostgreSQL database from the migrations
         env:
+          APP_ENV: test
           DATABASE_URL: "postgresql://app:!ChangeMe!@127.0.0.1:5432/app_migrations?serverVersion=16&charset=utf8"
         run: |
           php bin/console doctrine:database:create
@@ -86,6 +90,7 @@ jobs:
 
       - name: Build a MariaDB database from the migrations
         env:
+          APP_ENV: test
           DATABASE_URL: "mysql://root:!ChangeMe!@127.0.0.1:3306/app_migrations?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
         run: |
           php bin/console doctrine:database:create
