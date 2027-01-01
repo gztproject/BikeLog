@@ -6,6 +6,7 @@ use App\Entity\Bike\Bike;
 use App\Notification\OverviewBuilder;
 use App\Repository\Maintenance\MaintenanceRepository;
 use App\Repository\Refueling\RefuelingRepository;
+use App\Repository\Workshop\VehicleShareRepository;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -86,11 +87,11 @@ class BikeQueryController extends AbstractController
     }
 
     #[Route(self::ONE . '/details', methods: ['GET'], name: 'bike_details')]
-    public function details(Bike $bike): Response
+    public function details(Bike $bike, VehicleShareRepository $shares): Response
     {
         $this->denyUnlessOwner($bike);
 
-        return $this->render('dashboard/bike/details.html.twig', ['bike' => $bike]);
+        return $this->render('dashboard/bike/details.html.twig', ['bike' => $bike, 'shares' => $shares->ofVehicle($bike)]);
     }
 
     /**

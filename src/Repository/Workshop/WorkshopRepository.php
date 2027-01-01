@@ -2,6 +2,7 @@
 
 namespace App\Repository\Workshop;
 
+use App\Entity\Maintenance\Maintenance;
 use App\Entity\Workshop\Workshop;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -16,35 +17,29 @@ class WorkshopRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-    	parent::__construct($registry, Workshop::class);
+        parent::__construct($registry, Workshop::class);
     }
 
-    // /**
-    //  * @return Workshop[] Returns an array of Workshop objects
-    //  */
-    /*
-    public function findByExampleField($value)
+    /**
+     * The workshop whose address a rider has opened. None when the address
+     * was replaced or taken back, or when nobody is there any more.
+     */
+    public function inviting(string $code): ?Workshop
     {
-        return $this->createQueryBuilder('u')
-            ->andWhere('u.exampleField = :val')
-            ->setParameter('val', $value)
-            ->orderBy('u.id', 'ASC')
-            ->setMaxResults(10)
-            ->getQuery()
-            ->getResult()
-        ;
-    }
-    */
+        $workshop = $this->findOneBy(['inviteCode' => $code]);
 
-    /*
-    public function findOneBySomeField($value): ?Workshop
-    {
-        return $this->createQueryBuilder('u')
-            ->andWhere('u.exampleField = :val')
-            ->setParameter('val', $value)
-            ->getQuery()
-            ->getOneOrNullResult()
-        ;
+        return $workshop?->getOwner()->getIsActive() ? $workshop : null;
     }
-    */
+
+    /**
+     * Whether a service was recorded at the workshop or by it. It can then
+     * no longer be deleted.
+     */
+    public function isInUse(Workshop $workshop): bool
+    {
+        return (int) $this->getEntityManager()
+            ->createQuery('SELECT COUNT(m.id) FROM '.Maintenance::class.' m WHERE m.workshop = :workshop OR m.recordedBy = :workshop')
+            ->setParameter('workshop', $workshop->getId(), 'uuid')
+            ->getSingleScalarResult() > 0;
+    }
 }

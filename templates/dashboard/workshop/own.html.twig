@@ -1,0 +1,139 @@
+{#
+    A workshop as its owner sees it: the vehicles it looks after, their own, the address for riders, and what else was
+    done there. Expects workshop, vehicles (bike, next and urgent), mine and others (MaintenanceRepository::atWorkshop()),
+    serviceCount, isOwner, area and token. An administrator who does not own it sees the same lists, but opens no vehicle.
+#}
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'workshop_own' %}
+
+{% block main %}
+<div class="narrow">
+    <section>
+    <div class="list-head list-head--page">
+        <h1>{{ workshop.name }}</h1>
+        {% if isOwner %}<a class="btn btn-outline-secondary" href="{{ path('workshop_edit', {id: workshop.id}) }}">{{ 'action.edit'|trans }}</a>{% endif %}
+    </div>
+    {% if not isOwner %}
+    <p class="fine-print">{{ 'label.workshop.owner'|trans }}: {{ workshop.owner.fullname }}</p>
+    {% endif %}
+    {% if serviceCount > 0 %}
+    <dl class="cells cells--row cells--pair">
+        <div><dt>{{ 'title.maintenance'|trans }}</dt><dd><b>{{ serviceCount|number_format }}</b></dd></div>
+        <div><dt>{{ 'label.workshop.totalWorkTime'|trans }}</dt><dd><b>{{ workshop.workTime|number_format(1) }} h</b></dd></div>
+    </dl>
+    {% endif %}
+    </section>
+
+    {% if vehicles is not empty or workshop.inviteCode %}
+    <section>
+        <div class="list-head">
+            <h2>{{ 'title.lookedAfter'|trans }}</h2>
+        </div>
+        {% if vehicles is empty %}
+        <p class="empty-note">{{ 'body.workshop.noVehicles'|trans }}</p>
+        {% else %}
+        <ul class="ledger">
+            {% for row in vehicles %}
+            <li class="leads" data-vehicle="{{ row.bike.colour }}">
+                <div>
+                    {% if isOwner %}
+                    <a class="leads__open in-colour" href="{{ path('workshop_vehicle', {workshop: workshop.id, bike: row.bike.id}) }}">{{ row.bike.name }}</a>
+                    {% else %}
+                    <b class="in-colour">{{ row.bike.name }}</b>
+                    {% endif %}
+                    <small>{{ row.bike.owner.fullname }}, {{ row.bike.odometer|number_format }} km</small>
+                </div>
+                {% if row.next and row.next.needsAttention %}
+                <span class="looked-after__due">
+                    <span>{{ include('due/_title.html.twig', {item: row.next, link: false}, with_context = false) }}{% if row.urgent > 1 %} +{{ row.urgent - 1 }}{% endif %}</span>
+                    {{ include('due/_plate.html.twig', {item: row.next}, with_context = false) }}
+                </span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if mine is not empty %}
+    <section id="mine">
+        <div class="list-head">
+            <h2>{{ 'title.ownVehicles'|trans }}</h2>
+        </div>
+        <ul class="ledger">
+            {% for row in mine %}
+            <li class="leads" data-vehicle="{{ row.bike.colour }}">
+                <div>
+                    <a class="leads__open in-colour" href="{{ path('bike_services', {id: row.bike.id}) }}">{{ row.bike.name }}</a>
+                    <small>{{ 'label.servicesCount'|trans({'%count%': row.services|length}) }}, {{ 'label.workshop.last'|trans({'%date%': row.services[0].dateString}) }}</small>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if isOwner %}
+    <section id="invitation">
+        <div class="list-head">
+            <h2>{{ 'title.invitation'|trans }}</h2>
+        </div>
+        <p>{{ 'body.workshop.invitation'|trans }}</p>
+        {% if workshop.inviteCode %}
+        <div class="invitation">
+            <input type="text" class="form-control" readonly value="{{ url('workshop_join', {code: workshop.inviteCode}) }}" aria-label="{{ 'label.workshop.link'|trans }}" id="invitation-link">
+            <button type="button" class="btn btn-primary" data-copy="invitation-link" data-copied="{{ 'action.copied'|trans }}">{{ 'action.copyLink'|trans }}</button>
+        </div>
+        {% endif %}
+        <form method="post" action="{{ path('workshop_invitation', {id: workshop.id}) }}" class="page-actions">
+            <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+            {% if workshop.inviteCode %}
+            <button type="submit" class="btn btn-outline-secondary">{{ 'action.newLink'|trans }}</button>
+            <button type="submit" class="btn btn-outline-secondary" name="stop" value="1">{{ 'action.stopLink'|trans }}</button>
+            {% else %}
+            <button type="submit" class="btn btn-primary">{{ 'action.makeLink'|trans }}</button>
+            {% endif %}
+        </form>
+        {% if workshop.inviteCode %}<p class="fine-print">{{ 'help.workshop.link'|trans }}</p>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if others is not empty %}
+    <section>
+        <div class="list-head">
+            <h2>{{ (isOwner ? 'title.doneHere' : 'title.doneHereOwner')|trans }}</h2>
+        </div>
+        {% if isOwner %}<p class="fine-print">{{ 'body.workshop.doneHere'|trans }}</p>{% endif %}
+        <ul class="ledger">
+            {% for row in others %}
+            <li data-vehicle="{{ row.bike.colour }}">
+                <details class="fold">
+                    <summary class="fold__head">
+                        <b class="in-colour">{{ row.bike.name }}</b>
+                        <span>{{ 'label.servicesCount'|trans({'%count%': row.services|length}) }}</span>
+                        <span class="fold__more">{{ row.bike.owner.fullname }}</span>
+                    </summary>
+                    <div class="fold__body">
+                        <ul class="ledger ledger--inside">
+                            {% for service in row.services %}
+                            <li class="leads">
+                                <div>
+                                    <b>{{ service.description(0, app.request.locale) ?: 'label.service'|trans }}</b>
+                                    <small>{{ service.dateString }}, {{ service.odometer|number_format }} km</small>
+                                </div>
+                                {% if service.spentTime > 0 %}<span>{{ service.spentTime|number_format(1) }} h</span>{% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </details>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+    <p class="list-foot"><a href="{{ path('workshop_index', {area: area}) }}">{{ 'action.allWorkshops'|trans }}</a></p>
+</div>
+{% endblock %}

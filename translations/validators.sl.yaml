@@ -58,5 +58,9 @@ receipt:
 import:
   file_required: Izberite datoteko CSV.
 
+workshop:
+  name_required: Vpišite ime delavnice.
+  name_too_long: Ime je lahko dolgo največ 255 znakov.
+
 # The session ended while a form was open, which happens on a phone that stays signed in.
 "The CSRF token is invalid. Please try to resubmit the form.": Stran je bila predolgo odprta. Vaš vnos je še tukaj. Shranite ga znova.

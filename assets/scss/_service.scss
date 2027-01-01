@@ -161,4 +161,12 @@
     .service-log__time {
         display: none;
     }
+
+    // Where it was done is on the page of the service. That someone else wrote it down is said here too.
+    .service-log__workshop--recorded {
+        display: block;
+        grid-column: 1 / -1;
+        padding: 0;
+        color: var(--theme-soft);
+    }
 }

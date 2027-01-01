@@ -34,6 +34,17 @@ class DueList
     }
 
     /**
+     * What the service plan of one vehicle asks for, without the reminders:
+     * those are about its owner, the plan is for whoever works on it.
+     *
+     * @return list<DueItem>
+     */
+    public function servicesFor(Bike $bike, ?DateTimeInterface $today = null): array
+    {
+        return array_values(array_filter($this->forBike($bike, $today), static fn (DueItem $item): bool => $item->isService()));
+    }
+
+    /**
      * Every followed item on every vehicle of one owner.
      *
      * @param User $owner

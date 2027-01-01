@@ -10,7 +10,8 @@
         checklist: checklist,
         services: services,
         title: 'title.new.maintenance'|trans,
-        back_url: path('bike_services', {id: bike.id}),
+        back_url: atWorkshop ? path('workshop_vehicle', {workshop: atWorkshop.id, bike: bike.id}) : path('bike_services', {id: bike.id}),
+        note: atWorkshop ? 'body.sharing.recording'|trans({'%workshop%': atWorkshop.name, '%owner%': bike.owner.fullname}) : '',
     }, with_context = false) }}
 {% endblock %}
 

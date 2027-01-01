@@ -97,7 +97,6 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 				{# The workshops of the user first, then the ones the user brings vehicles to. #}
 				{% set ownWorkshops = workshopsDropDown.getMyList %}
 				{% set otherWorkshops = workshopsDropDown.getList|filter(workshop => not ownWorkshops.contains(workshop)) %}
-				{% if ownWorkshops is not empty or otherWorkshops is not empty %}
 				<div class="dropdown-divider"></div>
 				<p class="account-menu__heading">{{ 'menu.workshops'|trans }}</p>
 				{% for workshop in ownWorkshops %}
@@ -106,7 +105,7 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 				{% for workshop in otherWorkshops %}
 				<a class="dropdown-item" href="{{ path('workshop_show', {id: workshop.id}) }}">{{ workshop.name }}</a>
 				{% endfor %}
-				{% endif %}
+				<a class="dropdown-item" href="{{ path('workshop_index') }}">{{ (ownWorkshops is empty and otherWorkshops is empty ? 'action.add.workshop' : 'action.allWorkshops')|trans }}</a>
 
 				{% if is_granted('ROLE_ADMIN') %}
 				<div class="dropdown-divider"></div>

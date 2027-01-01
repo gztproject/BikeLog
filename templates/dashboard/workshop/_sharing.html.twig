@@ -1,0 +1,36 @@
+{#
+    The vehicles of a rider, ticked when a workshop sees their service book, and what it then sees.
+    Expects bikes, shared (ids of the ticked ones), action, token and workshop.
+#}
+<form method="post" action="{{ action }}" class="sharing">
+    <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+    {% if bikes is empty %}
+    <p class="empty-note">{{ 'body.sharing.noVehicles'|trans }} <a href="{{ path('bike_new') }}">{{ 'action.add.bike'|trans }}</a></p>
+    {% else %}
+    <fieldset>
+        <legend class="visually-hidden">{{ 'title.sharedWith'|trans({'%workshop%': workshop.name}) }}</legend>
+        <ul class="ledger">
+            {% for bike in bikes %}
+            <li data-vehicle="{{ bike.colour }}">
+                <label class="sharing__vehicle">
+                    <input type="checkbox" class="tick" name="vehicles[]" value="{{ bike.id }}"{% if bike.id.toString in shared %} checked{% endif %}>
+                    <span><b class="in-colour">{{ bike.name }}</b> <small>{{ bike.year }}, {{ bike.odometer|number_format }} km</small></span>
+                </label>
+            </li>
+            {% endfor %}
+        </ul>
+    </fieldset>
+    {% endif %}
+
+    <dl class="sharing__terms">
+        <dt>{{ 'title.workshopSees'|trans }}</dt>
+        <dd>{{ 'body.sharing.sees'|trans }}</dd>
+        <dt>{{ 'title.workshopDoesNotSee'|trans }}</dt>
+        <dd>{{ 'body.sharing.doesNotSee'|trans }}</dd>
+        <dt>{{ 'title.workshopCan'|trans }}</dt>
+        <dd>{{ 'body.sharing.can'|trans }}</dd>
+    </dl>
+    {% if bikes is not empty %}
+    <button type="submit" class="btn btn-primary">{{ 'action.saveSharing'|trans }}</button>
+    {% endif %}
+</form>

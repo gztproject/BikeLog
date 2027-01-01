@@ -1,9 +1,10 @@
-{# One thing that is due on a vehicle, with a button to write it down as done once it is time. Expects item (DueItem) and today. #}
+{# One thing that is due on a vehicle, with a button to write it down as done once it is time.
+    Expects item (DueItem) and today; log_url, where a service is written down, unless it is the owner's own form. #}
 <li class="due-row">
     <b class="due-row__what">{{ include('due/_title.html.twig', {item: item, link: false}, with_context = false) }}</b>
     {{ include('due/_plate.html.twig', {item: item}, with_context = false) }}
     <span class="due-row__when">{{ include('due/_when.html.twig', {item: item, today: today, full: true}, with_context = false) }}</span>
     {% if item.needsAttention %}
-    <a class="due-row__done btn btn-sm btn-outline-secondary" href="{{ item.isReminder ? path('reminder_done', {id: item.reminder.id}) : path('maintenance_new_id', {id: item.bike.id, task: item.task.id}) }}">{{ (item.isReminder ? 'action.markDone' : 'action.logService')|trans }}</a>
+    <a class="due-row__done btn btn-sm btn-outline-secondary" href="{{ item.isReminder ? path('reminder_done', {id: item.reminder.id}) : log_url|default(path('maintenance_new_id', {id: item.bike.id, task: item.task.id})) }}">{{ (item.isReminder ? 'action.markDone' : 'action.logService')|trans }}</a>
     {% endif %}
 </li>

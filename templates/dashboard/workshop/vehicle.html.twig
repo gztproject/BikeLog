@@ -1,0 +1,78 @@
+{#
+    The service book of a vehicle that its owner shares with the workshop: what is due, and every service so far. Prices
+    and receipts are shown only where the workshop itself recorded the service, on its page.
+    Expects workshop, bike, due (DueList::servicesFor()), services (the latest first), today and token.
+#}
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'workshop_vehicle' %}
+
+{% block main %}
+<article class="entry" data-vehicle="{{ bike.colour }}">
+    {{ include('form/_head.html.twig', {title: bike.name, vehicle: bike.owner.fullname, back_url: path('workshop_show', {id: workshop.id})}, with_context = false) }}
+    <div class="columns">
+        <div>
+            <div class="list-head">
+                <h2>{{ 'title.maintenance'|trans }}</h2>
+                <a class="btn btn-vehicle" href="{{ path('workshop_service_new', {workshop: workshop.id, bike: bike.id}) }}">{{ 'action.add.maintenance'|trans }}</a>
+            </div>
+            {% if services is empty %}
+            <p class="empty-note">{{ 'label.noneFound.maintenances'|trans }}</p>
+            {% else %}
+            <ul class="ledger">
+                {% for service in services %}
+                {% set ours = service.recordedBy and service.recordedBy.id.equals(workshop.id) %}
+                <li class="leads">
+                    <div>
+                        {% set tasks = service.description(0, app.request.locale) ?: 'label.service'|trans %}
+                        {% if ours %}
+                        <a class="leads__open" href="{{ path('maintenance_show', {id: service.id}) }}">{{ tasks }}</a>
+                        {% else %}
+                        <b>{{ tasks }}</b>
+                        {% endif %}
+                        <small>{{ service.dateString }}, {{ service.odometer|number_format }} km, {{ service.workshop.name }}{{ include('dashboard/maintenance/_recorded.html.twig', {service: service, short: true}, with_context = false) }}</small>
+                        {% if service.comment is not empty %}<small>{{ service.comment }}</small>{% endif %}
+                    </div>
+                    {% if ours %}<span>{{ service.totalCost|euros }}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        <div>
+            <div class="list-head">
+                <h2>{{ 'title.due'|trans }}</h2>
+            </div>
+            {% if due is empty %}
+            <p class="empty-note">{{ 'body.workshop.noPlan'|trans }}</p>
+            {% else %}
+            <ul class="ledger">
+                {% for item in due %}
+                {{ include('due/_row.html.twig', {
+                    item: item,
+                    today: today,
+                    log_url: path('workshop_service_new', {workshop: workshop.id, bike: bike.id, task: item.task.id}),
+                }, with_context = false) }}
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            <div class="list-head">
+                <h2>{{ 'title.vehicle'|trans }}</h2>
+            </div>
+            <dl class="facts">
+                <div><dt>{{ 'label.model'|trans }}</dt><dd>{% if bike.model %}{{ bike.model.manufacturer.name }} {{ bike.model.name }} {{ bike.model.alterName }}{% else %}{{ 'label.noModel'|trans }}{% endif %}</dd></div>
+                <div><dt>{{ 'label.year'|trans }}</dt><dd>{{ bike.year }}</dd></div>
+                <div><dt>{{ 'label.vin'|trans }}</dt><dd class="facts__code">{{ bike.vin is not empty ? bike.vin : ('label.notRecorded'|trans) }}</dd></div>
+                <div><dt>{{ 'label.odometer'|trans }}</dt><dd>{{ bike.odometer|number_format }} km</dd></div>
+            </dl>
+            {{ include('dashboard/_delete_entry.html.twig', {
+                action: path('workshop_give_back', {workshop: workshop.id, bike: bike.id}),
+                token: token,
+                confirm: 'body.workshop.confirmGiveBack'|trans({'%vehicle%': bike.name}),
+                label: 'action.giveBack'|trans,
+            }, with_context = false) }}
+        </div>
+    </div>
+</article>
+{% endblock %}

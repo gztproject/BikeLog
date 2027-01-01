@@ -11,6 +11,7 @@ use App\Entity\User\User;
 use App\Form\Receipt\AddReceiptsType;
 use App\Repository\Bike\BikeRepository;
 use App\Repository\Maintenance\MaintenanceRepository;
+use App\Workshop\SharedBook;
 use Knp\Component\Pager\PaginatorInterface;
 
 class MaintenanceQueryController extends AbstractController
@@ -45,14 +46,14 @@ class MaintenanceQueryController extends AbstractController
     }
 
     #[Route('/dashboard/maintenance/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}', methods: ['GET'], name: 'maintenance_show')]
-    public function show(Maintenance $maintenance): Response
+    public function show(Maintenance $maintenance, SharedBook $book): Response
     {
-        $user = $this->getUser();
-        if (!$user instanceof User || !$maintenance->getBike()->getOwner()->getId()->equals($user->getId()))
-            throw $this->createNotFoundException("Maintenances can only be shown to the owners of their bikes.");
+        if (! $book->canManage($this->getUser(), $maintenance))
+            throw $this->createNotFoundException("Maintenances can only be shown to the owners of their bikes and to the workshops that recorded them.");
 
         return $this->render('dashboard/maintenance/show.html.twig', [
             'maintenance' => $maintenance,
+            'isOwner' => SharedBook::owns($this->getUser(), $maintenance->getBike()),
             'token' => MaintenanceCommandController::TOKEN,
             'receiptToken' => ReceiptController::TOKEN,
             'receiptForm' => $this->createForm(AddReceiptsType::class, null, [

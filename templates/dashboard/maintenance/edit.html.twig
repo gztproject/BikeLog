@@ -10,6 +10,7 @@
         checklist: checklist,
         title: 'title.edit.maintenance'|trans,
         back_url: path('maintenance_show', {id: maintenance.id}),
+        note: isOwner and maintenance.recordedBy ? 'body.sharing.correcting'|trans({'%workshop%': maintenance.recordedBy.name}) : '',
     }, with_context = false) }}
 
     {{ include('dashboard/_delete_entry.html.twig', {

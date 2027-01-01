@@ -34,6 +34,23 @@
     </div>
 </div>
 
+<div class="list-head" id="sharing">
+    <h2>{{ 'title.sharing'|trans }}</h2>
+</div>
+{% if shares is empty %}
+<p class="empty-note">{{ 'body.sharing.onlyYou'|trans }}</p>
+{% else %}
+<ul class="ledger">
+    {% for share in shares %}
+    <li class="leads">
+        <div>
+            <a class="leads__open" href="{{ path('workshop_show', {id: share.workshop.id}) }}">{{ share.workshop.name }}</a>
+            <small>{{ 'label.sharedSince'|trans({'%date%': share.createdOnString}) }}</small>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
 <div class="list-head" id="out-and-in">
     <h2>{{ 'title.outAndIn'|trans }}</h2>
 </div>

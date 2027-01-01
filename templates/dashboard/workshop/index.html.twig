@@ -1,3 +1,4 @@
+{# The workshops of a user: the ones they own, and the ones they bring vehicles to. An administrator sees all. Expects own, visited and area. #}
 {% extends 'dashboard/layout.html.twig' %}
 
 {% block body_id 'workshops_index' %}
@@ -6,8 +7,15 @@
 <div class="narrow">
     <div class="list-head list-head--page">
         <h1>{{ 'title.workshops'|trans }}</h1>
+        {% if area != 'admin' %}<a class="btn btn-primary" href="{{ path('workshop_new') }}">{{ 'action.add.workshop'|trans }}</a>{% endif %}
     </div>
-    {{ include('dashboard/workshop/_list.html.twig', {workshops: workshops, area: area}, with_context = false) }}
-    {{ knp_pagination_render(workshops) }}
+    {% if area != 'admin' %}<p>{{ 'body.workshop.intro'|trans }}</p>{% endif %}
+    {{ include('dashboard/workshop/_list.html.twig', {workshops: own, area: area}, with_context = false) }}
+    {% if visited is not empty %}
+    <div class="list-head">
+        <h2>{{ 'title.workshopsVisited'|trans }}</h2>
+    </div>
+    {{ include('dashboard/workshop/_list.html.twig', {workshops: visited, area: area}, with_context = false) }}
+    {% endif %}
 </div>
 {% endblock %}

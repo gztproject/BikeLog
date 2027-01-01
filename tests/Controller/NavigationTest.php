@@ -118,6 +118,16 @@ final class NavigationTest extends CatalogueWebTestCase
         self::assertSame(['Own garage'], $names);
     }
 
+    public function testWorkshopsAreInTheAccountMenuEvenBeforeThereIsOne(): void
+    {
+        $client = $this->browserInEnglish('rider');
+        $link = $client->request('GET', '/dashboard')->filter('.account-menu a[href$="/workshop"]');
+        self::assertSame('Add workshop', trim($link->text()));
+
+        $client->click($link->link());
+        self::assertResponseIsSuccessful();
+    }
+
     public function testOnlyAnAdministratorSeesTheAdministration(): void
     {
         $rider = $this->browserInEnglish('rider')->request('GET', '/dashboard');

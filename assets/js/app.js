@@ -50,6 +50,20 @@ document.querySelectorAll('.vehicle-tabs, .cover__tabs').forEach((tabs) => {
 document.querySelectorAll('[data-print]').forEach((button) => button.addEventListener('click', () => window.print()));
 document.querySelectorAll('form[data-at-once]').forEach((form) => form.addEventListener('change', () => form.submit()));
 
+// A link to pass on: <button data-copy="id of its field" data-copied="Copied">. Without HTTPS there is only the old way to copy.
+document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+    const field = document.getElementById(button.dataset.copy);
+    field.select();
+    try {
+        await navigator.clipboard.writeText(field.value);
+    } catch (error) {
+        if (!document.execCommand('copy')) {
+            return;
+        }
+    }
+    button.textContent = button.dataset.copied;
+}));
+
 // A form that removes something asks first: <form data-confirm="Really?">. Without a signal it stays where it is, unasked.
 document.addEventListener('submit', function (event) {
     const form = event.target;

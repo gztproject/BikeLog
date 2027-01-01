@@ -38,6 +38,13 @@ class Workshop extends AggregateBase {
 	private $maintenances;
 
 	/**
+	 * The end of the address the workshop gives to riders, so that they can share a vehicle with it. None: it takes no new ones.
+	 *
+	 * @ORM\Column(type="string", length=64, nullable=true, unique=true)
+	 */
+	private $inviteCode;
+
+	/**
 	 *
 	 * @param CreateWorkshopCommand $c
 	 * @param User $user
@@ -50,7 +57,7 @@ class Workshop extends AggregateBase {
 			throw new \Exception ( "Can't create entity without a command." );
 
 		parent::__construct ( $user );
-		$this->name = $c->name;
+		$this->name = trim ( $c->name );
 		$this->owner = $user;
 		$this->clients = new ArrayCollection ();
 	}
@@ -63,7 +70,7 @@ class Workshop extends AggregateBase {
 	 * @return Workshop
 	 */
 	public function update(UpdateWorkshopCommand $c, User $user): Workshop {
-		throw new \Exception ( "Not implemented yet." );
+		$this->name = trim ( $c->name );
 		parent::updateBase ( $user );
 		return $this;
 	}
@@ -82,6 +89,37 @@ class Workshop extends AggregateBase {
 		return $this;
 	}
 
+	/**
+	 * @param User $client
+	 * @param User $user
+	 * @return Workshop
+	 */
+	public function removeClient(User $client, User $user): Workshop {
+		if ($this->clients->removeElement ( $client ))
+			parent::updateBase ( $user );
+		return $this;
+	}
+
+	/**
+	 * Gives out a new address for riders. The one from before stops working.
+	 *
+	 * @param User $user
+	 */
+	public function invite(User $user): void {
+		$this->inviteCode = bin2hex ( random_bytes ( 16 ) );
+		parent::updateBase ( $user );
+	}
+
+	/**
+	 * Takes the address back. Vehicles that are shared already stay shared.
+	 *
+	 * @param User $user
+	 */
+	public function stopInviting(User $user): void {
+		$this->inviteCode = null;
+		parent::updateBase ( $user );
+	}
+
 	/*
 	 * Getters
 	 *
@@ -92,6 +130,14 @@ class Workshop extends AggregateBase {
 	public function getOwner(): User {
 		return $this->owner;
 	}
+	public function isOwnedBy(User $user): bool {
+		return $this->owner->getId ()->equals ( $user->getId () );
+	}
+
+	public function getInviteCode(): ?string {
+		return $this->inviteCode;
+	}
+
 	public function getClients(): Collection {
 		return $this->clients;
 	}

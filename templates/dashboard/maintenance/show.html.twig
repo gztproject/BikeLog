@@ -5,7 +5,7 @@
 {% block main %}
 {% set bike = maintenance.bike %}
 <article class="entry" data-vehicle="{{ bike.colour }}">
-    {{ include('form/_head.html.twig', {title: 'label.service'|trans, vehicle: bike.name, back_url: path('maintenance_index', {bike: bike.id})}, with_context = false) }}
+    {{ include('form/_head.html.twig', {title: 'label.service'|trans, vehicle: bike.name, back_url: isOwner ? path('maintenance_index', {bike: bike.id}) : path('workshop_vehicle', {workshop: maintenance.recordedBy.id, bike: bike.id})}, with_context = false) }}
 
     <div class="columns">
         <div>
@@ -52,7 +52,7 @@
                 </ul>
                 {% endif %}
                 {{ form_start(receiptForm) }}
-                    {{ form_row(receiptForm.files, {label: 'action.add.receipts'}) }}
+                    {{ form_row(receiptForm.files, {label: 'action.add.receipts'}|merge(maintenance.recordedBy ? {help: 'help.receiptsShared'} : {})) }}
                     <button type="submit" class="btn btn-outline-secondary">{{ 'action.saveReceipts'|trans }}</button>
                 {{ form_end(receiptForm) }}
             </section>
@@ -62,6 +62,9 @@
                 <div><dt>{{ 'label.date'|trans }}</dt><dd>{{ maintenance.dateString }}</dd></div>
                 <div><dt>{{ 'label.odometer'|trans }}</dt><dd>{{ maintenance.odometer|number_format }} km</dd></div>
                 <div><dt>{{ 'label.workshop.workshop'|trans }}</dt><dd>{{ maintenance.workshop.name }}</dd></div>
+                {% if maintenance.recordedBy %}
+                <div><dt>{{ 'label.recorded.entry'|trans }}</dt><dd>{{ include('dashboard/maintenance/_recorded.html.twig', {service: maintenance}, with_context = false) }}</dd></div>
+                {% endif %}
                 {% if maintenance.spentTime > 0 %}
                 <div><dt>{{ 'label.spentTime'|trans }}</dt><dd>{{ maintenance.spentTime|number_format(1) }} h</dd></div>
                 {% endif %}

@@ -344,9 +344,10 @@ class Bike extends AggregateBase
      *
      * @param CreateMaintenanceCommand $c
      * @param User $user
+     * @param Workshop|null $recordedBy the workshop, when it records this for the owner
      * @return Maintenance
      */
-    public function createMaintenance(CreateMaintenanceCommand $c, User $user): Maintenance
+    public function createMaintenance(CreateMaintenanceCommand $c, User $user, ?Workshop $recordedBy = null): Maintenance
     {
         if (! $c->date instanceof DateTimeInterface)
             throw new \Exception("Can't create a maintenance without a date.");
@@ -356,7 +357,7 @@ class Bike extends AggregateBase
             throw new \Exception("Maintenance odometer state (" . (int) ($c->odometer ?? 0) . ") is smaller 
 											than the odometer state already recorded by that date (" . $minimumOdometer . ").");
 
-        $maintenance = new Maintenance($c, $this, $user);
+        $maintenance = new Maintenance($c, $this, $user, $recordedBy);
         $this->maintenances->add($maintenance);
         $this->sortMaintenances();
         $this->lastMaintenance = $this->maintenances->last();

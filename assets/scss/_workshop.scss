@@ -1,0 +1,80 @@
+// Workshops: which vehicles a rider shares with one, what it then sees, and the vehicles it looks after.
+.sharing {
+    fieldset {
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    + .entry-delete {
+        margin-top: var(--space-l);
+    }
+}
+
+.sharing__vehicle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    margin: 0;
+    padding: 0.4rem 0;
+    font-weight: 400;
+    cursor: pointer;
+
+    small {
+        display: block;
+        font-size: var(--text-small);
+        color: var(--theme-soft);
+    }
+}
+
+.sharing__terms {
+    margin: var(--space) 0 var(--space-l);
+
+    dt {
+        font-weight: 700;
+    }
+
+    dd {
+        margin: 0 0 0.6rem;
+    }
+}
+
+// Two figures, however wide it is.
+.cells--pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.looked-after__due {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.2rem;
+    font-size: var(--text-small);
+    text-align: right;
+
+    .status-pill {
+        align-self: flex-end;
+    }
+}
+
+.invitation {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+
+    .form-control {
+        min-width: 0;
+        text-overflow: ellipsis;
+    }
+
+    .btn {
+        flex: none;
+    }
+}
+
+// Beside the name of the workshop that recorded a service itself.
+.service-log__seal .icon {
+    vertical-align: -0.2em;
+    color: var(--theme-soft);
+}

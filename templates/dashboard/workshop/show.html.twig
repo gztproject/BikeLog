@@ -1,3 +1,4 @@
+{# A workshop as one of its riders sees it: which vehicles are shared with it. Expects workshop, bikes, shared, action and token. #}
 {% extends 'dashboard/layout.html.twig' %}
 
 {% block body_id 'workshop_show' %}
@@ -6,10 +7,19 @@
 <div class="narrow">
     <div class="list-head list-head--page">
         <h1>{{ workshop.name }}</h1>
+        <a href="{{ path('workshop_index') }}">{{ 'action.allWorkshops'|trans }}</a>
     </div>
-    <dl class="facts">
-        <div><dt>{{ 'label.workshop.owner'|trans }}</dt><dd>{{ workshop.owner.username }}</dd></div>
-    </dl>
-    <p class="list-foot"><a href="{{ path('workshop_index', {area: area}) }}">{{ 'action.allWorkshops'|trans }}</a></p>
+    <p class="fine-print">{{ 'label.workshop.owner'|trans }}: {{ workshop.owner.fullname }}</p>
+    <div class="list-head">
+        <h2>{{ 'title.sharedVehicles'|trans }}</h2>
+    </div>
+    <p>{{ (shared is empty ? 'body.sharing.none' : 'body.sharing.change')|trans }}</p>
+    {{ include('dashboard/workshop/_sharing.html.twig', {workshop: workshop, bikes: bikes, shared: shared, action: action, token: token}, with_context = false) }}
+    {{ include('dashboard/_delete_entry.html.twig', {
+        action: path('workshop_leave', {id: workshop.id}),
+        token: token,
+        confirm: 'body.workshop.confirmLeave'|trans({'%workshop%': workshop.name}),
+        label: 'action.leaveWorkshop'|trans,
+    }, with_context = false) }}
 </div>
 {% endblock %}

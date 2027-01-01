@@ -10,13 +10,15 @@ use App\Entity\Refueling\Refueling;
 use App\Entity\Reminder\Reminder;
 use App\Entity\Reminder\ReminderEvent;
 use App\Entity\ServicePlan\PlanLine;
+use App\Entity\Workshop\VehicleShare;
 use App\Receipt\ReceiptStore;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * Deletes a vehicle together with everything that was recorded for it:
  * refuellings, maintenance entries with their tasks and receipts, reminders and
- * what was recorded for them, and the lines of its own service plan.
+ * what was recorded for them, the lines of its own service plan, and its being
+ * shared with workshops.
  *
  * The rows point at each other (the vehicle at its latest entries, each
  * refuelling at the one before it), so those links are let go of first and
@@ -64,6 +66,7 @@ final class VehicleRemover
             $run('DELETE FROM ' . ReminderEvent::class . ' e WHERE e.reminder IN (SELECT r FROM ' . Reminder::class . ' r WHERE r.bike = :bike)');
             $run('DELETE FROM ' . Reminder::class . ' r WHERE r.bike = :bike');
             $run('DELETE FROM ' . PlanLine::class . ' p WHERE p.bike = :bike');
+            $run('DELETE FROM ' . VehicleShare::class . ' s WHERE s.bike = :bike');
             $run('DELETE FROM ' . Bike::class . ' b WHERE b.id = :bike');
         });
 

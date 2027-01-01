@@ -277,7 +277,7 @@ class ExportImportTest extends CatalogueWebTestCase
         yield 'no columns it knows' => ["Name;Phone\nAna;1\n", 'Columns found: Name, Phone'];
         yield 'a column is missing' => ["Date;Fuel\n1. 5. 2026;10\n", 'Missing columns: Odometer (km), Price (EUR)'];
         yield 'only headings' => ["Date;Odometer;Fuel;Price\n", 'only the names of the columns'];
-        yield 'services without a workshop' => ["Date;Odometer;Task\n1. 5. 2026;11000;Oil\n", 'A service always belongs to a workshop'];
+        yield 'services without a workshop' => ["Date;Odometer;Task\n1. 5. 2026;11000;Oil\n", 'you have no workshop yet'];
         yield 'nothing in it' => ["\n", 'The file is empty'];
     }
 

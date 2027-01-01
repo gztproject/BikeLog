@@ -1,4 +1,17 @@
 title:
+  ownVehicles: Your vehicles
+  doneHereOwner: Services at this workshop
+  workshopsVisited: Workshops you go to
+  share: Share the service book
+  sharedWith: "Vehicles you share with %workshop%"
+  sharedVehicles: Shared vehicles
+  workshopSees: The workshop sees
+  workshopDoesNotSee: The workshop does not see
+  workshopCan: The workshop can
+  lookedAfter: Clients' vehicles
+  invitation: Invite a client
+  doneHere: Other services at this workshop
+  sharing: Who sees the service book
   latestEntries: Latest entries
   whatWasDone: What did you do?
   whenAndWhere: When and where
@@ -8,6 +21,7 @@ title:
   changePlan: Change the plan
   notFollowed: Not followed on this vehicle
   new:
+    workshop: New workshop
     bike: New vehicle
     refueling: New refuelling
     user: New user
@@ -31,6 +45,7 @@ title:
   parts: Parts
   servicePlan: Service plan
   edit:
+    workshop: Edit workshop
     catalogue_component: Edit part
     catalogue_task: Edit task
     reminder: Edit reminder
@@ -71,6 +86,11 @@ title:
   
 
 label:
+  recorded:
+    entry: Entry
+    byWorkshop: recorded by the workshop
+    changed: "recorded by the workshop, changed by the owner"
+  sharedSince: "Shared since %date%"
   every: Every
   done: Done
   service: Service
@@ -140,11 +160,13 @@ label:
     not_tracked: Not tracked
     heading: Against the plan
   workshop:
+    totalWorkTime: Total work time
+    last: "last %date%"
+    clients: Clients
+    name: Name
+    link: Link for clients
     workshop: Workshop
     owner: Owner
-    clients: Clients
-    totalWorkTime: Total work time
-    hours: h
   noneFound:
     refuelings: Can't find any refuellings.
     maintenances: Can't find any services.
@@ -294,6 +316,14 @@ label:
     asNote: Keep as a comment
 
 action:
+  saveSharing: Save sharing
+  leaveWorkshop: Remove this workshop
+  giveBack: I no longer look after this vehicle
+  makeLink: Make a link
+  newLink: Make a new one
+  stopLink: Turn off the link
+  copyLink: Copy
+  copied: Copied
   close: Close
   previousPage: Previous page
   nextPage: Next page
@@ -305,6 +335,7 @@ action:
   choosePeriod: Choose a period
   followAgain: Follow it again
   add:
+    workshop: Add workshop
     receipts: Add receipts
     bike: Add vehicle
     refueling: Add refuelling
@@ -316,6 +347,7 @@ action:
     catalogueTask: Add it to the list of tasks.
     reminder: Add reminder
   delete:
+    workshop: Delete this workshop
     user: Delete user
     entry: Delete
     refueling: Delete this refuelling
@@ -410,6 +442,27 @@ update:
     cache: Clear the cache
 
 body:
+  workshop:
+    intro: "A workshop is where a service was done: at home, at a mechanic's or at a tyre shop. If you run one, clients can share the service books of their vehicles with you."
+    inUse: Services are recorded at this workshop, so it can't be deleted.
+    confirmDelete: "Delete the workshop %workshop%?"
+    confirmLeave: "Remove %workshop% from your list? It will no longer see your vehicles. The recorded services stay."
+    confirmGiveBack: "No longer look after %vehicle%? You will not see its service book any more. What you recorded stays in it."
+    noVehicles: Nobody shares a vehicle with you yet.
+    noPlan: This vehicle has no service plan.
+    invitation: Send the link to a client. Once they open it and sign in, they choose which vehicles to share with you.
+    doneHere: The owners recorded these at your workshop, or no longer share the vehicle. You don't see the rest of their books.
+  sharing:
+    noVehicles: You have no vehicle to share yet.
+    sees: "services with their tasks and comments, the service plan, the model, year, VIN and odometer, and your name."
+    doesNotSee: "prices and receipts of other services, refuellings, reminders, and anything about the purchase."
+    can: "record a service with its price and receipts, and correct or delete what it recorded itself. You can stop sharing at any time. What is recorded stays in your book."
+    invited: "The workshop %workshop% (%owner%) invites you to share a service book with it. Choose the vehicles."
+    none: You share no vehicle with this workshop. Choose the ones it should record services for.
+    change: The workshop sees the service books of the ticked vehicles. Once you remove a tick, it no longer does.
+    recording: "You are writing in the service book of %owner%. It will say that the workshop %workshop% recorded this service."
+    correcting: "The workshop %workshop% recorded this service. If you change it, the book will say that the owner did."
+    onlyYou: "Only you. A workshop can give you a link for showing it this vehicle."
   vehicle:
     nothingFollowed: Nothing is being followed on this vehicle yet. Add a reminder, or set up its
     noConsumption: Consumption shows once the tank has been filled to the top twice, with no refuelling skipped in between.
@@ -419,8 +472,6 @@ body:
     empty: You have no vehicles yet. Add the first one and start logging.
     nothingFollowed: Nothing to follow yet
     noEntries: Nothing is logged yet.
-  workshopShow:
-    noClients: No clients are linked to this workshop yet.
   servicePlan:
     howToChange: Tap a task to change how often it is due on this vehicle.
     model: What is due how often on this model. Every vehicle of this model follows it unless its owner changes a line for that vehicle.
@@ -518,6 +569,19 @@ body:
     recorded: These entries stay as they are.
 
 flash:
+  workshop:
+    saved: The workshop is saved.
+    deleted: The workshop is deleted.
+    inUse: Services are recorded at this workshop, so it can't be deleted.
+    addFirst: "A service is always done somewhere. Add the place first, for example your home garage."
+    linkMade: The link is ready. If there was one before, it no longer works.
+    linkStopped: The link no longer works. Vehicles that are shared already stay shared.
+    linkOld: This link no longer works. Ask the workshop for a new one.
+    linkOwn: This is the link of your own workshop. Send it to a client.
+    shared: Sharing is saved.
+    sharedNone: You now share no vehicle with this workshop.
+    left: The workshop is removed from your list.
+    givenBack: The vehicle is no longer among yours.
   servicePlan:
     modelTaskExists: This task is already in the plan.
     lineAdded: Task added to the plan.
@@ -624,6 +688,10 @@ menu:
   phone: On your phone
 
 help:
+ receiptsShared: "Photos or PDF files up to 8 MB, at most 10 at once. The owner of the vehicle and the workshop that recorded the service can see them."
+ workshop:
+   name: "For example Home garage, or the name of the shop you go to."
+   link: Anyone who gets the link and has an account here can use it. All it does is share their own vehicles with you.
  user:
   picture: A PNG or JPG picture of up to 4 MB. It is replaced only when you choose a new one.
   oldPassword: The current password is needed to change the password or the username.
@@ -747,7 +815,7 @@ csv:
     tooLong: "The file has more than %rows% rows. Split it into several files."
     unknown: "There is no column \"%fuel%\" or \"%task%\", so it is not clear whether these are refuellings or services. Columns found: %found%"
     missing: "Missing columns: %missing%"
-    noWorkshop: "A service always belongs to a workshop, and you have none. Ask the administrator to add you to one first."
+    noWorkshop: "A service is always done somewhere, and you have no workshop yet. Add one first, in the menu under your name."
   entry:
     missing: "Missing: %column%."
     unreadable: "%column%: \"%value%\" cannot be used."

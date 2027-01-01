@@ -82,9 +82,23 @@ What was sent is recorded, so running the command more than once a day sends not
 - What is recorded already for the same day and odometer reading is left as it is, so a file can be corrected and imported again.
 - Tasks and workshops are matched by name. For a task that is not on the list, choose which one it is, or keep its name as a comment.
 
-**Receipts** (photos or PDF files) are kept with a service. The files are in `data/receipts`, which the web server does not serve and only the owner of the vehicle can open. The web user has to be able to write to the project folder or to `data/`. Large photos are made smaller in the browser before they are sent; for larger PDF files raise `upload_max_filesize` (2 MB unless it is set) and `post_max_size` in `php.ini`. The app takes up to 8 MB a file.
+**Receipts** (photos or PDF files) are kept with a service. The files are in `data/receipts`, which the web server does not serve. Only the owner of the vehicle can open them, and the workshop that recorded the service while the vehicle is shared with it. The web user has to be able to write to the project folder or to `data/`. Large photos are made smaller in the browser before they are sent; for larger PDF files raise `upload_max_filesize` (2 MB unless it is set) and `post_max_size` in `php.ini`. The app takes up to 8 MB a file.
 
 A full backup is the database together with `data/` and `public/uploads/`. The dump that an update makes is the database only.
+
+## Workshops and the shared service book
+
+A workshop is where a service was done: a home garage, a mechanic, a tyre shop. Every user adds their own under *Workshops* in the menu under their name.
+
+Whoever runs a workshop can keep the service books of its clients' vehicles:
+
+1. The workshop makes a link on its page and sends it to a client.
+2. The client opens it, signs in and ticks the vehicles to share. Nothing is ticked beforehand, and being on a workshop's list from earlier shares nothing.
+3. The workshop sees the services, the service plan, the model, year, VIN and odometer, and the name of the owner. It records services with their prices and receipts.
+
+It does not see the prices and receipts of services it did not record, refuellings, reminders or anything about the purchase. It can correct and delete only what it recorded. The owner can change everything, and the book then says that the owner changed it. Either side can end the sharing at any time; what was recorded stays in the book.
+
+The owner of the workshop is the only one who acts for it, and the client is not notified of a new entry.
 
 ## On a phone
 

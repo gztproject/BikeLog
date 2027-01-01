@@ -8,7 +8,7 @@
         <div>
             <a class="leads__open" href="{{ path('workshop_show', {id: workshop.id, area: area}) }}">{{ workshop.name }}</a>
             <small>
-                {{- 'label.workshop.owner'|trans }}: {{ workshop.owner.username }}
+                {{- 'label.workshop.owner'|trans }}: {{ workshop.owner.fullname }}
                 {%- if area == 'admin' and workshop.clients is not empty %}. {{ 'label.workshop.clients'|trans }}: {{ workshop.clients|map(client => client.username)|join(', ') }}{% endif -%}
             </small>
         </div>

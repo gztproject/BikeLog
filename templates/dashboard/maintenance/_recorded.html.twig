@@ -1,0 +1,8 @@
+{#
+    Says that a workshop recorded a service itself, and whether the owner changed it later. Nothing for one the owner
+    recorded. Expects service; with short it follows on a line.
+#}
+{%- if service.recordedBy -%}
+{%- set words = (service.changedByOwner ? 'label.recorded.changed' : 'label.recorded.byWorkshop')|trans -%}
+{{- short|default(false) ? ', ' ~ words : words -}}
+{%- endif -%}

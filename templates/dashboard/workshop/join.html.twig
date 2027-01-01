@@ -1,0 +1,12 @@
+{# What a rider sees who opened the address a workshop gave them. Expects workshop, bikes, shared, action and token. #}
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'workshop_join' %}
+
+{% block main %}
+<div class="entry narrow">
+    {{ include('form/_head.html.twig', {title: 'title.share'|trans, vehicle: workshop.name, back_url: path('workshop_index')}, with_context = false) }}
+    <p>{{ 'body.sharing.invited'|trans({'%workshop%': workshop.name, '%owner%': workshop.owner.fullname}) }}</p>
+    {{ include('dashboard/workshop/_sharing.html.twig', {workshop: workshop, bikes: bikes, shared: shared, action: action, token: token}, with_context = false) }}
+</div>
+{% endblock %}

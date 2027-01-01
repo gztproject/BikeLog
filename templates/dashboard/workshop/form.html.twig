@@ -1,0 +1,33 @@
+{# Adds a workshop or renames one. Expects form and workshop; for one that is there already also inUse and token. #}
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'workshop_form' %}
+
+{% block main %}
+<div class="entry narrow">
+    {{ include('form/_head.html.twig', {
+        title: (workshop ? 'title.edit.workshop' : 'title.new.workshop')|trans,
+        back_url: workshop ? path('workshop_show', {id: workshop.id}) : path('workshop_index'),
+    }, with_context = false) }}
+    {{ form_start(form) }}
+        {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
+        <div class="fields">
+            {{ form_row(form.name, {help: workshop ? null : 'help.workshop.name', wide: true}) }}
+        </div>
+        <button type="submit" class="btn btn-primary">{{ 'action.save'|trans }}</button>
+    {{ form_end(form) }}
+
+    {% if workshop %}
+    {% if inUse %}
+    <p class="fine-print">{{ 'body.workshop.inUse'|trans }}</p>
+    {% else %}
+    {{ include('dashboard/_delete_entry.html.twig', {
+        action: path('workshop_delete', {id: workshop.id}),
+        token: token,
+        confirm: 'body.workshop.confirmDelete'|trans({'%workshop%': workshop.name}),
+        label: 'action.delete.workshop'|trans,
+    }, with_context = false) }}
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -5,6 +5,7 @@ namespace App\Repository\Maintenance;
 use App\Entity\Bike\Bike;
 use App\Entity\Maintenance\Maintenance;
 use App\Entity\User\User;
+use App\Entity\Workshop\Workshop;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
@@ -62,6 +63,34 @@ class MaintenanceRepository extends ServiceEntityRepository
         $qb->addOrderBy('t.odometer', $order);
         
         return $qb;
+    }
+
+    /**
+     * What was done at a workshop, by vehicle, the latest first.
+     *
+     * @return array<string, array{bike: Bike, services: list<Maintenance>}> by the id of the vehicle
+     */
+    public function atWorkshop(Workshop $workshop): array
+    {
+        $services = $this->createQueryBuilder('m')
+            ->join('m.bike', 'b')->addSelect('b')
+            ->join('b.owner', 'o')->addSelect('o')
+            ->leftJoin('m.maintenanceTasks', 'd')->addSelect('d')
+            ->leftJoin('d.task', 't')->addSelect('t')
+            ->where('m.workshop = :workshop')
+            ->setParameter('workshop', $workshop->getId(), 'uuid')
+            ->orderBy('m.date', 'DESC')->addOrderBy('m.odometer', 'DESC')->addOrderBy('m.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        $vehicles = [];
+        foreach ($services as $service) {
+            $id = $service->getBike()->getId()->toString();
+            $vehicles[$id] ??= ['bike' => $service->getBike(), 'services' => []];
+            $vehicles[$id]['services'][] = $service;
+        }
+
+        return $vehicles;
     }
 
     /**

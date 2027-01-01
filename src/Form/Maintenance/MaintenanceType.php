@@ -28,22 +28,25 @@ class MaintenanceType extends AbstractType {
 	 *        	public $unspecifiedCost;
 	 */
 	public function buildForm(FormBuilderInterface $builder, array $options) {
-		$builder->add ( 'workshop', EntityType::class, [ 
-				'class' => Workshop::class,
-				'choice_label' => 'name',
-				'expanded' => false,
-				'multiple' => false,
-				'label' => 'label.workshop.workshop',
-				'query_builder' => function (WorkshopRepository $repository) use ($options) {
-					$qb = $repository->createQueryBuilder ( 'w' );
-					$qb->leftJoin ( 'w.clients', 'wc' )->where ( $qb->expr ()->eq ( 'wc.id', '?1' ) )->setParameter ( '1', $options ["user"] );
-					// The workshop an entry was recorded at stays on offer when it is corrected.
-					if ($options ['workshop'] instanceof Workshop) {
-						$qb->orWhere ( $qb->expr ()->eq ( 'w.id', '?2' ) )->setParameter ( '2', $options ['workshop']->getId (), 'uuid' );
+		// What a workshop recorded was done there, whoever corrects it.
+		if ($options ['recordedBy'] === null) {
+			$builder->add ( 'workshop', EntityType::class, [ 
+					'class' => Workshop::class,
+					'choice_label' => 'name',
+					'expanded' => false,
+					'multiple' => false,
+					'label' => 'label.workshop.workshop',
+					'query_builder' => function (WorkshopRepository $repository) use ($options) {
+						$qb = $repository->createQueryBuilder ( 'w' );
+						$qb->leftJoin ( 'w.clients', 'wc' )->where ( $qb->expr ()->eq ( 'wc.id', '?1' ) )->setParameter ( '1', $options ["user"] );
+						// The workshop an entry was recorded at stays on offer when it is corrected.
+						if ($options ['workshop'] instanceof Workshop) {
+							$qb->orWhere ( $qb->expr ()->eq ( 'w.id', '?2' ) )->setParameter ( '2', $options ['workshop']->getId (), 'uuid' );
+						}
+						return $qb;
 					}
-					return $qb;
-				}
-		] );
+			] );
+		}
 
 		// No vehicle to choose: a new entry is made on the page of one, and a correction stays with it.
 		$builder->add ( 'date', DayType::class, [
@@ -99,6 +102,7 @@ class MaintenanceType extends AbstractType {
 				'data_class' => CreateMaintenanceCommand::class,
 				'user' => User::class,
 				'workshop' => null,
+				'recordedBy' => null,
 				'receipts' => false
 		) );
 	}

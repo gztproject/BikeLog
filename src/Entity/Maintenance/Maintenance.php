@@ -71,12 +71,21 @@ class Maintenance extends AggregateBaseWithComment
     private $receipts;
 
     /**
+     * The workshop that wrote this into the book of someone else's vehicle. None when the owner did.
+     *
+     * @ORM\ManyToOne(targetEntity="App\Entity\Workshop\Workshop")
+     * @ORM\JoinColumn(nullable=true)
+     */
+    private $recordedBy;
+
+    /**
      *
      * @param CreateMaintenanceCommand $c
      * @param User $user
+     * @param Workshop|null $recordedBy the workshop, when it records this for the owner of the vehicle
      * @throws \Exception
      */
-    public function __construct(CreateMaintenanceCommand $c, Bike $bike, User $user)
+    public function __construct(CreateMaintenanceCommand $c, Bike $bike, User $user, ?Workshop $recordedBy = null)
     {
         if ($user == null)
             throw new \Exception("Can't create entity without a user.");
@@ -91,7 +100,8 @@ class Maintenance extends AggregateBaseWithComment
             throw new \InvalidArgumentException("Unspecified costs can't be negative.");
 
         parent::__construct($user);
-        $this->workshop = $c->workshop;
+        $this->workshop = $recordedBy ?? $c->workshop;
+        $this->recordedBy = $recordedBy;
         $this->bike = $bike;
         $this->date = $c->date;
         $this->odometer = $c->odometer ?? 0;
@@ -123,8 +133,8 @@ class Maintenance extends AggregateBaseWithComment
         if (! is_numeric($unspecifiedCosts) || ! ($unspecifiedCosts >= 0))
             throw new \InvalidArgumentException("Unspecified costs can't be negative.");
 
-        // Without a workshop to choose from, the one that was recorded stays.
-        $this->workshop = $c->workshop ?? $this->workshop;
+        // What a workshop recorded was done there. Without one to choose from, the one that was recorded stays.
+        $this->workshop = $this->recordedBy ?? $c->workshop ?? $this->workshop;
         $this->date = \DateTime::createFromInterface($c->date)->setTime(0, 0);
         $this->odometer = (int) $c->odometer;
         $this->spentTime = $spentTime;
@@ -177,6 +187,21 @@ class Maintenance extends AggregateBaseWithComment
         $maintenanceTask = new MaintenanceTask($c, $this, $user);
         $this->maintenanceTasks->add($maintenanceTask);
         return $maintenanceTask;
+    }
+
+    public function getRecordedBy(): ?Workshop
+    {
+        return $this->recordedBy;
+    }
+
+    /**
+     * Whether the last word on what a workshop recorded is that of the owner. The book says so.
+     */
+    public function isChangedByOwner(): bool
+    {
+        return $this->recordedBy !== null
+            && $this->updatedBy !== null
+            && $this->updatedBy->getId()->equals($this->bike->getOwner()->getId());
     }
 
     /**

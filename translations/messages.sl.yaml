@@ -1,4 +1,17 @@
 title:
+  ownVehicles: Vaša vozila
+  doneHereOwner: Servisi v tej delavnici
+  workshopsVisited: Delavnice, kamor vozite
+  share: Deljenje servisne knjige
+  sharedWith: "Vozila, ki jih delite z delavnico %workshop%"
+  sharedVehicles: Deljena vozila
+  workshopSees: Delavnica vidi
+  workshopDoesNotSee: Delavnica ne vidi
+  workshopCan: Delavnica lahko
+  lookedAfter: Vozila strank
+  invitation: Povabite stranko
+  doneHere: Drugi servisi v tej delavnici
+  sharing: Kdo vidi servisno knjigo
   latestEntries: Zadnji vnosi
   latestServices: Zadnji servisi
   whatWasDone: Kaj ste opravili?
@@ -8,6 +21,7 @@ title:
   changePlan: Sprememba plana
   notFollowed: Ne velja za to vozilo
   new:
+    workshop: Nova delavnica
     bike: Novo vozilo
     refueling: Novo točenje
     user: Nov uporabnik
@@ -31,6 +45,7 @@ title:
   parts: Deli
   servicePlan: Servisni plan
   edit:
+    workshop: Uredi delavnico
     catalogue_component: Uredi del
     catalogue_task: Uredi opravilo
     reminder: Uredi opomnik
@@ -71,6 +86,11 @@ title:
   
 
 label:
+  recorded:
+    entry: Vpis
+    byWorkshop: vpisala delavnica
+    changed: "vpisala delavnica, popravil lastnik"
+  sharedSince: "Deljeno od %date%"
   every: Na
   done: Opravljeno
   service: Servis
@@ -181,11 +201,13 @@ label:
   taskUse: "v planih: %plans%, v zgodovini: %history%"
   cost: Strošek
   workshop:
+    totalWorkTime: Skupen čas dela
+    last: "zadnji %date%"
+    clients: Stranke
+    name: Ime
+    link: Povezava za stranke
     workshop: Delavnica
     owner: Lastnik
-    clients: Stranke
-    totalWorkTime: Skupen čas dela
-    hours: h
   days: dni
   description: Opis
   dueIn: Zapade čez
@@ -294,6 +316,14 @@ label:
     asNote: Ohrani kot komentar
 
 action:
+  saveSharing: Shrani deljenje
+  leaveWorkshop: Odstrani delavnico
+  giveBack: Ne skrbim več za to vozilo
+  makeLink: Ustvari povezavo
+  newLink: Ustvari novo
+  stopLink: Ukini povezavo
+  copyLink: Kopiraj
+  copied: Kopirano
   close: Zapri
   previousPage: Prejšnja stran
   nextPage: Naslednja stran
@@ -305,6 +335,7 @@ action:
   choosePeriod: Izberi obdobje
   followAgain: Znova spremljaj
   add:
+    workshop: Dodaj delavnico
     receipts: Dodaj račune
     bike: Dodaj vozilo
     refueling: Dodaj točenje
@@ -316,6 +347,7 @@ action:
     catalogueTask: Dodajte ga na seznam opravil.
     reminder: Dodaj opomnik
   delete:
+    workshop: Izbriši to delavnico
     user: Izbriši uporabnika
     entry: Izbriši
     refueling: Izbriši to točenje
@@ -410,6 +442,27 @@ update:
     cache: Počisti predpomnilnik
 
 body:
+  workshop:
+    intro: "Delavnica je kraj, kjer je bil servis opravljen: doma, pri mehaniku ali pri vulkanizerju. Če jo vodite sami, lahko stranke z vami delijo servisne knjige svojih vozil."
+    inUse: V tej delavnici so zabeleženi servisi, zato je ni mogoče izbrisati.
+    confirmDelete: "Izbrišem delavnico %workshop%?"
+    confirmLeave: "Odstranim delavnico %workshop% z vašega seznama? Vaših vozil ne bo več videla. Zabeleženi servisi ostanejo."
+    confirmGiveBack: "Ne želite več skrbeti za vozilo %vehicle%? Njegove servisne knjige ne boste več videli. Kar ste vpisali, ostane v njej."
+    noVehicles: Z vami še nihče ne deli vozila.
+    noPlan: To vozilo nima servisnega plana.
+    invitation: Stranki pošljite povezavo. Ko jo odpre in se prijavi, sama izbere, katera vozila deli z vami.
+    doneHere: Lastniki so te servise zabeležili pri vaši delavnici ali pa vozila ne delijo več. Preostanka njihovih knjig ne vidite.
+  sharing:
+    noVehicles: Nimate še vozila, ki bi ga delili.
+    sees: "servise z opravili in komentarji, servisni plan, model, letnik, VIN in števec ter vaše ime."
+    doesNotSee: "cen in računov drugih servisov, točenj, opomnikov in podatkov o nakupu."
+    can: "vpiše servis s ceno in računi ter popravi ali izbriše, kar je vpisala sama. Deljenje lahko kadar koli ustavite. Kar je vpisano, ostane v vaši knjigi."
+    invited: "Delavnica %workshop% (%owner%) vas vabi, da z njo delite servisno knjigo. Izberite vozila."
+    none: S to delavnico ne delite nobenega vozila. Izberite jih, če želite, da vanje vpisuje servise.
+    change: Delavnica vidi servisno knjigo označenih vozil. Če kljukico odstranite, je takoj ne vidi več.
+    recording: "Pišete v servisno knjigo, ki je last stranke %owner%. V njej bo pisalo, da je servis vpisala delavnica %workshop%."
+    correcting: "Ta servis je vpisala delavnica %workshop%. Če ga spremenite, bo v knjigi pisalo, da ga je popravil lastnik."
+    onlyYou: "Samo vi. Delavnica vam lahko da povezavo, prek katere ji pokažete to vozilo."
   vehicle:
     nothingFollowed: Na tem vozilu še nič ne spremljate. Dodajte opomnik ali uredite
     noConsumption: Poraba se izpiše, ko rezervoar dvakrat natočite do vrha in vmes ne izpustite nobenega točenja.
@@ -419,8 +472,6 @@ body:
     empty: Nimate še nobenega vozila. Dodajte prvo in začnite z vnosi.
     nothingFollowed: Še brez opomnikov in plana
     noEntries: Ni še nobenega vnosa.
-  workshopShow:
-    noClients: Na to delavnico še ni vezanih strank.
   servicePlan:
     howToChange: Tapnite opravilo, da spremenite, kako pogosto je na vrsti za to vozilo.
     model: Kaj je na tem modelu na vrsti in kako pogosto. Velja za vsa vozila tega modela, razen kjer lastnik vrstico spremeni za svoje vozilo.
@@ -518,6 +569,19 @@ body:
     recorded: "Ti vnosi ostanejo, kakor so."
 
 flash:
+  workshop:
+    saved: Delavnica je shranjena.
+    deleted: Delavnica je izbrisana.
+    inUse: V tej delavnici so zabeleženi servisi, zato je ni mogoče izbrisati.
+    addFirst: "Servis je vedno nekje opravljen. Najprej dodajte kraj, na primer domačo garažo."
+    linkMade: Povezava je pripravljena. Morebitna prejšnja ne deluje več.
+    linkStopped: Povezava ne deluje več. Vozila, ki so že deljena, ostanejo.
+    linkOld: Ta povezava ne deluje več. Prosite delavnico za novo.
+    linkOwn: To je povezava vaše delavnice. Pošljite jo stranki.
+    shared: Deljenje je shranjeno.
+    sharedNone: S to delavnico zdaj ne delite nobenega vozila.
+    left: Delavnica je odstranjena z vašega seznama.
+    givenBack: Vozila ni več med vašimi.
   servicePlan:
     modelTaskExists: To opravilo je že v planu.
     lineAdded: Opravilo je dodano v plan.
@@ -623,6 +687,10 @@ menu:
   phone: Na telefonu
 
 help:
+ receiptsShared: "Fotografije ali datoteke PDF do 8 MB, največ 10 naenkrat. Vidita jih lastnik vozila in delavnica, ki je vpisala servis."
+ workshop:
+   name: "Na primer Domača garaža ali ime servisa, kamor vozite."
+   link: Povezavo lahko uporabi vsak, ki jo dobi in ima tukaj račun. Z njo lahko samo deli svoja vozila z vami.
  user:
   picture: Slika PNG ali JPG do 4 MB. Zamenja se samo, če izberete novo.
   oldPassword: Trenutno geslo je potrebno za spremembo gesla ali uporabniškega imena.
@@ -746,7 +814,7 @@ csv:
     tooLong: "Datoteka ima več kot %rows% vrstic. Razdelite jo na več datotek."
     unknown: "Med stolpci ni niti »%fuel%« niti »%task%«, zato ni jasno, ali so to točenja ali servisi. Najdeni stolpci: %found%"
     missing: "Manjkajo stolpci: %missing%"
-    noWorkshop: "Servis je vedno vezan na delavnico, vi pa nimate nobene. Skrbnik naj vas najprej doda v delavnico."
+    noWorkshop: "Servis je vedno nekje opravljen, vi pa nimate nobene delavnice. V meniju pod svojim imenom jo najprej dodajte."
   entry:
     missing: "Manjka: %column%."
     unreadable: "%column%: vrednosti »%value%« ni mogoče uporabiti."

@@ -6,6 +6,7 @@ use App\Entity\Maintenance\Maintenance;
 use App\Entity\Receipt\Receipt;
 use App\Form\Receipt\AddReceiptsType;
 use App\Receipt\ReceiptStore;
+use App\Workshop\SharedBook;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -17,7 +18,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * The receipts of a service: shown, added and deleted. Only the owner of the
- * vehicle gets to them; to anyone else they do not exist.
+ * vehicle gets to them, and the workshop that recorded the service while the
+ * vehicle is shared with it; to anyone else they do not exist.
  */
 final class ReceiptController extends AbstractController
 {
@@ -26,10 +28,14 @@ final class ReceiptController extends AbstractController
     /** The name of the token that protects deleting a receipt. */
     public const TOKEN = 'receipt';
 
+    public function __construct(private readonly SharedBook $book)
+    {
+    }
+
     #[Route('/dashboard/receipt/'.self::ID, methods: ['GET'], name: 'receipt_show')]
     public function show(Receipt $receipt, ReceiptStore $store): Response
     {
-        $this->denyUnlessOwner($receipt->getMaintenance());
+        $this->denyUnlessManages($receipt->getMaintenance());
 
         $path = $store->path($receipt);
         if (! is_file($path)) {
@@ -50,7 +56,7 @@ final class ReceiptController extends AbstractController
     #[Route('/dashboard/maintenance/'.self::ID.'/receipts', methods: ['POST'], name: 'receipt_add')]
     public function add(Request $request, Maintenance $maintenance, ReceiptStore $store, EntityManagerInterface $entityManager): Response
     {
-        $this->denyUnlessOwner($maintenance);
+        $this->denyUnlessManages($maintenance);
         $back = $this->redirectToRoute('maintenance_show', ['id' => $maintenance->getId()]);
 
         $form = $this->createForm(AddReceiptsType::class);
@@ -94,7 +100,7 @@ final class ReceiptController extends AbstractController
     public function delete(Request $request, Receipt $receipt, ReceiptStore $store, EntityManagerInterface $entityManager): Response
     {
         $maintenance = $receipt->getMaintenance();
-        $this->denyUnlessOwner($maintenance);
+        $this->denyUnlessManages($maintenance);
 
         if (! $this->isCsrfTokenValid(self::TOKEN, (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('The form has expired.');
@@ -109,10 +115,10 @@ final class ReceiptController extends AbstractController
         return $this->redirectToRoute('maintenance_show', ['id' => $maintenance->getId()]);
     }
 
-    private function denyUnlessOwner(Maintenance $maintenance): void
+    private function denyUnlessManages(Maintenance $maintenance): void
     {
-        if ($maintenance->getBike()->getOwner() != $this->getUser()) {
-            throw $this->createNotFoundException('Receipts can only be shown to the owners of the vehicles.');
+        if (! $this->book->canManage($this->getUser(), $maintenance)) {
+            throw $this->createNotFoundException('Receipts can only be shown to the owners of the vehicles and to the workshops that recorded the services.');
         }
     }
 }
