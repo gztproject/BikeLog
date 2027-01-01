@@ -34,9 +34,9 @@ class ExportImportTest extends CatalogueWebTestCase
         self::assertMatchesRegularExpression('/^attachment; filename=cebela-refuellings-\d{4}-\d{2}-\d{2}\.csv$/', $response->headers->get('Content-Disposition'));
         self::assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $table = CsvTable::read($response->getContent());
-        self::assertSame(['Date', 'Odometer (km)', 'Fuel (l)', 'Price (EUR)', 'Filled to the top', 'Previous refuelling recorded', 'Consumption (l/100 km)', 'Comment', 'Latitude', 'Longitude'], $table->header);
-        self::assertSame(['1. 12. 2026', '11000', '12,50', '20,00', 'yes', 'yes', '', '', '', ''], $table->rows[2]);
-        self::assertSame(['24. 12. 2026', '11250', '12,50', '20,00', 'no', 'yes', '', "'=1+1", '', ''], $table->rows[3], 'A comment is never a formula.');
+        self::assertSame(['Date', 'Odometer (km)', 'Fuel (l)', 'Price (EUR)', 'Amount in another currency', 'Currency', 'Filled to the top', 'Previous refuelling recorded', 'Consumption (l/100 km)', 'Comment', 'Latitude', 'Longitude'], $table->header);
+        self::assertSame(['1. 12. 2026', '11000', '12,50', '20,00', '', '', 'yes', 'yes', '', '', '', ''], $table->rows[2]);
+        self::assertSame(['24. 12. 2026', '11250', '12,50', '20,00', '', '', 'no', 'yes', '', "'=1+1", '', ''], $table->rows[3], 'A comment is never a formula.');
     }
 
     public function testServicesHaveARowForEachTaskAndTheWholeInTheFirst(): void
@@ -68,6 +68,9 @@ class ExportImportTest extends CatalogueWebTestCase
         $this->addRefueling($from, 'today -12 days', 11900, 12.5, false);
         $this->addRefueling($from, 'today -10 days', 12000, 2.2, true, false);
         $this->addRefueling($from, 'today -9 days', 12100, 9.8);
+        // Two of them abroad, one of which has no euros yet.
+        $this->entityManager()->getConnection()->executeStatement("UPDATE refueling SET paid_amount = 6201, paid_currency = 'HUF', price = NULL WHERE odometer = 11250");
+        $this->entityManager()->getConnection()->executeStatement("UPDATE refueling SET paid_amount = 18.5, paid_currency = 'CHF' WHERE odometer = 11900");
         $this->addService($from, 'today -8 days', 12100, [$this->addTask('Oil change', null, ['sl' => 'Menjava olja']), $this->addTask('Brake pads')]);
         // A note, and a job in words of its own that a spreadsheet must not work out.
         $jobs = $this->entityManager()->getRepository(Maintenance::class)->findOneBy([])->getTasksInOrder();
@@ -91,6 +94,38 @@ class ExportImportTest extends CatalogueWebTestCase
             self::assertCount(0, $page->filter('input[name="content"]'), 'A second time there is nothing to add.');
         }
         self::assertSame(12100, $this->reload(Bike::class, $to)->getOdometer());
+    }
+
+    public function testAFileWithOneAmountAndACurrencyMeansThatCurrency(): void
+    {
+        $bike = $this->addBike('rider', null);
+        $rider = $this->browserInEnglish('rider');
+
+        $page = $this->send($rider, $bike, "Date;Odometer;Litres;Price;Currency\n{$this->day(-9)};11000;12,45;7719,50;huf\n{$this->day(-5)};11200;12,45;19,90;EUR\n");
+        self::assertStringContainsString("7,719.50\u{00A0}HUF", $page->filter('.import-entries')->text());
+        self::assertSame(['2 refuellings added.'], $this->confirm($rider, $page));
+
+        [$abroad, $atHome] = $this->entityManager()->getRepository(Refueling::class)->findBy([], ['odometer' => 'ASC']);
+        self::assertSame([7719.5, 'HUF', null], [$abroad->getPaidAmount(), $abroad->getPaidCurrency(), $abroad->getPrice()]);
+        self::assertSame([19.9, 'EUR'], [$atHome->getPrice(), $atHome->getPaidCurrency()]);
+    }
+
+    /**
+     * @dataProvider wrongCurrencies
+     */
+    public function testACurrencyThatIsNotKnownIsSaid(string $amount, string $currency, string $said): void
+    {
+        $bike = $this->addBike('rider', null);
+        $page = $this->send($this->browserInEnglish('rider'), $bike, "Date;Odometer;Litres;Price;Amount in another currency;Currency\n{$this->day(-9)};11000;12,45;;$amount;$currency\n");
+
+        self::assertStringContainsString($said, $page->filter('.import-entry__remark')->text());
+        self::assertCount(0, $page->filter('input[name="content"]'));
+    }
+
+    public function wrongCurrencies(): iterable
+    {
+        yield 'none next to the amount' => ['7719', '', 'Missing: Currency'];
+        yield 'one that does not exist' => ['7719', 'XYZ', 'XYZ'];
     }
 
     public function testNothingIsSavedBeforeItIsConfirmed(): void

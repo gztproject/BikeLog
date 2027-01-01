@@ -22,7 +22,8 @@
         </div>
         <div class="import-entry__end">
             {% if told.fuelQuantity is defined %}
-            {% if told.price is not null %}<b>{{ told.price|euros }}</b>{% endif %}
+            {% if told.price is not null %}<b>{{ told.price|amount(told.currency) }}</b>{% endif %}
+            {% if told.euros is not null %}<small>{{ told.euros|euros }}</small>{% endif %}
             {% else %}
             <b>{{ (told.unspecifiedCosts + told.maintenanceTaskCommands|reduce((sum, done) => sum + done.cost, 0))|euros }}</b>
             {% endif %}

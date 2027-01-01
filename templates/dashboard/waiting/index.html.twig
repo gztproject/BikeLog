@@ -1,0 +1,80 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'waiting_index' %}
+
+{% block main %}
+<h1>{{ 'title.waiting'|trans }}</h1>
+
+{% if withoutEuros is empty and stops is empty %}
+<p class="empty-note">{{ 'body.waiting.nothing'|trans }}</p>
+{% endif %}
+
+{# Those that only have photos so far first: they are what the page is opened for. #}
+{% for group in [
+    {title: 'title.waitingForFigures', text: 'body.waiting.figures', action: 'action.enterFigures', stops: stops|filter(one => one.stop.isWithoutFigures)},
+    {title: 'title.waitingStops', text: 'body.waiting.stops', action: 'action.correct', stops: stops|filter(one => not one.stop.isWithoutFigures)},
+]|filter(group => group.stops is not empty) %}
+<section>
+    <div class="list-head">
+        <h2>{{ group.title|trans }}</h2>
+    </div>
+    <p>{{ group.text|trans }}</p>
+    <ul class="ledger">
+        {% for one in group.stops %}
+        {% set stop = one.stop %}
+        {% set first = stop.ownTurns|first %}
+        <li class="waiting"{% if first and first.bike %} data-vehicle="{{ first.bike.colour }}"{% endif %}>
+            <div class="waiting__what">
+                <a href="{{ path('refueling_waiting', {id: stop.id}) }}"><b>{{ stop.ownTurns|map(turn => turn.bike ? turn.bike.name : 'label.vehicleGone'|trans)|join(', ') ?: 'label.vehicleGone'|trans }}</b></a>
+                <small>{{ stop.happenedOn|date }} {{ stop.time }}{% if first and first.odometer is not null %}, {{ first.odometer|number_format }} km{% endif %}{% if stop.paid is not null %}, {{ stop.paid|amount(stop.currency) }}{% endif %}</small>
+                {% if not stop.isWithoutFigures %}
+                <ul class="waiting__why">
+                    {% for problem in one.problems %}<li>{{ problem.message }}</li>{% else %}<li>{{ 'body.waiting.fitsNow'|trans }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            <div class="waiting__do">
+                <a class="btn btn-primary" href="{{ path('refueling_waiting', {id: stop.id}) }}">{{ group.action|trans }}</a>
+                <form method="post" action="{{ path('pump_stop_discard', {id: stop.id}) }}" data-confirm="{{ (stop.isWithoutFigures ? 'help.photos.confirmDiscard' : 'help.confirmDiscard')|trans }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                    <button type="submit" class="btn btn-outline-danger">{{ 'action.discard'|trans }}</button>
+                </form>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endfor %}
+
+{% if withoutEuros is not empty %}
+<section>
+    <div class="list-head">
+        <h2>{{ 'title.withoutEuros'|trans }}</h2>
+    </div>
+    <p>{{ 'body.waiting.euros'|trans }}</p>
+    <ul class="ledger">
+        {% for one in withoutEuros %}
+        {% set refueling = one.refuelings|first %}
+        {% set field = one.form.euros %}
+        {% set wrong = field.vars.errors|length > 0 %}
+        <li class="waiting" data-vehicle="{{ refueling.bike.colour }}">
+            <div class="waiting__what">
+                <a href="{{ path('refueling_edit', {id: refueling.id}) }}"><b>{{ one.amount|amount(one.currency) }}</b></a>
+                <small>{{ refueling.dateString }}, {{ one.refuelings|map(one => one.bike.name ~ ' ' ~ one.fuelQuantity|number_format(2) ~ ' l')|join(', ') }}</small>
+            </div>
+            {{ form_start(one.form, {attr: {class: 'waiting__form'}}) }}
+                {{ form_label(field, null, {label_attr: {class: 'visually-hidden'}}) }}
+                {{ form_widget(field, {attr: {class: 'form-control', 'aria-invalid': wrong ? 'true' : 'false', 'aria-describedby': wrong ? field.vars.id ~ '_errors' : (one.suggestedFrom ? field.vars.id ~ '_from' : false)}}) }}
+                <span class="field__unit">€</span>
+                <button type="submit" class="btn btn-primary">{{ 'action.save'|trans }}</button>
+                {% if wrong %}<div class="form-error-list" id="{{ field.vars.id }}_errors">{{ form_errors(field) }}</div>
+                {% elseif one.suggestedFrom %}<small id="{{ field.vars.id }}_from">{{ 'help.suggestedEuros'|trans({'%currency%': one.currency, '%date%': one.suggestedFrom|date}) }}</small>{% endif %}
+                {{ form_errors(one.form) }}
+                {{ form_row(one.form._token) }}
+            {{ form_end(one.form, {render_rest: false}) }}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

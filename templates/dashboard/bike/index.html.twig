@@ -23,7 +23,7 @@
         <dl class="book__figures">
             <div><dt>{{ 'label.odometer'|trans }}</dt><dd>{{ bike.odometer|number_format }} km</dd></div>
             <div><dt>{{ 'label.consumption'|trans }}</dt><dd>{{ fuel.qualifiedRefuelings > 0 ? fuel.averageConsumption|number_format(2) ~ ' l/100 km' : '–' }}</dd></div>
-            <div><dt>{{ 'label.costsToDate'|trans }}</dt><dd>{{ bike.totalRunningCosts|euros }}</dd></div>
+            <div><dt>{{ 'label.costsToDate'|trans }}</dt><dd>{{ bike.totalRunningCosts|euros }}{{ include('dashboard/refueling/_without_euros.html.twig', {currencies: fuel.withoutEuros}, with_context = false) }}</dd></div>
         </dl>
     </li>
     {% endfor %}
@@ -33,7 +33,7 @@
 <h2 class="list-title">{{ 'title.allTogether'|trans }}</h2>
 <dl class="cells cells--row">
     <div><dt>{{ 'label.distance'|trans }}</dt><dd><b>{{ bikes|reduce((sum, bike) => sum + bike.totalDistance, 0)|number_format }}</b> km</dd></div>
-    <div><dt>{{ 'title.refueling'|trans }}</dt><dd><b>{{ bikes|reduce((sum, bike) => sum + bike.totalFuelPrice, 0)|euros }}</b></dd></div>
+    <div><dt>{{ 'title.refueling'|trans }}</dt><dd><b>{{ bikes|reduce((sum, bike) => sum + bike.totalFuelPrice, 0)|euros }}</b>{% for bike in bikes %}{{ include('dashboard/refueling/_without_euros.html.twig', {currencies: bike.refuelingsWithoutEuros}, with_context = false) }}{% endfor %}</dd></div>
     <div><dt>{{ 'title.maintenance'|trans }}</dt><dd><b>{{ bikes|reduce((sum, bike) => sum + bike.totalMaintenanceCosts, 0)|euros }}</b></dd></div>
     <div><dt>{{ 'title.reminders'|trans }}</dt><dd><b>{{ bikes|reduce((sum, bike) => sum + bike.totalOtherCosts, 0)|euros }}</b></dd></div>
 </dl>

@@ -42,7 +42,7 @@
             <tr class="fuel-log__month">
                 <th scope="rowgroup" colspan="{{ bike is null ? 10 : 9 }}">
                     <span>{{ refueling.date|month_name }}</span>
-                    <span>{{ months[month].litres|number_format(2) }} l, {{ months[month].paid|euros }}</span>
+                    <span>{{ months[month].litres|number_format(2) }} l, {{ months[month].paid|euros }}{{ include('dashboard/refueling/_without_euros.html.twig', {currencies: months[month].withoutEuros}, with_context = false) }}</span>
                 </th>
             </tr>
         {% endif %}
@@ -55,8 +55,8 @@
                 <td class="fuel-log__amount fuel-log__odometer">{{ refueling.odometer|number_format }} km</td>
                 <td class="fuel-log__amount fuel-log__distance">{{ refueling.distance is null ? '–' : refueling.distance|number_format ~ ' km' }}</td>
                 <td class="fuel-log__amount fuel-log__fuel">{{ refueling.fuelQuantity|number_format(2) }} l</td>
-                <td class="fuel-log__amount fuel-log__price">{{ refueling.price|euros }}</td>
-                <td class="fuel-log__amount fuel-log__per-litre">{{ refueling.fuelQuantity > 0 ? (refueling.price / refueling.fuelQuantity)|euros_per_litre : '–' }}</td>
+                <td class="fuel-log__amount fuel-log__price">{{ refueling|paid }}{% if not refueling.isPaidInEuros and refueling.price is not null %}<small>{{ refueling.paidAmount|amount(refueling.paidCurrency) }}</small>{% endif %}</td>
+                <td class="fuel-log__amount fuel-log__per-litre">{{ refueling.fuelQuantity > 0 ? refueling|paid_per_litre : '–' }}</td>
                 <td class="fuel-log__amount fuel-log__difference">
                     {%- if not refueling.isTankFull -%}
                         <span title="{{ 'help.fuel.partlyFilled'|trans }}">{{ 'label.partlyFilled'|trans }}</span>

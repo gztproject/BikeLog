@@ -4,15 +4,19 @@ import 'bootstrap/js/dist/dropdown';
 import './common/theme';
 import './common/installed';
 
+const { carryShare } = require('./common/carriedShare');
 const { setUpDayField } = require('./common/dayField');
 const { setUpOfflineMessage } = require('./common/offline');
+const { setUpOutbox } = require('./common/outbox');
 const { setUpPhotos } = require('./common/photos');
 const { setUpRememberMe } = require('./common/rememberMe');
 
+carryShare();
 document.querySelectorAll('.day-field__picker').forEach(setUpDayField);
 document.querySelectorAll('input[type="file"][data-photos]').forEach(setUpPhotos);
 document.querySelectorAll('.js-remember-me').forEach(setUpRememberMe);
 document.querySelectorAll('.js-offline').forEach(setUpOfflineMessage);
+document.querySelectorAll('.js-outbox').forEach(setUpOutbox);
 
 (function initUpdateBadge() {
     const badgeLink = document.querySelector('.js-update-badge');

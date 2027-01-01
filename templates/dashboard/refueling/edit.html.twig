@@ -4,15 +4,40 @@
 {% block body_class 'has-action' %}
 
 {% block main %}
+    {% if stop and stop.turns|length > 1 %}
+    <p class="alert alert-info">
+        {{ 'body.refueling.together'|trans({'%vehicles%': stop.turns|map(turn => turn.bike ? turn.bike.name : (turn.name ?: 'label.somebodyElse'|trans))|join(', ')}) }}
+        <a href="{{ path('refueling_together', {id: refueling.id}) }}">{{ 'action.correctTogether'|trans }}</a>
+        {% if stop.turns|length > stop.ownTurns|length %}
+        <a href="{{ path('refueling_share', {id: refueling.id}) }}">{{ 'action.showCodes'|trans }}</a>
+        {% endif %}
+    </p>
+    {% endif %}
     {{ include('dashboard/refueling/_form.html.twig', {
         form: form,
         edit: true,
         bike: bike,
         figures: figures,
+        rates: rates,
         place: include('dashboard/refueling/_map_url.html.twig', {refueling: refueling}, with_context = false)|trim ?: null,
         title: 'title.edit.refueling'|trans,
         back_url: path('refueling_index', {bike: bike.id}),
     }, with_context = false) }}
+
+    {% if photos is not empty %}
+    <section class="kept-photos">
+        <h2>{{ 'title.photos'|trans }}</h2>
+        <ul class="taking__photos">
+            {% for photo in photos %}
+            <li><a href="{{ path('pump_photo_show', {id: photo.id}) }}" target="_blank"><img src="{{ path('pump_photo_show', {id: photo.id}) }}" alt="{{ 'help.photos.photo'|trans({'%number%': loop.index}) }}" loading="lazy"></a></li>
+            {% endfor %}
+        </ul>
+        <form method="post" action="{{ path('pump_photo_delete', {id: (photos|first).stop.id}) }}" data-confirm="{{ 'help.photos.confirmDelete'|trans }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(photosToken) }}">
+            <button type="submit" class="btn btn-outline-danger">{{ 'action.deletePhotos'|trans }}</button>
+        </form>
+    </section>
+    {% endif %}
 
     {{ include('dashboard/_delete_entry.html.twig', {
         action: path('refueling_delete', {id: refueling.id}),

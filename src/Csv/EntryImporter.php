@@ -10,6 +10,7 @@ use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Entity\Task\Task;
 use App\Entity\User\User;
 use App\Entity\Workshop\Workshop;
+use App\Refueling\Currencies;
 use App\Refueling\RefuelingChain;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -28,9 +29,10 @@ final class EntryImporter
     private const MAX_LITRES = 999.99;
     private const MAX_HOURS = 999.99;
     private const MAX_AMOUNT = 99999999.99;
+    private const MAX_FOREIGN_AMOUNT = 9999999999.99;
     private const MAX_COMMENT = 2048;
 
-    private const DECIMALS = ['fuel', 'price', 'cost', 'otherCosts', 'time', 'latitude', 'longitude'];
+    private const DECIMALS = ['fuel', 'price', 'foreignAmount', 'cost', 'otherCosts', 'time', 'latitude', 'longitude'];
 
     public function __construct(
         private readonly EntryColumns $columns,
@@ -143,7 +145,7 @@ final class EntryImporter
             $command->datetime = $this->day($entry, $cells['date']);
             $command->odometer = $this->odometer($entry, $cells['odometer']);
             $command->fuelQuantity = $this->decimal($entry, 'fuel', $cells['fuel'], $mark, 0.01, self::MAX_LITRES, true);
-            $command->price = $this->decimal($entry, 'price', $cells['price'], $mark, 0, self::MAX_AMOUNT, true);
+            $this->payment($entry, $command, $cells, $mark);
             $command->isTankFull = $this->yesOrNo($entry, 'full', $cells['full']);
             $command->isNotBreakingContinuum = $this->yesOrNo($entry, 'follows', $cells['follows']);
             $command->comment = $this->comment($entry, [CsvTable::typed($cells['comment'])]);
@@ -166,6 +168,38 @@ final class EntryImporter
         $this->checkOrder($bike, $entries);
 
         return $entries;
+    }
+
+    /**
+     * What was paid: euros, or an amount in another currency with or without
+     * what it came to in euros. A file that has one amount and a currency
+     * next to it means the amount in that currency.
+     *
+     * @param array<string, string> $cells
+     */
+    private function payment(ImportedEntry $entry, CreateRefuelingCommand $command, array $cells, ?string $mark): void
+    {
+        $currency = mb_strtoupper(trim($cells['currency']));
+        $hasAmount = trim($cells['foreignAmount']) !== '';
+        if ($currency === '' && $hasAmount) {
+            $entry->isWrong($this->missing('currency'));
+        } elseif ($currency !== '' && ! in_array($currency, Currencies::OFFERED, true)) {
+            $entry->isWrong($this->unreadable('currency', $cells['currency']));
+        }
+
+        if ($currency === '' || $currency === Currencies::EURO) {
+            $command->price = $this->decimal($entry, 'price', $cells['price'], $mark, 0, self::MAX_AMOUNT, true);
+
+            return;
+        }
+
+        $command->currency = $currency;
+        if ($hasAmount) {
+            $command->price = $this->decimal($entry, 'foreignAmount', $cells['foreignAmount'], $mark, 0, self::MAX_FOREIGN_AMOUNT, true);
+            $command->euros = $this->decimal($entry, 'price', $cells['price'], $mark, 0, self::MAX_AMOUNT, false);
+        } else {
+            $command->price = $this->decimal($entry, 'price', $cells['price'], $mark, 0, self::MAX_FOREIGN_AMOUNT, true);
+        }
     }
 
     /**

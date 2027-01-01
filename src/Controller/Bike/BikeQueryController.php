@@ -53,7 +53,7 @@ class BikeQueryController extends AbstractController
             'due' => array_slice($items, 0, max(self::DUE, count($dueList->needingAttention($items)))),
             'followed' => count($items),
             'services' => $maintenances->getFilteredQuery(null, null, $bike->getId(), $this->getUser())->setMaxResults(self::SERVICES)->getQuery()->getResult(),
-            'costsThisYear' => $overview->figures($bike, $year, $year->modify('+1 year'))->totalCost(),
+            'thisYear' => $overview->figures($bike, $year, $year->modify('+1 year')),
             'today' => $today,
         ]);
     }

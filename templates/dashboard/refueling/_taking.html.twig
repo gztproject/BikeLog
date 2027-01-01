@@ -1,0 +1,42 @@
+{#
+    Photos now, figures later (assets/js/refueling/taking.js). Takes the place
+    of the form of a new refuelling.
+#}
+<section class="taking" data-taking hidden data-texts="{{ {
+    photo: 'help.photos.photo'|trans,
+    remove: 'help.photos.remove'|trans,
+    unusable: 'help.photos.unusable'|trans,
+    notKept: 'help.photos.notKept'|trans,
+    leave: 'help.photos.leave'|trans,
+}|json_encode }}">
+    <h1 tabindex="-1">{{ 'title.photosFirst'|trans }}</h1>
+    <p>{{ 'help.photos.how'|trans }}</p>
+    <div class="field">
+        <label for="taking-vehicle">{{ 'label.bike'|trans }}</label>
+        <select id="taking-vehicle" class="form-control" data-taking-vehicle></select>
+    </div>
+    <ul class="taking__photos" data-taking-list></ul>
+    <template data-taking-template>
+        <li>
+            <img src="" alt="">
+            <button type="button">{{ include('common/_icon.html.twig', {name: 'close', size: 22}, with_context = false) }}</button>
+        </li>
+    </template>
+    <p class="taking__problem" role="alert" data-taking-problem hidden></p>
+    <div class="taking__choose">
+        <label class="btn btn-primary taking__camera">
+            {{ include('common/_icon.html.twig', {name: 'camera', size: 26}, with_context = false) }}
+            {{ 'action.takePhoto'|trans }}
+            <input type="file" class="visually-hidden" accept="image/*" capture="environment">
+        </label>
+        <label class="btn btn-outline-primary">
+            {{ 'action.fromGallery'|trans }}
+            <input type="file" class="visually-hidden" accept="image/*" multiple>
+        </label>
+    </div>
+    <p class="taking__when" role="status" data-taking-when></p>
+    <div class="taking__done">
+        <button type="button" class="btn btn-outline-primary" data-taking-leave>{{ 'action.cancel'|trans }}</button>
+        <button type="button" class="btn btn-primary" data-taking-done data-saving="{{ 'action.saving'|trans }}" disabled>{{ 'action.photosDone'|trans }}</button>
+    </div>
+</section>

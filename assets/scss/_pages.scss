@@ -260,3 +260,149 @@
         animation: none;
     }
 }
+
+// On Home, above everything else: something is not finished.
+.leads--waiting {
+    margin-bottom: var(--space);
+    padding-inline: var(--space);
+    background: var(--theme-tint);
+    border-radius: var(--radius);
+
+    small {
+        color: var(--theme-soft);
+    }
+}
+
+// What an amount leaves out.
+.without-euros {
+    display: block;
+    font-weight: 400;
+    color: var(--theme-soft);
+}
+
+.waiting {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem var(--space);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+
+    small {
+        color: var(--theme-soft);
+    }
+}
+
+.waiting__what {
+    flex: 1 1 14rem;
+    padding-left: 0.625rem;
+    border-left: 0.25rem solid var(--vehicle);
+
+    a {
+        color: inherit;
+    }
+
+    b {
+        font-size: var(--text-large);
+    }
+
+    small {
+        display: block;
+    }
+}
+
+.waiting__why {
+    padding: 0;
+    margin: 0.25rem 0 0;
+    font-size: var(--text-base);
+    color: var(--theme-danger);
+    list-style: none;
+}
+
+.waiting__do {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+
+    form {
+        margin: 0;
+    }
+}
+
+.waiting__codes {
+    flex: 1 0 100%;
+}
+
+// A code for the camera of somebody else's phone. It is black on white in the dark as well, or cameras do not read it.
+.code {
+    border-bottom: 1px solid var(--theme-line);
+
+    summary {
+        border: 0;
+    }
+
+    small {
+        display: block;
+        color: var(--theme-soft);
+    }
+
+    &[open] {
+        padding-bottom: var(--space);
+    }
+}
+
+.code__picture {
+    max-width: 22rem;
+    margin: 0 auto var(--space);
+
+    svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: var(--radius);
+    }
+
+    & + .btn {
+        display: block;
+        margin: 0 auto;
+    }
+}
+
+// What waits on the device for a connection, in place of the form.
+.kept {
+    padding: var(--space) 0;
+
+    h1:focus {
+        outline: 0;
+    }
+
+    .ledger {
+        margin-bottom: var(--space);
+    }
+}
+
+// Each thing it says on a line of its own. Above the list itself it would say the same twice.
+.js-outbox span {
+    display: block;
+}
+
+#main:has(.kept:not([hidden])) .js-outbox {
+    display: none;
+}
+
+.waiting__form {
+    display: grid;
+    flex: 0 1 22rem;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+
+    .form-control {
+        text-align: right;
+    }
+
+    small,
+    .form-error-list {
+        grid-column: 1 / -1;
+    }
+}

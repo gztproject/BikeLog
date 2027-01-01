@@ -23,6 +23,7 @@ Encore
     //Refueling
     .addEntry('js/refueling/new', './assets/js/refueling/new.js')
     .addEntry('js/refueling/edit', './assets/js/refueling/edit.js')
+    .addEntry('js/refueling/passOn', './assets/js/refueling/passOn.js')
 
     //Maintenance
     .addEntry('js/maintenance/new', './assets/js/maintenance/new.js')

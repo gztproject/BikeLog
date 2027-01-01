@@ -17,7 +17,8 @@ final class LogEntry
 
     public readonly \DateTimeInterface $date;
 
-    public readonly float $cost;
+    /** In euros; null for a refuelling that waits for them. */
+    public readonly ?float $cost;
 
     /** 'refueling', 'maintenance' or 'reminder' */
     public readonly string $kind;
@@ -25,7 +26,7 @@ final class LogEntry
     public function __construct(public readonly Refueling|Maintenance|ReminderEvent $record)
     {
         [$this->kind, $this->bike, $this->cost] = match (true) {
-            $record instanceof Refueling => ['refueling', $record->getBike(), (float) $record->getPrice()],
+            $record instanceof Refueling => ['refueling', $record->getBike(), $record->getPrice()],
             $record instanceof Maintenance => ['maintenance', $record->getBike(), $record->getTotalCost()],
             $record instanceof ReminderEvent => ['reminder', $record->getReminder()->getBike(), $record->getCost()],
         };

@@ -85,7 +85,8 @@ class RefuelingRepository extends ServiceEntityRepository
      * far as the filter allows.
      *
      * @param iterable<Refueling> $shown
-     * @return array<string, array{litres: float, paid: float}> by month, 2026-12
+     * @return array<string, array{litres: float, paid: float, withoutEuros: array<string, int>}> by month, 2026-12; what
+     *         was paid is in euros, and how many are not in it is told by the currency they were paid in
      */
     public function getMonthlyTotals($from, $to, $bikeId, User $user, iterable $shown): array
     {
@@ -98,7 +99,7 @@ class RefuelingRepository extends ServiceEntityRepository
         }
 
         $rows = $this->getFilteredQuery($from, $to, $bikeId, $user)
-            ->select('t.datetime, t.fuelQuantity, t.price')
+            ->select('t.datetime, t.fuelQuantity, t.price, t.paidCurrency')
             ->andWhere('t.datetime >= :firstMonth')
             ->andWhere('t.datetime < :monthAfter')
             ->setParameter('firstMonth', new \DateTime(min($months).'-01'))
@@ -106,12 +107,15 @@ class RefuelingRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
 
-        $totals = array_fill_keys($months, ['litres' => 0.0, 'paid' => 0.0]);
+        $totals = array_fill_keys($months, ['litres' => 0.0, 'paid' => 0.0, 'withoutEuros' => []]);
         foreach ($rows as $row) {
             $month = $row['datetime']->format('Y-m');
             if (isset($totals[$month])) {
                 $totals[$month]['litres'] += (float) $row['fuelQuantity'];
                 $totals[$month]['paid'] += (float) $row['price'];
+                if ($row['price'] === null) {
+                    $totals[$month]['withoutEuros'][$row['paidCurrency']] = ($totals[$month]['withoutEuros'][$row['paidCurrency']] ?? 0) + 1;
+                }
             }
         }
 

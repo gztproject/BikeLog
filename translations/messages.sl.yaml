@@ -1,4 +1,12 @@
 title:
+  waiting: Čaka na vas
+  waitingStops: Točenja za popravek
+  waitingForFigures: Točenja, ki čakajo na številke
+  photosFirst: Slikajte zdaj, vpišite pozneje
+  photos: Slike
+  onDevice: Shranjeno na tej napravi
+  shareRefuelling: Kode za druge
+  withoutEuros: Točenja brez evrov
   ownVehicles: Vaša vozila
   doneHereOwner: Servisi v tej delavnici
   workshopsVisited: Delavnice, kamor vozite
@@ -180,6 +188,25 @@ label:
   distance: Razdalja
   fuel: Gorivo
   paid: Plačano
+  fuelBefore: Gorivo pred vami
+  fuelTotal: Gorivo skupaj
+  paidTotal: Znesek skupaj
+  somebodyBefore: Nekdo je točil pred vami
+  currency: Valuta
+  inEuros: V evrih
+  withoutEuros: "brez %count% točenja v %currencies%|brez %count% točenj v %currencies%|brez %count% točenj v %currencies%|brez %count% točenj v %currencies%"
+  waitingForFigures: "%count% točenje čaka na številke|%count% točenji čakata na številke|%count% točenja čakajo na številke|%count% točenj čaka na številke"
+  figuresLater: čaka na številke
+  keepPhotos: Obdrži slike
+  waitingForEuros: "%count% točenje brez evrov|%count% točenji brez evrov|%count% točenja brez evrov|%count% točenj brez evrov"
+  waitingStops: "%count% točenje za popravek|%count% točenji za popravek|%count% točenja za popravek|%count% točenj za popravek"
+  vehicleGone: Izbrisano vozilo
+  somebodyElse: Tuje vozilo
+  nameOptional: Čigavo (neobvezno)
+  odometerOptional: Števec (neobvezno)
+  pumpShows: Črpalka kaže
+  isFullOf: "Natočeno do vrha: %vehicle%"
+  nextVehicle: "%number%. vozilo"
   sinceRefuelling: Od zadnjega točenja
   sincePurchase: Od nakupa
   pricePerLitre: na liter
@@ -341,6 +368,24 @@ label:
     asWritten: Ohrani, kot je zapisano
 
 action:
+  correctTogether: Popravi skupaj
+  showCodes: Pokaži kode
+  takePhoto: Slikaj
+  fromGallery: Iz galerije
+  photosDone: Končano
+  enterFigures: Vpiši številke
+  deletePhotos: Izbriši slike
+  sendLink: Pošlji povezavo
+  copyShareLink: Kopiraj povezavo
+  openRefuelling: Odpri točenje
+  addVehicleHere: Še eno vozilo na tej črpalki
+  leaveOut: Odstrani vozilo
+  saving: Shranjujem …
+  show: Pokaži
+  correct: Popravi
+  discard: Zavrzi
+  refresh: Osveži
+  enterAnother: Vpiši še eno točenje
   sendInvitation: Pošlji vabilo
   sendAgain: Pošlji znova
   withdraw: Prekliči vabilo
@@ -473,6 +518,12 @@ update:
     cache: Počisti predpomnilnik
 
 body:
+  waiting:
+    nothing: Nič ne čaka na vas.
+    stops: "Ta točenja so na strežniku, a se ne ujemajo s tem, kar je že vpisano. V porabi in stroških bodo, ko jih popravite."
+    figures: "Številke so na slikah. Vpišite jih, ko boste imeli čas; do takrat teh točenj ni v porabi in stroških."
+    fitsNow: "Zdaj se ujema. Odprite ga in ga shranite."
+    euros: "Vpišite, koliko evrov ste plačali, na primer po izpisku kartice. Do takrat teh točenj ni v stroških, v porabi pa so."
   invitation:
     client: "Delavnica %workshop% (%owner%) vas vabi, da z njo delite servisno knjigo svojega vozila. Vozila izberete sami, deljenje pa lahko kadar koli ustavite."
     user: "%sender% vas vabi v BikeLog, kjer vodite točenja, servise in stroške svojih vozil."
@@ -579,6 +630,7 @@ body:
     confirmDelete: Želite izbrisati ta servis in njegova opravila? Kaj je na vrsti, se znova izračuna brez njega.
     confirmDeleteReceipts: Želite izbrisati ta servis, njegova opravila in račune? Datotek z računi ne bo mogoče obnoviti.
   refueling:
+    together: "Skupno točenje: %vehicles%. Če je stanje črpalke napačno, popravite vse naenkrat."
     confirmDelete: Želite izbrisati to točenje? Poraba naslednjega točenja se izračuna znova.
   bike:
     edit: Slika se zamenja samo, če izberete novo.
@@ -712,8 +764,12 @@ flash:
     deleted: Servis izbrisan.
   refueling:
     saved: Točenje shranjeno.
+    savedSeveral: "Točenje shranjeno.|%count% točenji sta shranjeni.|%count% točenja so shranjena.|%count% točenj je shranjenih."
+    discarded: Točenje je zavrženo.
+    photosDeleted: Slike so izbrisane.
     savedWithConsumption: "Točenje shranjeno. Ta rezervoar: %consumption% l/100 km."
     updated: Točenje posodobljeno.
+    eurosSaved: Znesek v evrih je shranjen.
     deleted: Točenje izbrisano.
     vehicleFirst: Najprej dodajte vozilo; točenje pripada vozilu.
   receipt:
@@ -760,6 +816,34 @@ menu:
   phone: Na telefonu
 
 help:
+ outbox:
+   unsent: "Točenja na tej napravi, ki čakajo na povezavo: %count%."
+   sent: "Poslana točenja s te naprave: %count%."
+   toCorrect: "Od tega za popravek: %count%."
+   withoutFigures: "Od tega čaka na številke: %count%."
+   noConnection: "Ni povezave s strežnikom. Ko bo signal, se točenja pošljejo sama, najpozneje ko znova odprete BikeLog."
+   signedOut: "Niste več prijavljeni. Točenja se pošljejo, ko se prijavite."
+   unreadable: "Strežnik tega točenja ni sprejel. Odprite ga, preverite in znova shranite."
+   signOut: "Točenja, ki še niso poslana: %count%. Ob odjavi se izbrišejo s te naprave. Se želite vseeno odjaviti?"
+ confirmDiscard: Želite zavreči to točenje? Ne bo vpisano.
+ photos:
+   how: "Slikajte števec in črpalko, pri več vozilih po vsakem posebej. Čas in kraj se zapišeta sama, številke vpišete pozneje."
+   photo: "Slika %number%"
+   remove: "Odstrani sliko %number%"
+   unusable: Te slike ni mogoče uporabiti. Potrebna je slika JPG, PNG ali WebP.
+   notKept: Slike ni bilo mogoče shraniti na to napravo. Vpišite številke kar zdaj.
+   leave: Se želite vrniti na vnos številk? Slike se ne shranijo.
+   keep: Sicer se izbrišejo, ko je točenje vpisano.
+   confirmDelete: Želite izbrisati slike? Točenje ostane.
+   confirmDiscard: Želite zavreči to točenje in njegove slike?
+ shared:
+   how: "Vsak s kamero svojega telefona prebere svojo kodo. Odpre se BikeLog z njegovim deležem, dopiše samo še stanje števca."
+   later: "Kode najdete tudi pozneje: odprite točenje v seznamu in izberite Pokaži kode."
+   code: "Koda za: %who%"
+   filled: "Izpolnjeno iz skupnega točenja. Preverite vozilo in stanje števca."
+   recorded: "To točenje je že v vašem seznamu. V kodi piše: %figures%."
+   waiting: "To točenje že čaka na vaš popravek. V kodi piše: %figures%."
+   unreadable: "Te kode ni mogoče prebrati. Točenje lahko vpišete sami."
  receiptsShared: "Fotografije ali datoteke PDF do 8 MB, največ 10 naenkrat. Vidita jih lastnik vozila in delavnica, ki je vpisala servis."
  workshop:
    name: "Ime servisa, kamor vozite, ali vaše lastne delavnice."
@@ -770,6 +854,7 @@ help:
   picture: Slika PNG ali JPG do 4 MB. Zamenja se samo, če izberete novo.
   oldPassword: Trenutno geslo je potrebno za spremembo gesla ali uporabniškega imena.
  offline: Ni povezave, zato ni bilo nič poslano. Vaš vnos je še tukaj. Shranite ga znova, ko bo signal.
+ suggestedEuros: "Predlog po vašem zadnjem točenju v %currency%, %date%."
  formInvalidTitle: Popravite označena polja in poskusite znova.
  locationPending: Poskušam pridobiti trenutno lokacijo.
  locationReady: Trenutna lokacija je dodana.
@@ -788,6 +873,14 @@ help:
    later: izračunana ob shranjevanju
    tooLow: "Vsaj %minimum% km."
    place: lokacija dodana
+   somebodyBefore: "Če črpalka šteje naprej, vpišite, kar kaže. Vaš delež se izračuna sam."
+   yourShare: Vaš delež
+   share: "%whose%: %litres% l, %paid%"
+   shareLitres: "%whose%: %litres% l"
+   notAbove: Več kot za prejšnjim vozilom.
+   addVehicle: "Za vsakim vozilom vpišite, kaj kaže črpalka. Plačilo vpišete enkrat, na koncu."
+   startTooHigh: Manj kot gorivo skupaj.
+   eurosLater: lahko pozneje
  maintenance:
    nothing: Označite vsaj eno opravilo ali vpišite druge stroške.
    latest: "Zadnje stanje števca: %km% km"
@@ -876,6 +969,8 @@ csv:
     odometer: Števec (km)
     fuel: Gorivo (l)
     price: Cena (EUR)
+    foreignAmount: Znesek v drugi valuti
+    currency: Valuta
     full: Natočeno do vrha
     follows: Prejšnje točenje je zabeleženo
     consumption: Poraba (l/100 km)

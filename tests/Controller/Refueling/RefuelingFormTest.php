@@ -30,8 +30,8 @@ final class RefuelingFormTest extends CatalogueWebTestCase
 
         // The rows are in the order they are read at the pump.
         self::assertSame(
-            ['Odometer', 'Since the last refuelling', 'Fuel', 'Paid'],
-            $page->filter('.pump__sheet label')->each(static fn (Crawler $label): string => trim($label->text()))
+            ['Odometer', 'Since the last refuelling', 'Fuel before you', 'Fuel', 'Paid', 'In euros'],
+            $page->filter('.pump__sheet > .pump__row > label')->each(static fn (Crawler $label): string => trim($label->text()))
         );
         // To compare with: the list of the chosen vehicle shows, the others wait.
         self::assertCount(2, $page->filter('[data-latest]'));
@@ -56,6 +56,7 @@ final class RefuelingFormTest extends CatalogueWebTestCase
             'average' => 5,
             'leastFuel' => 5,
             'purchase' => 10000,
+            'waits' => null,
         ], array_replace($this->figures($page->filter('#refueling_bike option[value="'.$tracer->getId().'"]')), ['leastFuel' => 5]));
         $figures = $this->figures($page->filter('#refueling_bike option[value="'.$new->getId().'"]'));
         self::assertNull($figures['previous']);

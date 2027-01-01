@@ -1,4 +1,12 @@
 title:
+  waiting: Waiting for you
+  waitingStops: Refuellings to correct
+  waitingForFigures: Refuellings waiting for their figures
+  photosFirst: Photos now, figures later
+  photos: Photos
+  onDevice: Saved on this device
+  shareRefuelling: Codes for the others
+  withoutEuros: Refuellings without euros
   ownVehicles: Your vehicles
   doneHereOwner: Services at this workshop
   workshopsVisited: Workshops you go to
@@ -214,6 +222,25 @@ label:
   distance: Distance
   fuel: Fuel
   paid: Paid
+  fuelBefore: Fuel before you
+  fuelTotal: Total fuel
+  paidTotal: Total price
+  somebodyBefore: Somebody filled before you
+  currency: Currency
+  inEuros: In euros
+  withoutEuros: "without %count% refuelling in %currencies%|without %count% refuellings in %currencies%"
+  waitingForFigures: "%count% refuelling waiting for its figures|%count% refuellings waiting for their figures"
+  figuresLater: waiting for its figures
+  keepPhotos: Keep the photos
+  waitingForEuros: "%count% refuelling without euros|%count% refuellings without euros"
+  waitingStops: "%count% refuelling to correct|%count% refuellings to correct"
+  vehicleGone: Deleted vehicle
+  somebodyElse: Someone else's vehicle
+  nameOptional: Whose (optional)
+  odometerOptional: Odometer (optional)
+  pumpShows: Pump shows
+  isFullOf: "Filled to the top: %vehicle%"
+  nextVehicle: "Vehicle %number%"
   sinceRefuelling: Since the last refuelling
   sincePurchase: Since the purchase
   pricePerLitre: per litre
@@ -341,6 +368,24 @@ label:
     asWritten: Keep as it is written
 
 action:
+  correctTogether: Correct together
+  showCodes: Show the codes
+  takePhoto: Photo
+  fromGallery: From the gallery
+  photosDone: Done
+  enterFigures: Enter the figures
+  deletePhotos: Delete the photos
+  sendLink: Send the link
+  copyShareLink: Copy the link
+  openRefuelling: Open the refuelling
+  addVehicleHere: Another vehicle at this pump
+  leaveOut: Remove vehicle
+  saving: Saving …
+  show: Show
+  correct: Correct
+  discard: Discard
+  refresh: Refresh
+  enterAnother: Enter another refuelling
   sendInvitation: Send invitation
   sendAgain: Send again
   withdraw: Withdraw
@@ -473,6 +518,12 @@ update:
     cache: Clear the cache
 
 body:
+  waiting:
+    nothing: Nothing is waiting for you.
+    stops: "These refuellings reached the server, but they do not fit what is recorded already. They count for consumption and costs once you correct them."
+    figures: "The figures are on the photos. Enter them when you have the time; until then these refuellings are not in the consumption and the costs."
+    fitsNow: "It fits now. Open it and save it."
+    euros: "Enter what you paid in euros, for example from the statement of your card. Until then these refuellings are not in the costs, but they are in the consumption."
   invitation:
     client: "The workshop %workshop% (%owner%) invites you to share the service book of your vehicle with it. You choose the vehicles, and can stop at any time."
     user: "%sender% invites you to BikeLog, where you keep track of the refuellings, services and costs of your vehicles."
@@ -579,6 +630,7 @@ body:
     confirmDelete: Delete this service and its tasks? What is due is worked out again without it.
     confirmDeleteReceipts: Delete this service with its tasks and receipts? The files of the receipts cannot be restored.
   refueling:
+    together: "Joint refuelling: %vehicles%. If a reading of the pump is wrong, correct all of them at once."
     confirmDelete: Delete this refuelling? The consumption of the one after it is worked out again.
   bike:
     edit: The picture is replaced only when you choose a new one.
@@ -712,8 +764,12 @@ flash:
     deleted: Service deleted.
   refueling:
     saved: Refuelling saved.
+    savedSeveral: "Refuelling saved.|%count% refuellings saved."
+    discarded: Refuelling discarded.
+    photosDeleted: Photos deleted.
     savedWithConsumption: "Refuelling saved. This tank: %consumption% l/100 km."
     updated: Refuelling updated.
+    eurosSaved: The amount in euros is saved.
     deleted: Refuelling deleted.
     vehicleFirst: Add a vehicle first; a refuelling belongs to one.
   receipt:
@@ -761,6 +817,34 @@ menu:
   phone: On your phone
 
 help:
+ outbox:
+   unsent: "Refuellings on this device that wait for a connection: %count%."
+   sent: "Refuellings sent from this device: %count%."
+   toCorrect: "To correct: %count%."
+   withoutFigures: "Waiting for their figures: %count%."
+   noConnection: "The server cannot be reached. The refuellings are sent by themselves once there is a signal, at the latest when you open BikeLog again."
+   signedOut: "You are no longer signed in. The refuellings are sent when you sign in."
+   unreadable: "The server did not take this refuelling. Open it, check it and save it again."
+   signOut: "Refuellings that were not sent yet: %count%. Signing out deletes them from this device. Sign out anyway?"
+ confirmDiscard: Discard this refuelling? It will not be recorded.
+ photos:
+   how: "Take a photo of the odometer and of the pump, with several vehicles after each of them. The time and the place are noted for you, and you enter the figures later."
+   photo: "Photo %number%"
+   remove: "Remove photo %number%"
+   unusable: This photo cannot be used. It has to be a JPG, PNG or WebP picture.
+   notKept: The photo could not be saved on this device. Enter the figures right now.
+   leave: Go back to entering the figures? The photos are not saved.
+   keep: They are deleted otherwise, once the refuelling is recorded.
+   confirmDelete: Delete the photos? The refuelling stays.
+   confirmDiscard: Discard this refuelling and its photos?
+ shared:
+   how: "Everyone reads their own code with the camera of their phone. BikeLog opens with their share, and only the odometer is left to enter."
+   later: "You find the codes later too: open the refuelling in the list and choose Show the codes."
+   code: "Code for: %who%"
+   filled: "Filled in from a joint refuelling. Check the vehicle and the odometer."
+   recorded: "This refuelling is in your list already. The code says: %figures%."
+   waiting: "This refuelling already waits for you to correct it. The code says: %figures%."
+   unreadable: "This code cannot be read. You can enter the refuelling yourself."
  receiptsShared: "Photos or PDF files up to 8 MB, at most 10 at once. The owner of the vehicle and the workshop that recorded the service can see them."
  workshop:
    name: "The name of the shop you go to, or of your own."
@@ -771,6 +855,7 @@ help:
   picture: A PNG or JPG picture of up to 4 MB. It is replaced only when you choose a new one.
   oldPassword: The current password is needed to change the password or the username.
  offline: There is no connection, so nothing was sent. What you entered is still here. Save it again once there is a signal.
+ suggestedEuros: "Suggested from your last refuelling in %currency%, %date%."
  formInvalidTitle: Fix the highlighted fields and try again.
  locationPending: Trying to attach your current location.
  locationReady: Current location attached.
@@ -789,6 +874,14 @@ help:
    later: worked out when you save
    tooLow: "At least %minimum% km."
    place: location added
+   somebodyBefore: "If the pump keeps counting, enter what it shows. Your share is worked out for you."
+   yourShare: Your share
+   share: "%whose%: %litres% l, %paid%"
+   shareLitres: "%whose%: %litres% l"
+   notAbove: More than after the vehicle before.
+   addVehicle: "After each vehicle, enter what the pump shows. The price is entered once, at the end."
+   startTooHigh: Less than the total fuel.
+   eurosLater: can wait
  maintenance:
    nothing: Tick at least one task, or enter other costs.
    latest: "Latest odometer reading: %km% km"
@@ -877,6 +970,8 @@ csv:
     odometer: Odometer (km)
     fuel: Fuel (l)
     price: Price (EUR)
+    foreignAmount: Amount in another currency
+    currency: Currency
     full: Filled to the top
     follows: Previous refuelling recorded
     consumption: Consumption (l/100 km)

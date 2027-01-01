@@ -1,0 +1,15 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'refueling_share' %}
+
+{% block main %}
+    <h1>{{ 'title.shareRefuelling'|trans }}</h1>
+    {{ include('dashboard/refueling/_codes.html.twig', {stop: stop}, with_context = false) }}
+    <p class="empty-note">{{ 'help.shared.later'|trans }}</p>
+    <p><a class="btn btn-primary" href="{{ path('refueling_index') }}">{{ 'action.back_to_list'|trans }}</a></p>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('js/refueling/passOn') }}
+{% endblock %}

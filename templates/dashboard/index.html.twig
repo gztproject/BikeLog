@@ -3,6 +3,16 @@
 {% block body_id 'dashboard_index' %}
 
 {% block main %}
+{% if waiting.withoutFigures + waiting.stops + waiting.withoutEuros > 0 %}
+<div class="leads leads--waiting">
+    <div><a class="leads__open" href="{{ path('waiting_index') }}">{{ 'title.waiting'|trans }}</a> <small>{{ [
+        waiting.withoutFigures > 0 ? 'label.waitingForFigures'|trans({'%count%': waiting.withoutFigures}),
+        waiting.stops > 0 ? 'label.waitingStops'|trans({'%count%': waiting.stops}),
+        waiting.withoutEuros > 0 ? 'label.waitingForEuros'|trans({'%count%': waiting.withoutEuros}),
+    ]|filter(text => text)|join(', ') }}</small></div>
+    {{ include('common/_icon.html.twig', {name: 'right', size: 20}, with_context = false) }}
+</div>
+{% endif %}
 <h1 class="home-title">{{ 'title.due'|trans }}</h1>
 
 {% if vehicles is empty %}
@@ -67,7 +77,7 @@
                     reminder: path('reminder_index', {bike: entry.bike.id}),
                 } %}
                 <a class="log-line__open" href="{{ page[entry.kind] }}">{{ ('label.entry.' ~ entry.kind)|trans }}, {{ entry.bike.name }}</a>
-                <b class="log-line__cost">{{ entry.cost|euros }}</b>
+                <b class="log-line__cost">{{ entry.kind == 'refueling' ? record|paid : entry.cost|euros }}</b>
                 <span class="log-line__what">
                     {%- if entry.kind == 'refueling' -%}
                         {{ record.fuelQuantity|number_format(2) }} l{% if record.consumption is not null %}, {{ record.consumption|number_format(2) }} l/100 km{% endif %}

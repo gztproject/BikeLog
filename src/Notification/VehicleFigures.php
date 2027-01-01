@@ -21,6 +21,7 @@ final class VehicleFigures
      * @param float $maintenanceCost
      * @param int $maintenances
      * @param float $otherCost what the reminders marked done in the period cost
+     * @param array<string, int> $withoutEuros how many refuellings are not in the fuel cost, by the currency they were paid in
      */
     public function __construct(
         public readonly ?Bike $bike,
@@ -32,6 +33,7 @@ final class VehicleFigures
         public readonly float $maintenanceCost,
         public readonly int $maintenances,
         public readonly float $otherCost,
+        public readonly array $withoutEuros = [],
     ) {
     }
 
@@ -57,6 +59,7 @@ final class VehicleFigures
         $distance = 0;
         $fuel = $fuelCost = $maintenanceCost = $otherCost = 0.0;
         $refuelings = $maintenances = 0;
+        $withoutEuros = [];
         foreach ($figures as $one) {
             $distance += $one->distance;
             $fuel += $one->fuel;
@@ -65,9 +68,12 @@ final class VehicleFigures
             $maintenanceCost += $one->maintenanceCost;
             $maintenances += $one->maintenances;
             $otherCost += $one->otherCost;
+            foreach ($one->withoutEuros as $currency => $times) {
+                $withoutEuros[$currency] = ($withoutEuros[$currency] ?? 0) + $times;
+            }
         }
 
         // No consumption: litres per 100 km of a car and a motorcycle together say nothing.
-        return new self(null, $distance, $fuel, $fuelCost, $refuelings, null, $maintenanceCost, $maintenances, $otherCost);
+        return new self(null, $distance, $fuel, $fuelCost, $refuelings, null, $maintenanceCost, $maintenances, $otherCost, $withoutEuros);
     }
 }

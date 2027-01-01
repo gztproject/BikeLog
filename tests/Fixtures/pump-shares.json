@@ -1,0 +1,7 @@
+[
+    {"name": "two vehicles", "readings": [11.42, 20.05], "paid": 31.06, "litres": [11.42, 8.63], "amounts": [17.69, 13.37]},
+    {"name": "four vehicles, and nothing is lost to rounding", "readings": [1, 2, 3, 7], "paid": 10, "litres": [1, 1, 1, 4], "amounts": [1.43, 1.43, 1.43, 5.71]},
+    {"name": "an amount in forints", "readings": [12.4, 21.1, 33.33], "paid": 20669, "litres": [12.4, 8.7, 12.23], "amounts": [7689.64, 5395.15, 7584.21]},
+    {"name": "one vehicle alone", "readings": [12.4], "paid": 18.23, "litres": [12.4], "amounts": [18.23]},
+    {"name": "the price is not known yet", "readings": [11.42, 20.05], "paid": null, "litres": [11.42, 8.63], "amounts": [null, null]}
+]

@@ -1,0 +1,27 @@
+{#
+    A code for everybody else who was at the pump, for the camera of their
+    phone. The script draws them (assets/js/refueling/codes.js), so they also
+    work for what is still on the device.
+    Expects stop (PumpStopJson::write()), or null when the script knows it.
+#}
+<div data-codes data-address="{{ path('refueling_new') }}"{% if stop %} data-stop="{{ stop|json_encode }}"{% endif %} data-texts="{{ {
+    somebodyElse: 'label.somebodyElse'|trans,
+    before: 'label.somebodyBefore'|trans,
+    code: 'help.shared.code'|trans,
+    send: 'action.sendLink'|trans,
+    copy: 'action.copyShareLink'|trans,
+    copied: 'action.copied'|trans,
+}|json_encode }}">
+    <p>{{ 'help.shared.how'|trans }}</p>
+    <div data-codes-list></div>
+    <template>
+        <details class="code" name="codes">
+            <summary class="pump__option">
+                <span><b data-who></b><small data-share></small></span>
+                {{ include('common/_icon.html.twig', {name: 'down', size: 20}, with_context = false) }}
+            </summary>
+            <div class="code__picture" data-picture></div>
+            <button type="button" class="btn btn-outline-primary"></button>
+        </details>
+    </template>
+</div>

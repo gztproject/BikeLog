@@ -15,11 +15,60 @@
 {% endblock %}
 
 {% block main %}
+    {# What a code from a joint refuelling brought along (assets/js/refueling/new.js). #}
+    <p class="alert alert-info" role="status" hidden data-shared data-state="{{ path('pump_stop_state', {id: constant('Ramsey\\Uuid\\Uuid::NIL')}) }}" data-texts="{{ {
+        filled: 'help.shared.filled'|trans,
+        recorded: 'help.shared.recorded'|trans,
+        waiting: 'help.shared.waiting'|trans,
+        unreadable: 'help.shared.unreadable'|trans,
+        open: 'action.openRefuelling'|trans,
+    }|json_encode }}"><span></span> <a hidden></a></p>
+
+    {# The photos of one that waits for its figures (assets/js/refueling/shots.js). #}
+    <section class="shots" aria-label="{{ 'title.photos'|trans }}" data-shots hidden data-texts="{{ {photo: 'help.photos.photo'|trans}|json_encode }}">
+        <div class="shots__strip" data-shots-strip></div>
+        <template>
+            <div class="shots__one"><button type="button" aria-pressed="false"><img src="" alt=""></button></div>
+        </template>
+    </section>
+
     {{ include('dashboard/refueling/_form.html.twig', {
         form: form,
-        title: 'title.new.refueling'|trans,
-        back_url: path('refueling_index'),
+        rates: rates,
+        waiting: waiting,
+        title: (waiting ? 'title.edit.refueling' : 'title.new.refueling')|trans,
+        back_url: path(waiting and not (waiting.corrects ?? false) ? 'waiting_index' : 'refueling_index'),
     }, with_context = false) }}
+
+    {{ include('dashboard/refueling/_taking.html.twig', with_context = false) }}
+
+    {# Takes the place of the form when there is no connection, and shows what is still to be sent (assets/js/refueling/new.js). #}
+    <section class="kept" data-kept-stops hidden data-texts="{{ {
+        noConnection: 'help.outbox.noConnection'|trans,
+        signedOut: 'help.outbox.signedOut'|trans,
+        unreadable: 'help.outbox.unreadable'|trans,
+        discard: 'help.confirmDiscard'|trans,
+        vehicleGone: 'label.vehicleGone'|trans,
+        figuresLater: 'label.figuresLater'|trans,
+        enterFigures: 'action.enterFigures'|trans,
+        somebodyElse: 'label.somebodyElse'|trans,
+    }|json_encode }}" data-list="{{ path('refueling_index') }}" data-waiting-list="{{ path('waiting_index') }}">
+        <h1 tabindex="-1">{{ 'title.onDevice'|trans }}</h1>
+        <p role="status" data-why></p>
+        <ul class="ledger"></ul>
+        <template data-line>
+            <li class="waiting">
+                <div class="waiting__what"><b></b><small></small><small class="waiting__why" hidden></small></div>
+                <div class="waiting__do">
+                    <button type="button" class="btn btn-outline-primary" data-show-codes aria-expanded="false" hidden>{{ 'action.showCodes'|trans }}</button>
+                    <button type="button" class="btn btn-outline-primary" data-correct>{{ 'action.correct'|trans }}</button>
+                    <button type="button" class="btn btn-outline-danger" data-discard>{{ 'action.discard'|trans }}</button>
+                </div>
+                <div class="waiting__codes" hidden>{{ include('dashboard/refueling/_codes.html.twig', {stop: null}, with_context = false) }}</div>
+            </li>
+        </template>
+        <p><button type="button" class="btn btn-primary" data-another>{{ 'action.enterAnother'|trans }}</button></p>
+    </section>
 {% endblock %}
 
 {% block javascripts %}

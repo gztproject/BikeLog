@@ -13,7 +13,7 @@
     {% if figures.consumption is not null %}
         {% set rows = rows|merge([['mail.overview.consumption', figures.consumption|format_number({fraction_digit: 2}) ~ ' l/100 km']]) %}
     {% endif %}
-    {% set rows = rows|merge([['mail.overview.fuelCost', figures.fuelCost|mail_euros]]) %}
+    {% set rows = rows|merge([['mail.overview.fuelCost', figures.fuelCost|mail_euros ~ include('dashboard/refueling/_without_euros.html.twig', {currencies: figures.withoutEuros}, with_context = false)|striptags]]) %}
 {% endif %}
 {% if figures.maintenances > 0 %}
     {% set rows = rows|merge([

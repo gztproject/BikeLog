@@ -6,6 +6,7 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Entity\Base\AggregateBaseWithComment;
 use App\Entity\Bike\Bike;
 use App\Entity\User\User;
+use App\Refueling\Currencies;
 
 /**
  *
@@ -31,10 +32,26 @@ class Refueling extends AggregateBaseWithComment {
 	private $fuelQuantity;
 
 	/**
+	 * In euros. Empty while a refuelling that was paid in another currency
+	 * waits for it.
 	 *
-	 * @ORM\Column(type="decimal", precision=10, scale=2)
+	 * @ORM\Column(type="decimal", precision=10, scale=2, nullable=true)
 	 */
 	private $price;
+
+	/**
+	 * What was paid when it was not euros, in the currency below. Both are
+	 * empty for euros.
+	 *
+	 * @ORM\Column(type="decimal", precision=12, scale=2, nullable=true)
+	 */
+	private $paidAmount;
+
+	/**
+	 *
+	 * @ORM\Column(type="string", length=3, nullable=true)
+	 */
+	private $paidCurrency;
 
 	/**
 	 *
@@ -82,10 +99,10 @@ class Refueling extends AggregateBaseWithComment {
 		$this->bike = $bike;
 		$this->comment = $c->comment ?? "";
 		$this->datetime = $c->datetime;
-		$this->fuelQuantity = $c->fuelQuantity;
+		$this->fuelQuantity = $c->getOwnFuelQuantity ();
 		$this->isTankFull = $c->isTankFull;
 		$this->odometer = $c->odometer;
-		$this->price = $c->price;
+		$this->pay ( $c );
 		$this->previousRefueling = $c->isNotBreakingContinuum ? $previousRefueling : null;
 		$this->latitude = $c->latitude;
 		$this->longitude = $c->longitude;
@@ -126,7 +143,7 @@ class Refueling extends AggregateBaseWithComment {
 			throw new \InvalidArgumentException ( "The odometer can't be negative." );
 		if (! is_numeric ( $c->fuelQuantity ) || ! ($c->fuelQuantity > 0))
 			throw new \InvalidArgumentException ( "The fuel quantity has to be above zero." );
-		if (! is_numeric ( $c->price ) || $c->price < 0)
+		if (! is_numeric ( $c->price ) || $c->price < 0 || $c->euros < 0)
 			throw new \InvalidArgumentException ( "The price can't be negative." );
 
 		// The form records the day. On the same day the time that was recorded stays.
@@ -134,12 +151,32 @@ class Refueling extends AggregateBaseWithComment {
 			$this->datetime = \DateTime::createFromInterface ( $c->datetime );
 		$this->odometer = ( int ) $c->odometer;
 		$this->fuelQuantity = $c->fuelQuantity;
-		$this->price = $c->price;
+		$this->pay ( $c );
 		$this->isTankFull = ( bool ) $c->isTankFull;
 		$this->comment = $c->comment ?? "";
 
 		parent::updateBase ( $user );
 		return $this;
+	}
+
+	private function pay(CreateRefuelingCommand $c): void {
+		$isInEuros = $c->currency === Currencies::EURO;
+		$this->price = $isInEuros ? $c->getOwnPrice () : $c->getOwnEuros ();
+		$this->paidAmount = $isInEuros ? null : $c->getOwnPrice ();
+		$this->paidCurrency = $isInEuros ? null : $c->currency;
+	}
+
+	/**
+	 * Enters what a refuelling paid in another currency came to in euros.
+	 */
+	public function enterEuros(float $euros, User $user): void {
+		if ($this->isPaidInEuros ())
+			throw new \LogicException ( "It was paid in euros." );
+		if ($euros < 0)
+			throw new \InvalidArgumentException ( "The price can't be negative." );
+
+		$this->price = $euros;
+		parent::updateBase ( $user );
 	}
 
 	/**
@@ -249,11 +286,27 @@ class Refueling extends AggregateBaseWithComment {
 	}
 
 	/**
+	 * In euros; null while it is not known.
 	 *
-	 * @return float
+	 * @return float|NULL
 	 */
-	public function getPrice(): float {
+	public function getPrice(): ?float {
 		return $this->price;
+	}
+
+	public function isPaidInEuros(): bool {
+		return $this->paidCurrency === null;
+	}
+
+	/**
+	 * What was paid at the pump, in getPaidCurrency().
+	 */
+	public function getPaidAmount(): float {
+		return ( float ) ($this->isPaidInEuros () ? $this->price : $this->paidAmount);
+	}
+
+	public function getPaidCurrency(): string {
+		return $this->paidCurrency ?? Currencies::EURO;
 	}
 
 	/**

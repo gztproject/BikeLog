@@ -330,7 +330,7 @@ class Bike extends AggregateBase
         $refueling = new Refueling($c, $this, $c->isNotBreakingContinuum ? $this->lastRefueling : null, $user);
 
         // Is this chronologically a newer refueling?
-        if ($this->lastRefueling == null || $refueling->getDate() >= $this->lastRefueling->getDate()) {
+        if ($this->lastRefueling == null || ($refueling->getDate() >= $this->lastRefueling->getDate() && ! $c->isBefore($this->lastRefueling))) {
             if ($this->lastRefueling != null && $refueling->getOdometer() < $this->lastRefueling->getOdometer())
                 throw new \Exception("New odometer state (" . $refueling->getOdometer() . ") is smaller 
 											than the last known odometer state (" . $this->lastRefueling->getOdometer() . ").");
@@ -931,6 +931,17 @@ class Bike extends AggregateBase
     }
 
     /**
+     * How many refuellings are left out of the costs, because what they came
+     * to in euros is not entered yet.
+     *
+     * @return array<string, int> by the currency they were paid in
+     */
+    public function getRefuelingsWithoutEuros(): array
+    {
+        return $this->calculateRefuelingStats()["withoutEuros"];
+    }
+
+    /**
      *
      * @return float
      */
@@ -1187,6 +1198,7 @@ class Bike extends AggregateBase
         $measuredDistance = 0;
         $fuelAccu = 0;
         $priceAccu = 0;
+        $withoutEuros = [];
 
         foreach ($this->refuelings as $r) {
             $distance = $r->getMeasuredDistance();
@@ -1197,7 +1209,10 @@ class Bike extends AggregateBase
             }
             $n ++;
             $fuelAccu += $r->getFuelQuantity();
-            $priceAccu += $r->getPrice();
+            if ($r->getPrice() === null) {
+                $withoutEuros[$r->getPaidCurrency()] = ($withoutEuros[$r->getPaidCurrency()] ?? 0) + 1;
+            }
+            $priceAccu += $r->getPrice() ?? 0;
         }
         $avgCons = $measuredDistance > 0 ? ($measuredFuel / $measuredDistance * 100) : 0;
         $range = $avgCons > 0 ? (($this->getFuelTankSize() / $avgCons) * 100) : 0;
@@ -1205,6 +1220,7 @@ class Bike extends AggregateBase
             "numberOfRefuelings" => $n,
             "totalFuelQuantity" => $fuelAccu,
             "totalFuelPrice" => $priceAccu,
+            "withoutEuros" => $withoutEuros,
             "averageConsumption" => $avgCons,
             "averageRange" => $range,
             "qualifiedRefuelings" => $nMeasured,

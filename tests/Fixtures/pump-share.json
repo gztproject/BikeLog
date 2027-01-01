@@ -1,0 +1,9 @@
+[
+    {"name": "the second of two", "before": 11.42, "litres": 20.05, "paid": 31.06, "own": {"litres": 8.63, "paid": 13.37}},
+    {"name": "what is left after rounding goes to the one who pays last", "before": 1, "litres": 3, "paid": 10, "own": {"litres": 2, "paid": 6.67}},
+    {"name": "half a cent goes to the one before", "before": 1, "litres": 2, "paid": 0.01, "own": {"litres": 1, "paid": 0}},
+    {"name": "the pump began at zero after all", "before": 0, "litres": 12.4, "paid": 18.23, "own": {"litres": 12.4, "paid": 18.23}},
+    {"name": "fuel that cost nothing", "before": 5, "litres": 15, "paid": 0, "own": {"litres": 10, "paid": 0}},
+    {"name": "figures that are not exact in binary", "before": 0.1, "litres": 0.3, "paid": 0.57, "own": {"litres": 0.2, "paid": 0.38}},
+    {"name": "a full lorry before", "before": 812.33, "litres": 826.91, "paid": 1281.71, "own": {"litres": 14.58, "paid": 22.6}}
+]

@@ -9,8 +9,8 @@
         <dl class="cells">
             <div><dt>{{ 'label.consumption'|trans }}</dt><dd>{% if fuel.qualifiedRefuelings > 0 %}<b>{{ fuel.averageConsumption|number_format(2) }}</b> l/100 km{% else %}<b>–</b>{% endif %}</dd></div>
             <div><dt>{{ 'label.range'|trans }}</dt><dd>{% if fuel.qualifiedRefuelings > 0 %}<b>{{ fuel.averageRange|number_format }}</b> km{% else %}<b>–</b>{% endif %}</dd></div>
-            <div><dt>{{ 'label.costsInYear'|trans({'%year%': today|date('Y')}) }}</dt><dd><b>{{ costsThisYear|euros }}</b></dd></div>
-            <div><dt>{{ 'label.perKilometre'|trans }}</dt><dd><b>{{ bike.totalDistance > 0 ? (bike.totalRunningCosts / bike.totalDistance)|euros : '–' }}</b></dd></div>
+            <div><dt>{{ 'label.costsInYear'|trans({'%year%': today|date('Y')}) }}</dt><dd><b>{{ thisYear.totalCost|euros }}</b>{{ include('dashboard/refueling/_without_euros.html.twig', {currencies: thisYear.withoutEuros}, with_context = false) }}</dd></div>
+            <div><dt>{{ 'label.perKilometre'|trans }}</dt><dd><b>{{ bike.totalDistance > 0 ? (bike.totalRunningCosts / bike.totalDistance)|euros : '–' }}</b>{{ include('dashboard/refueling/_without_euros.html.twig', {currencies: bike.refuelingsWithoutEuros}, with_context = false) }}</dd></div>
         </dl>
         {{ include('dashboard/bike/_fuel_note.html.twig', {fuel: fuel}, with_context = false) }}
 

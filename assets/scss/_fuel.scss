@@ -29,6 +29,10 @@ input.tick[type='checkbox'] {
         color: var(--theme-on-sheet-danger);
         background: var(--theme-sheet);
         border: 0;
+
+        ul:empty {
+            display: none;
+        }
     }
 
     :focus-visible {
@@ -90,6 +94,171 @@ select.pump__vehicle {
         padding-right: 0;
         background-image: none;
         pointer-events: none;
+    }
+}
+
+// Photos now, figures later: beside the vehicle, where it is seen before anything is typed in.
+.pump__photos {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding: 0 0.875rem 0 0.625rem;
+    margin-left: auto;
+    font-weight: 600;
+    color: inherit;
+    background: none;
+    border: var(--line) solid currentcolor;
+    border-radius: var(--radius);
+}
+
+.taking {
+    padding: var(--space) 0;
+
+    h1:focus {
+        outline: 0;
+    }
+
+    .field {
+        margin-bottom: var(--space);
+    }
+}
+
+.taking__photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    margin: 0 0 var(--space);
+    list-style: none;
+
+    &:empty {
+        display: none;
+    }
+
+    li {
+        position: relative;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: var(--theme-tint);
+        border-radius: var(--radius);
+    }
+
+    button {
+        position: absolute;
+        top: 0.25rem;
+        right: 0.25rem;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        color: var(--theme-text);
+        background: var(--theme-ground);
+        border: 0;
+        border-radius: 50%;
+    }
+}
+
+.taking__choose {
+    display: grid;
+    gap: 0.5rem;
+
+    .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+    }
+
+    .btn:focus-within {
+        outline: 3px solid var(--theme-strong);
+        outline-offset: 2px;
+    }
+}
+
+.taking__camera.btn {
+    min-height: 5rem;
+    font-size: var(--text-large);
+}
+
+.taking__problem {
+    font-weight: 600;
+    color: var(--theme-danger);
+}
+
+.taking__when {
+    margin: var(--space) 0;
+    color: var(--theme-soft);
+}
+
+.taking__done {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.kept-photos {
+    margin-top: var(--space);
+
+    form {
+        margin: 0;
+    }
+}
+
+// The photos stay in sight while the figures are typed in from them.
+.shots {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin-inline: calc(-1 * var(--space));
+    background: #000;
+}
+
+.shots__strip {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+}
+
+.shots__one {
+    flex: 0 0 calc(100% - 2rem);
+    height: 34svh;
+    overflow: auto;
+    scroll-snap-align: start;
+
+    &:only-child {
+        flex-basis: 100%;
+    }
+
+    button {
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        cursor: zoom-in;
+        background: none;
+        border: 0;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    [aria-pressed='true'] {
+        width: 300%;
+        height: 300%;
+        cursor: zoom-out;
     }
 }
 
@@ -171,6 +340,104 @@ select.pump__vehicle {
     color: var(--theme-on-sheet-soft);
 }
 
+// The currency is chosen by touching it. The list of choices lies over it, with the names written out.
+.pump__unit--choice {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.1rem;
+    margin: -0.5rem -0.875rem -0.375rem -0.25rem;
+    padding: 0 0.125rem 0.375rem 0.25rem;
+
+    span {
+        line-height: 1.9;
+    }
+
+    .icon {
+        flex: none;
+        margin-bottom: 0.6rem;
+    }
+
+    select {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        cursor: pointer;
+        opacity: 0;
+    }
+
+    &:focus-within {
+        outline: 2px solid var(--theme-on-sheet);
+        outline-offset: -4px;
+        border-radius: 0.5rem;
+    }
+}
+
+// Another vehicle at the same pump, under its own colour.
+.pump__turn {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.pump__turn-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.25rem 0 0.875rem;
+    color: var(--theme-on-vehicle);
+    background: var(--vehicle);
+
+    .pump__turn[data-others] & {
+        color: var(--theme-sheet);
+        background: var(--theme-on-sheet-soft);
+    }
+
+    .pump__turn[data-others] & ~ label .tick {
+        accent-color: var(--theme-on-sheet-soft);
+    }
+
+    .form-error-list {
+        flex-basis: 100%;
+        padding-bottom: 0.5rem;
+    }
+}
+
+.pump__remove {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: inherit;
+    background: none;
+    border: 0;
+}
+
+.pump__row--tick {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding-block: 0.5rem;
+    font-weight: 500;
+    color: var(--theme-on-sheet-soft);
+    cursor: pointer;
+
+    output {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        color: var(--theme-on-sheet);
+    }
+}
+
+// What comes after the other vehicles is for everybody together.
+[data-turns]:not(:empty) + template + .pump__row {
+    border-top: 0.5rem solid var(--vehicle);
+}
+
 .pump__row--small {
     label,
     .pump__unit {
@@ -194,6 +461,13 @@ select.pump__vehicle {
     }
 }
 
+.pump__share {
+    grid-column: 1 / -1;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
 // Its line is there from the start, so that nothing moves when it is filled in.
 .pump__verdict {
     display: block;
@@ -207,6 +481,7 @@ select.pump__vehicle {
     gap: 0.75rem;
     min-height: 3.5rem;
     margin: 0;
+    padding-block: 0.375rem;
     font-size: var(--text-base);
     font-weight: 600;
     color: var(--theme-text);
@@ -220,6 +495,19 @@ select.pump__vehicle {
 
     &:hover {
         color: var(--theme-text);
+    }
+
+    &--button {
+        width: 100%;
+        text-align: left;
+        padding-inline: 0;
+        background: none;
+        border-width: 0 0 1px;
+
+        .icon {
+            flex: none;
+            margin-right: 0.1875rem;
+        }
     }
 
     small {
@@ -312,6 +600,16 @@ select.pump__vehicle {
 }
 
 @media (min-width: 768px) {
+    .taking {
+        max-width: 34rem;
+    }
+
+    .shots {
+        margin: 0 0 var(--space);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+
     .pump {
         display: grid;
         grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -445,6 +743,7 @@ select.pump__vehicle {
 
     span:last-child {
         float: right;
+        text-align: right;
     }
 }
 
@@ -497,6 +796,12 @@ select.pump__vehicle {
     font-weight: 700;
 }
 
+.fuel-log__price small {
+    display: block;
+    font-weight: 400;
+    color: var(--theme-soft);
+}
+
 .fuel-log__difference,
 .fuel-log__comment {
     color: var(--theme-soft);
@@ -537,9 +842,10 @@ select.pump__vehicle {
     }
 
     .fuel-log__month {
-        &,
+        display: block;
+
         th {
-            display: block;
+            display: flow-root;
         }
     }
 

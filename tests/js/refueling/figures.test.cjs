@@ -2,7 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const examples = require('../../Fixtures/consumption.json');
-const { lowestOdometer, reckon, startOfTrip } = require('../../../assets/js/refueling/figures');
+const ownShares = require('../../Fixtures/pump-share.json');
+const sharesOfAll = require('../../Fixtures/pump-shares.json');
+const { lowestOdometer, ownShare, reckon, shares, startOfTrip } = require('../../../assets/js/refueling/figures');
 
 const vehicle = {
     purchase: 10000,
@@ -50,6 +52,22 @@ for (const { name, corrected, typed, previous, lastFull, consumption, verdict } 
     });
 }
 
+// tests/Entity/PumpShareTest.php saves the same ones.
+for (const { name, before, litres, paid, own } of ownShares) {
+    test(`shows the share that is saved: ${name}`, () => {
+        assert.deepEqual(ownShare({ before, litres, paid }), own);
+    });
+}
+
+test('shows no share while it is not known or cannot be right', () => {
+    const unknown = { litres: null, paid: null };
+    assert.deepEqual(ownShare({ before: null, litres: 20.05, paid: 31.06 }), unknown);
+    assert.deepEqual(ownShare({ before: 11.42, litres: null, paid: 31.06 }), unknown);
+    assert.deepEqual(ownShare({ before: 11.42, litres: 11.42, paid: 31.06 }), unknown);
+    assert.deepEqual(ownShare({ before: 11.42, litres: 2, paid: 31.06 }), unknown);
+    assert.deepEqual(ownShare({ before: 11.42, litres: 20.05, paid: null }), { litres: 8.63, paid: null });
+});
+
 test('says why there is no consumption', () => {
     assert.deepEqual(round(reckon({ ...vehicle, previous: null, lastFull: null }, tank)), [null, 1.47, 'first']);
     assert.deepEqual(round(reckon(vehicle, { ...tank, previousIsRecorded: false })), [null, 1.47, 'missing']);
@@ -79,4 +97,31 @@ test('knows the lowest reading that can be right', () => {
     assert.equal(lowestOdometer(vehicle, '2026-12-31'), 38412);
     assert.equal(lowestOdometer(vehicle, '2026-12-01'), 10000);
     assert.equal(lowestOdometer({ ...vehicle, previous: null }, '2026-12-31'), 10000);
+});
+
+test('several vehicles at one pump get what the server will record for them', () => {
+    for (const { name, readings, paid, litres, amounts } of sharesOfAll) {
+        assert.deepEqual(shares({ readings, paid }), litres.map((share, position) => ({ litres: share, paid: amounts[position] })), name);
+    }
+});
+
+test('a reading that is missing or too low leaves the amounts open, and only its own litres and the next ones', () => {
+    assert.deepEqual(shares({ readings: [11.42, null, 30], paid: 50 }), [{ litres: 11.42, paid: null }, { litres: null, paid: null }, { litres: null, paid: null }]);
+    assert.deepEqual(shares({ readings: [11.42, 11.42, 30], paid: 50 }), [{ litres: 11.42, paid: null }, { litres: null, paid: null }, { litres: 18.58, paid: null }]);
+});
+
+test('one that waited to be corrected can be the earlier of two on its day', () => {
+    assert.equal(lowestOdometer(vehicle, '2026-12-22'), 38412);
+    assert.equal(lowestOdometer(vehicle, '2026-12-22', true), 10000);
+    assert.equal(lowestOdometer(vehicle, '2026-12-23', true), 38412);
+});
+
+test('after one that waits for its figures nothing is measured, and before it everything is', () => {
+    const waiting = { ...vehicle, waits: '2026-12-25' };
+
+    assert.equal(reckon(waiting, { ...tank, day: '2026-12-26' }).verdict, 'missing');
+    assert.equal(reckon(waiting, { ...tank, day: '2026-12-26', full: false }).verdict, 'notFull');
+    assert.equal(startOfTrip(waiting, '2026-12-26', true), null);
+    assert.deepEqual(reckon(waiting, { ...tank, day: '2026-12-24' }), reckon(vehicle, { ...tank, day: '2026-12-24' }));
+    assert.equal(reckon({ ...waiting, previous: null, lastFull: null }, { ...tank, day: '2026-12-26' }).verdict, 'missing');
 });

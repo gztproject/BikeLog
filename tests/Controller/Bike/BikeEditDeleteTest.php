@@ -13,6 +13,7 @@ use App\Entity\Reminder\ReminderEvent;
 use App\Entity\ServicePlan\PlanLine;
 use App\Entity\ServicePlan\PlanLineCommand;
 use App\Entity\Task\Task;
+use App\PumpStop\PumpPhotoStore;
 use App\Receipt\ReceiptStore;
 use App\Tests\Support\CatalogueWebTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -281,7 +282,7 @@ class BikeEditDeleteTest extends CatalogueWebTestCase
         file_put_contents($folder.'/outside.jpg', 'not a vehicle picture');
 
         try {
-            $remover = new VehicleRemover($this->entityManager(), new ReceiptStore($folder.'/receipts'), $folder.'/bikes');
+            $remover = new VehicleRemover($this->entityManager(), new ReceiptStore($folder.'/receipts'), new PumpPhotoStore($folder.'/pump-photos'), $folder.'/bikes');
             $remover->removePicture('../outside.jpg');
             $remover->removePicture('');
             $remover->removePicture('..');

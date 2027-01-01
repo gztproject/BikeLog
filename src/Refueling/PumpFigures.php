@@ -18,11 +18,13 @@ final class PumpFigures
     /**
      * For a new refuelling. It is measured from the latest one.
      *
+     * @param \DateTimeInterface|null $waitsSince the day of one after it that has no figures yet, or does not fit
+     *
      * @return array<string, mixed>
      */
-    public static function forNew(Bike $bike): array
+    public static function forNew(Bike $bike, ?\DateTimeInterface $waitsSince = null): array
     {
-        return self::figures($bike, $bike->getLastRefueling(), null) + ['purchase' => $bike->getPurchaseOdometer()];
+        return self::figures($bike, $bike->getLastRefueling(), null) + ['purchase' => $bike->getPurchaseOdometer(), 'waits' => $waitsSince?->format('Y-m-d')];
     }
 
     /**

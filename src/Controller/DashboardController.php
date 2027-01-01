@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Due\DueList;
 use App\Log\LatestEntries;
+use App\Refueling\WaitingList;
 use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,11 +16,12 @@ class DashboardController extends AbstractController
     private const ENTRIES = 5;
 
     #[Route('/dashboard', methods: ['GET'], name: 'dashboard_index')]
-    public function index(DueList $dueList, LatestEntries $latestEntries): Response
+    public function index(DueList $dueList, LatestEntries $latestEntries, WaitingList $waiting): Response
     {
         return $this->render('dashboard/index.html.twig', [
             'vehicles' => $dueList->byVehicle($this->getUser()),
             'entries' => $latestEntries->of($this->getUser(), self::ENTRIES),
+            'waiting' => $waiting->count($this->getUser()),
             'today' => new DateTimeImmutable('today'),
         ]);
     }

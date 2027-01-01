@@ -3,7 +3,7 @@ contains the common elements and decorates all the other templates. See
 https://symfony.com/doc/current/book/templating.html#template-inheritance-and-layouts
 #}
 <!DOCTYPE html>
-<html lang="{{ app.request.locale }}" data-service-worker="{{ asset('sw.js') }}">
+<html lang="{{ app.request.locale }}" data-service-worker="{{ asset('sw.js') }}"{% if app.user %} data-user="{{ app.user.id }}"{% endif %}>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -142,7 +142,7 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 					</div>
 				</div>
 				<div class="dropdown-divider"></div>
-				<a class="dropdown-item" href="{{ path('app_logout') }}">{{ 'menu.logout'|trans }}</a>
+				<a class="dropdown-item js-sign-out" href="{{ path('app_logout') }}">{{ 'menu.logout'|trans }}</a>
 				{% endif %}
 			</div>
 		</div>
@@ -152,7 +152,26 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 	<div id="main_container">
 		{% block body %}
 		<main id="main">
-			{{ include('default/_flash_messages.html.twig') }}
+			{# The copy that is kept for when there is no connection (public/sw.js) leaves the messages for the page they are meant for. #}
+			{% if not app.request.headers.has('X-BikeLog-Keep') %}{{ include('default/_flash_messages.html.twig') }}{% endif %}
+			{% if app.user %}
+			<p class="alert alert-info js-outbox" role="status" hidden data-outbox="{{ {
+				user: app.user.id,
+				url: path('pump_stop_send'),
+				links: {waiting: path('waiting_index'), kept: path('refueling_new') ~ '#kept'},
+				texts: {
+					unsent: 'help.outbox.unsent'|trans,
+					sent: 'help.outbox.sent'|trans,
+					toCorrect: 'help.outbox.toCorrect'|trans,
+					withoutFigures: 'help.outbox.withoutFigures'|trans,
+					signOut: 'help.outbox.signOut'|trans,
+					show: 'action.show'|trans,
+					refresh: 'action.refresh'|trans,
+					correct: 'action.correct'|trans,
+					enterFigures: 'action.enterFigures'|trans,
+				},
+			}|json_encode }}"></p>
+			{% endif %}
 			<p class="alert alert-warning js-offline" role="alert" hidden>{{ 'help.offline'|trans }}</p>
 			{% block main %}{% endblock %}
 		</main>

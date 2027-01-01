@@ -51,7 +51,7 @@ class MoneyFormatTest extends TestCase
             foreach (explode("\n", $file->getContents()) as $number => $line) {
                 $used += preg_match_all('/\|\s*(?:mail_)?euros\b/', $line);
                 // The unit behind a field that is typed in is not an amount.
-                $line = str_replace(['<span class="field__unit">€</span>', "unit: '€'", "figure(form.price, '€', null)"], '', $line);
+                $line = str_replace(['<span class="field__unit">€</span>', "unit: '€'", "'€', null"], '', $line);
                 if (preg_match('/€|&euro;|\bEUR\b|format_currency|(?:cost|costs|price|spend)\s*\|\s*(?:number_format|format_number|round)/i', $line)) {
                     $own[] = $file->getRelativePathname().':'.($number + 1).': '.trim($line);
                 }

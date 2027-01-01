@@ -12,6 +12,8 @@ parameters:
     model_pictures_directory: '%kernel.project_dir%/public/uploads/models'
     # Receipts have names and amounts on them, so they are kept where the web server does not serve them.
     receipts_directory: '%kernel.project_dir%/data/receipts'
+    # Photos taken at a pump say where and when somebody was.
+    pump_photos_directory: '%kernel.project_dir%/data/pump-photos'
     # Who the emails come from, unless MAILER_FROM says otherwise.
     env(MAILER_FROM): 'BikeLog <bikelog@localhost>'
 
@@ -42,6 +44,10 @@ services:
         arguments:
             $directory: '%receipts_directory%'
 
+    App\PumpStop\PumpPhotoStore:
+        arguments:
+            $directory: '%pump_photos_directory%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
@@ -57,8 +63,9 @@ services:
 
 when@test:
     parameters:
-        # Tests never touch the receipts of an install.
+        # Tests never touch the receipts and photos of an install.
         receipts_directory: '%kernel.cache_dir%/receipts'
+        pump_photos_directory: '%kernel.cache_dir%/pump-photos'
 
     services:
         # Tests send through the transport that delivers nothing and look at

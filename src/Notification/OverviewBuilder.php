@@ -64,6 +64,7 @@ class OverviewBuilder
 
         $fuel = $fuelCost = 0.0;
         $refuelings = 0;
+        $withoutEuros = [];
         $measuredFuel = 0.0;
         $measuredDistance = 0;
         foreach ($bike->getRefuelings() as $refueling) {
@@ -72,7 +73,10 @@ class OverviewBuilder
             }
             $refuelings++;
             $fuel += $refueling->getFuelQuantity();
-            $fuelCost += $refueling->getPrice();
+            $fuelCost += $refueling->getPrice() ?? 0.0;
+            if ($refueling->getPrice() === null) {
+                $withoutEuros[$refueling->getPaidCurrency()] = ($withoutEuros[$refueling->getPaidCurrency()] ?? 0) + 1;
+            }
             // Fuel of a full tank is measured from the previous full one, also when that was before the period.
             $measuredFuel += $refueling->getMeasuredFuel() ?? 0.0;
             $measuredDistance += $refueling->getMeasuredDistance() ?? 0;
@@ -105,7 +109,8 @@ class OverviewBuilder
             $measuredDistance > 0 ? $measuredFuel / $measuredDistance * 100 : null,
             $maintenanceCost,
             $maintenances,
-            $otherCost
+            $otherCost,
+            $withoutEuros
         );
     }
 }

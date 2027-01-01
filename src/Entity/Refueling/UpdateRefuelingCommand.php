@@ -27,7 +27,9 @@ class UpdateRefuelingCommand extends CreateRefuelingCommand
 		$command->datetime = \DateTime::createFromInterface ( $refueling->getDate () );
 		$command->odometer = $refueling->getOdometer ();
 		$command->fuelQuantity = $refueling->getFuelQuantity ();
-		$command->price = $refueling->getPrice ();
+		$command->price = $refueling->getPaidAmount ();
+		$command->currency = $refueling->getPaidCurrency ();
+		$command->euros = $refueling->isPaidInEuros () ? null : $refueling->getPrice ();
 		$command->isTankFull = $refueling->isTankFull ();
 		$command->isNotBreakingContinuum = $continues;
 		$command->comment = $refueling->getComment ();

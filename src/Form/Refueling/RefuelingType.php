@@ -9,17 +9,25 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use App\Form\Type\DayType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use App\Entity\Bike\Bike;
+use App\Entity\PumpStop\PumpStop;
+use App\PumpStop\PumpStops;
+use App\Refueling\Currencies;
 use App\Refueling\PumpFigures;
 use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Repository\Bike\BikeRepository;
 use App\Entity\User\User;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class RefuelingType extends AbstractType {
+	public function __construct(private readonly TranslatorInterface $translator, private readonly PumpStops $pumpStops) {
+	}
+
 	/**
 	 *
 	 * private $datetime;
@@ -57,8 +65,30 @@ class RefuelingType extends AbstractType {
 				]
 		] );
 
-		// A correction stays with its vehicle and with the place it was recorded at.
+		$builder->add ( 'currency', ChoiceType::class, [ 
+				'label' => 'label.currency',
+				'choices' => Currencies::choices ( $this->translator->getLocale () ),
+				'choice_translation_domain' => false
+		] )->add ( 'euros', NumberType::class, [ 
+				'label' => 'label.inEuros',
+				'required' => false,
+				'scale' => 2,
+				'attr' => [
+						'inputmode' => 'decimal',
+						'placeholder' => '0.00'
+				]
+		] );
+
+		// A correction stays with its vehicle and with the place it was recorded at, and is about its own fuel only.
 		if (! $options ['vehicle_fixed']) {
+			$builder->add ( 'pumpStart', NumberType::class, [ 
+					'label' => 'label.fuelBefore',
+					'required' => false,
+					'attr' => [
+							'inputmode' => 'decimal',
+							'placeholder' => '0.00'
+					]
+			] );
 			$this->addVehicleAndPlace ( $builder, $options );
 		}
 
@@ -84,8 +114,8 @@ class RefuelingType extends AbstractType {
 				'choice_label' => 'name',
 				'expanded' => false,
 				'multiple' => false,
-				'choice_attr' => static fn (Bike $bike): array => [
-						'data-figures' => json_encode ( PumpFigures::forNew ( $bike ), JSON_THROW_ON_ERROR )
+				'choice_attr' => fn (Bike $bike): array => [
+						'data-figures' => json_encode ( PumpFigures::forNew ( $bike, $this->pumpStops->waitsSince ( $bike, $options ['stop'] ) ), JSON_THROW_ON_ERROR )
 				],
 				'query_builder' => function (BikeRepository $repository) use ($options) {
 					$qb = $repository->createQueryBuilder ( 'b' );
@@ -108,8 +138,11 @@ class RefuelingType extends AbstractType {
 		$resolver->setDefaults ( array (
 				'data_class' => CreateRefuelingCommand::class,
 				'user' => User::class,
-				'vehicle_fixed' => false
+				'vehicle_fixed' => false,
+				// The stop at a pump that is corrected with the form.
+				'stop' => null
 		) );
 		$resolver->setAllowedTypes ( 'vehicle_fixed', 'bool' );
+		$resolver->setAllowedTypes ( 'stop', [ 'null', PumpStop::class ] );
 	}
 }

@@ -17,14 +17,14 @@ function nameAsJpeg(name) {
     return `${name.replace(/\.[^.]*$/, '') || 'photo'}.jpg`;
 }
 
-async function smaller(file) {
+async function smaller(file, { longest = LONGEST_SIDE, quality = QUALITY } = {}) {
     if (!DRAWN.includes(file.type)) {
         return file;
     }
 
     try {
         const photo = await createImageBitmap(file, { imageOrientation: 'from-image' });
-        const size = fitInto(photo.width, photo.height);
+        const size = fitInto(photo.width, photo.height, longest);
         // A JPEG is always drawn anew: it is the kind that says where it was taken.
         if (file.type !== 'image/jpeg' && file.size <= SMALL && size.width === photo.width) {
             return file;
@@ -36,7 +36,7 @@ async function smaller(file) {
         context.fillStyle = '#ffffff';
         context.fillRect(0, 0, size.width, size.height);
         context.drawImage(photo, 0, 0, size.width, size.height);
-        const drawn = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', QUALITY));
+        const drawn = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
 
         return drawn ? new File([drawn], nameAsJpeg(file.name), { type: 'image/jpeg' }) : file;
     } catch {
@@ -49,7 +49,7 @@ function setUpPhotos(input) {
 
     input.addEventListener('change', () => {
         const chosen = [...input.files];
-        const work = Promise.all(chosen.map(smaller)).then((files) => {
+        const work = Promise.all(chosen.map((file) => smaller(file))).then((files) => {
             // Something else may have been chosen in the meantime.
             if (working === work) {
                 const sent = new DataTransfer();
@@ -74,4 +74,4 @@ function setUpPhotos(input) {
     });
 }
 
-module.exports = { fitInto, nameAsJpeg, setUpPhotos };
+module.exports = { fitInto, nameAsJpeg, setUpPhotos, smaller };

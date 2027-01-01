@@ -10,6 +10,14 @@ refueling:
   fuel_quantity_positive: Količina goriva mora biti večja od nič.
   price_required: Vnesite skupno ceno.
   price_non_negative: Cena ne sme biti negativna.
+  currency_required: Izberite valuto.
+  pump_start_non_negative: Gorivo pred vami ne sme biti negativno.
+  pump_start_too_high: Gorivo pred vami mora biti manjše od goriva skupaj.
+  reading_not_above: Črpalka mora tu kazati več kot za prejšnjim vozilom (%before% l).
+  stop_changed: To točenje se je medtem spremenilo. Odprite ga znova.
+  vehicle_gone: Tega vozila ni več. Izberite drugo.
+  vehicle_twice: To vozilo je pri tem točenju že vpisano.
+  recorded_already: Tako točenje je za ta dan že vpisano. Če je isto, ga tukaj zavrzite.
 maintenance:
   comment_too_long: Komentar je predolg.
   date_required: Izberite datum servisa.

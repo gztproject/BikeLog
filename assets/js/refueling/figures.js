@@ -9,22 +9,26 @@ function followsOnPrevious(vehicle, day) {
     return !vehicle.previous || !day || day >= vehicle.previous.day;
 }
 
+// Whether the refuelling right before this one has no figures yet, or does not fit.
+const isOneWaitingBefore = (vehicle, day) => Boolean(vehicle.waits) && (!day || day >= vehicle.waits);
+
 // The reading the distance is counted from, or null when it is not known here.
 function startOfTrip(vehicle, day, previousIsRecorded) {
-    if (!previousIsRecorded || !followsOnPrevious(vehicle, day)) {
+    if (!previousIsRecorded || !followsOnPrevious(vehicle, day) || isOneWaitingBefore(vehicle, day)) {
         return null;
     }
 
     return vehicle.previous ? vehicle.previous.odometer : vehicle.purchase ?? null;
 }
 
-// The lowest reading that can be right. A correction is judged by the server: it depends on the entries around it.
-function lowestOdometer(vehicle, day) {
+// The lowest reading that can be right. A correction is judged by the server: it depends on the entries around it. One that
+// waited to be corrected can be the earlier of two on its day.
+function lowestOdometer(vehicle, day, isLate = false) {
     if (vehicle.onlyOn) {
         return null;
     }
 
-    return vehicle.previous && followsOnPrevious(vehicle, day)
+    return vehicle.previous && followsOnPrevious(vehicle, day) && !(isLate && day === vehicle.previous.day)
         ? Math.max(vehicle.purchase, vehicle.previous.odometer)
         : vehicle.purchase;
 }
@@ -37,7 +41,7 @@ function lowestOdometer(vehicle, day) {
  *   partial  the same, and its litres count with the next full tank
  *   later    another day: the server knows which refuelling comes before it
  *   first    there is no full tank to measure from yet
- *   missing  the one before was not recorded
+ *   missing  the one before was not recorded, or waits for its figures
  *   little   too little fuel to compare with the average
  *   below, equal, above   compared with the average
  */
@@ -45,14 +49,15 @@ function reckon(vehicle, { day, odometer, litres, paid, full, previousIsRecorded
     const pricePerLitre = litres > 0 && paid !== null ? paid / litres : null;
     const without = (verdict) => ({ consumption: null, pricePerLitre, verdict });
     const isNext = followsOnPrevious(vehicle, day);
+    const isOneWaiting = isOneWaitingBefore(vehicle, day);
 
     if (!full) {
-        return without(isNext && previousIsRecorded && vehicle.lastFull ? 'partial' : 'notFull');
+        return without(isNext && previousIsRecorded && !isOneWaiting && vehicle.lastFull ? 'partial' : 'notFull');
     }
     if (!isNext) {
         return without('later');
     }
-    if (vehicle.previous && !previousIsRecorded) {
+    if (isOneWaiting || (vehicle.previous && !previousIsRecorded)) {
         return without('missing');
     }
     if (!vehicle.lastFull) {
@@ -78,4 +83,35 @@ function reckon(vehicle, { day, odometer, litres, paid, full, previousIsRecorded
     return { consumption, pricePerLitre, verdict: difference < 0 ? 'below' : difference > 0 ? 'above' : 'equal' };
 }
 
-module.exports = { lowestOdometer, reckon, startOfTrip };
+const hundredths = (value) => Math.round(value * 100);
+
+/**
+ * What each vehicle got when several were filled one after another and the
+ * pump went on counting: from what it showed after each of them, and what it
+ * showed to pay at the end. The litres are null while they are not known or
+ * cannot be right, and the amounts until all litres are right.
+ * App\PumpStop\PumpShares works out the same when it is saved.
+ */
+function shares({ readings, paid }) {
+    const shown = readings.map((reading) => (reading === null ? null : hundredths(reading)));
+    const litres = shown.map((reading, position) => {
+        const before = position === 0 ? 0 : shown[position - 1];
+
+        return reading === null || before === null || reading <= before ? null : reading - before;
+    });
+    const total = shown.at(-1);
+    const isKnown = paid !== null && !litres.includes(null);
+    const until = (reading) => Math.floor((2 * hundredths(paid) * reading + total) / (2 * total));
+
+    return litres.map((share, position) => ({
+        litres: share === null ? null : share / 100,
+        paid: isKnown ? (until(shown[position]) - until(position === 0 ? 0 : shown[position - 1])) / 100 : null,
+    }));
+}
+
+// The same for one vehicle when somebody filled before it. Nobody did when the pump began at zero.
+function ownShare({ before, litres, paid }) {
+    return shares({ readings: before === 0 ? [litres] : [before, litres], paid }).at(-1);
+}
+
+module.exports = { lowestOdometer, ownShare, reckon, shares, startOfTrip };

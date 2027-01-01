@@ -10,6 +10,14 @@ refueling:
   fuel_quantity_positive: Fuel quantity must be greater than zero.
   price_required: Enter the total price.
   price_non_negative: Price cannot be negative.
+  currency_required: Choose the currency.
+  pump_start_non_negative: The fuel before you cannot be negative.
+  pump_start_too_high: The fuel before you must be less than the total fuel.
+  reading_not_above: The pump must show more here than after the vehicle before (%before% l).
+  stop_changed: This refuelling has changed in the meantime. Open it again.
+  vehicle_gone: This vehicle is gone. Choose another one.
+  vehicle_twice: This vehicle is entered for this refuelling already.
+  recorded_already: The same refuelling is recorded for this day already. If it is this one, discard it here.
 maintenance:
   comment_too_long: The comment is too long.
   date_required: Choose the service date.

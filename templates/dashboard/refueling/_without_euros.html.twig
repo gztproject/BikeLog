@@ -1,0 +1,2 @@
+{#- Says that an amount leaves out refuellings whose price in euros is not entered yet. Expects currencies: how many, by the currency. -#}
+{%- if currencies is not empty %} <small class="without-euros">{{ 'label.withoutEuros'|trans({'%count%': currencies|reduce((sum, times) => sum + times, 0), '%currencies%': currencies|keys|join(', ')}) }}</small>{% endif -%}

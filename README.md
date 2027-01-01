@@ -42,6 +42,20 @@ The standard parts and tasks live in `src/Catalogue/catalogue.yaml`, with their 
 
 Updating from 0.0.15 or older moves the existing parts, tasks and service intervals into this model and merges the per-model copies of each task into one. The move cannot be undone by a migration, so back up the database before that update.
 
+## Refuelling
+
+The form is meant to be filled in at the pump: odometer, litres, price. It works out the consumption as you type, measured from one full tank to the next.
+
+**Somebody filled before you** is for a pump that keeps counting when the next vehicle takes over. Enter what it showed when your turn came and what it shows at the end; your litres and your part of the price are worked out and only those are saved.
+
+**Several vehicles at one pump**, up to four, are entered together with **Another vehicle at this pump**: for each its odometer and what the pump shows after it, and the price once, at the end. Each of your vehicles gets a refuelling of its own with its part of the fuel and of the price. Somebody else's vehicle can be among them, with or without a name. When a reading was wrong, **Correct together** on one of these refuellings corrects all of them.
+
+**Codes for the others.** When somebody else's vehicle was at the pump, a page with a QR code for each of them opens after saving, and later from that refuelling. They read their own with the camera of their phone, or get it as a link; BikeLog opens with their share filled in and they enter their odometer. They need an account on the same install. All a code says is in the part of the link after `#`, which browsers do not send to the server, and a code that is read twice is recorded once.
+
+**Photos now, figures later.** **Photo** in the form takes photos of the odometer and of the pump in its place, or picks them from the gallery, so that nobody has to type at the pump. The time and the place are noted, and for photos from the gallery they are read from the photo when it has them; phones often leave the place out. The refuelling then waits on the page **Waiting for you**, and its figures are typed in below the photos, for several vehicles as well. Until then it is not in the consumption and the costs, and the refuelling after it cannot be measured; both are put right once the figures are there. The photos are deleted at that moment, unless **Keep the photos** is ticked. The files are in `data/pump-photos`, which the web server does not serve, and only the one who took them can open them. They are made smaller before they are sent, to well below 1 MB each.
+
+**Another currency** is chosen by touching the € next to the price. The refuelling counts at once for litres, odometer and consumption. What it came to in euros can be entered with it or later, on the page **Waiting for you** that Home leads to; until then the costs leave it out and say so. The euros of the last refuelling in the same currency are used to suggest the next ones, and no exchange rate is asked for anywhere. The form stays in the currency of the last refuelling for a week.
+
 ## Reminders and what is due
 
 A reminder is for what a service plan does not cover: registration, the technical inspection, insurance, a vignette. It belongs to one vehicle and is due on a date, at an odometer reading, or at whichever of the two comes first. It can repeat every N months or years, and it warns a chosen number of days ahead (500 km ahead for an odometer reading).
@@ -129,9 +143,10 @@ BikeLog can be installed from the browser as an app. Each user finds the steps f
 
 - **Refuelling shortcuts:** on Android, holding the icon of the app lists the vehicles, and each can be dragged onto the home screen as an icon of its own. Chrome lists three; with more vehicles those are the three refuelled most often in the past year. On an iPhone, the refuelling form of a vehicle is added to the home screen from Safari and gets that vehicle's name and colour. Neither phone lets a web app add a widget.
 - **Staying signed in:** with **Stay signed in on this device**, which starts ticked on a phone, a device stays signed in until it has not been used for a year. Changing the password signs out every device. So does changing `APP_SECRET`.
-- **Without a connection** the app says so and opens the page once there is one. A form that is saved without a signal stays on the screen with what was typed in, to be saved again later; nothing is recorded while offline, and no page is kept on the phone.
+- **Without a connection** a refuelling can still be entered. It is saved in the browser of the device first and sent from there, so a weak signal loses nothing either. Chrome on Android also sends it while the app is closed; other browsers when BikeLog is opened again. What does not fit what is recorded by then waits on the page **Waiting for you**, with the reason. Any other form that is saved without a signal stays on the screen, to be saved again later.
+- **What is kept on the device** for that: the form of a refuelling, with the names of the vehicles and their latest readings, and the refuellings that were not sent yet. It needs HTTPS and one visit with a connection. Signing out deletes it, and asks first when something was not sent.
 
-`/manifest` tells the phone what the app is called and which vehicles it has; it is different for each user, so a proxy must not cache it. `public/sw.js` and `public/offline.html` are served as they are. The icons in `public/img/app/` are drawn by `Scripts/MakeAppIcons.sh`.
+`/manifest` tells the phone what the app is called and which vehicles it has; it is different for each user, so a proxy must not cache it. `public/sw.js`, `public/outbox.js` and `public/offline.html` are served as they are. The icons in `public/img/app/` are drawn by `Scripts/MakeAppIcons.sh`.
 
 ## Updates
 

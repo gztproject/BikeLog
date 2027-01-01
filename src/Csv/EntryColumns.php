@@ -18,7 +18,7 @@ final class EntryColumns
 
     /** In the order they are written. */
     public const OF = [
-        self::REFUELINGS => ['date', 'odometer', 'fuel', 'price', 'full', 'follows', 'consumption', 'comment', 'latitude', 'longitude'],
+        self::REFUELINGS => ['date', 'odometer', 'fuel', 'price', 'foreignAmount', 'currency', 'full', 'follows', 'consumption', 'comment', 'latitude', 'longitude'],
         self::SERVICES => ['service', 'date', 'odometer', 'task', 'taskNote', 'cost', 'otherCosts', 'workshop', 'time', 'comment'],
     ];
 
@@ -33,6 +33,8 @@ final class EntryColumns
         'odometer' => ['stanje števca', 'kilometrina', 'kilometri', 'km', 'mileage', 'kilometres', 'kilometers'],
         'fuel' => ['litri', 'količina', 'količina goriva', 'litres', 'liters', 'volume', 'fuelquantity'],
         'price' => ['znesek', 'plačano', 'skupaj', 'total', 'amount', 'paid', 'total price'],
+        'foreignAmount' => ['znesek v valuti', 'foreign amount', 'local amount'],
+        'currency' => ['valuta plačila', 'valuta', 'currency'],
         'full' => ['poln rezervoar', 'polno', 'full', 'full tank', 'istankfull'],
         'comment' => ['opomba', 'opombe', 'note', 'notes'],
         'task' => ['opravila', 'kaj', 'description', 'opis', 'work'],

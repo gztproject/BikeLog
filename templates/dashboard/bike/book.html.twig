@@ -145,7 +145,7 @@
                         <td class="logbook__amount">{{ refueling.odometer|number_format }} km</td>
                         <td class="logbook__amount">{{ refueling.fuelQuantity|number_format(2) }} l</td>
                         <td class="logbook__amount">{{ refueling.consumption is null ? '–' : refueling.consumption|number_format(2) }}</td>
-                        {% if parts.costs %}<td class="logbook__amount">{{ refueling.price|euros }}</td>{% endif %}
+                        {% if parts.costs %}<td class="logbook__amount">{{ refueling|paid }}</td>{% endif %}
                     </tr>
                     {% endfor %}
                 </tbody>

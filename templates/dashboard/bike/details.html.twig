@@ -25,10 +25,10 @@
             <h2>{{ 'title.costsSincePurchase'|trans }}</h2>
         </div>
         <dl class="facts">
-            <div><dt>{{ 'title.refueling'|trans }} ({{ bike.numberOfRefuelings|number_format }})</dt><dd>{{ bike.totalFuelPrice|euros }}</dd></div>
+            <div><dt>{{ 'title.refueling'|trans }} ({{ bike.numberOfRefuelings|number_format }})</dt><dd>{{ bike.totalFuelPrice|euros }}{{ include('dashboard/refueling/_without_euros.html.twig', {currencies: bike.refuelingsWithoutEuros}, with_context = false) }}</dd></div>
             <div><dt>{{ 'title.maintenance'|trans }} ({{ bike.numberOfMaintenances|number_format }})</dt><dd>{{ bike.totalMaintenanceCosts|euros }}</dd></div>
             <div><dt>{{ 'title.reminders'|trans }}</dt><dd>{{ bike.totalOtherCosts|euros }}</dd></div>
-            <div class="facts__total"><dt>{{ 'label.total'|trans }}</dt><dd>{{ bike.totalRunningCosts|euros }}</dd></div>
+            <div class="facts__total"><dt>{{ 'label.total'|trans }}</dt><dd>{{ bike.totalRunningCosts|euros }}{{ include('dashboard/refueling/_without_euros.html.twig', {currencies: bike.refuelingsWithoutEuros}, with_context = false) }}</dd></div>
             <div><dt>{{ 'label.distance'|trans }}</dt><dd>{{ bike.totalDistance|number_format }} km</dd></div>
         </dl>
     </div>
