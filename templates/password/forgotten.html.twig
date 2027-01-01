@@ -1,0 +1,22 @@
+{# Asks for a link to choose a new password. Expects form, or null when this server cannot send one. #}
+{% extends 'base.html.twig' %}
+
+{% block body_id 'password_forgotten' %}
+
+{% block main %}
+<div class="sign-in">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.password.forgotten'|trans }}</h1>
+    </div>
+    {% if form %}
+    <p>{{ 'body.password.forgotten'|trans }}</p>
+    {{ form_start(form) }}
+        {{ form_row(form.who) }}
+        <button type="submit" class="btn btn-primary">{{ 'action.sendLink'|trans }}</button>
+    {{ form_end(form) }}
+    {% else %}
+    <p>{{ 'body.password.askAdmin'|trans }}</p>
+    {% endif %}
+    <p class="list-foot"><a href="{{ path('app_login') }}">{{ 'action.sign_in'|trans }}</a></p>
+</div>
+{% endblock %}

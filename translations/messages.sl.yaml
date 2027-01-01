@@ -1,4 +1,10 @@
 title:
+  password:
+    forgotten: Pozabljeno geslo
+    asked: Preverite e-pošto
+    choose: Izberite novo geslo
+    gone: Ta povezava ne deluje več
+  models: Modeli vozil
   waiting: Čaka na vas
   waitingStops: Točenja za popravek
   waitingForFigures: Točenja, ki čakajo na številke
@@ -102,6 +108,10 @@ title:
   
 
 label:
+  modelTasks: "{0}brez servisnega plana|%count% opravilo v planu|%count% opravili v planu|%count% opravila v planu|%count% opravil v planu"
+  modelVehicles: "{0}brez vozil|%count% vozilo|%count% vozili|%count% vozila|%count% vozil"
+  usernameOrEmail: Uporabniško ime ali e-naslov
+  passwordLink: Povezava za novo geslo
   recorded:
     entry: Vpis
     byWorkshop: vpisala delavnica
@@ -368,6 +378,9 @@ label:
     asWritten: Ohrani, kot je zapisano
 
 action:
+  forgotPassword: Ste pozabili geslo?
+  savePassword: Shrani in se prijavi
+  askAgain: Zahtevaj novo povezavo
   correctTogether: Popravi skupaj
   showCodes: Pokaži kode
   takePhoto: Slikaj
@@ -518,6 +531,16 @@ update:
     cache: Počisti predpomnilnik
 
 body:
+  password:
+    forgotten: Vpišite uporabniško ime ali e-naslov. Na e-naslov vašega računa pošljemo povezavo za novo geslo.
+    askAdmin: Ta BikeLog ne more poslati povezave za novo geslo. Obrnite se na administratorja, ki vam jo lahko pripravi.
+    asked: "Če račun obstaja, smo na njegov e-naslov poslali povezavo za novo geslo. Velja eno uro in deluje enkrat."
+    nothingCame: Sporočila ni? Poglejte med neželeno pošto. Če ga tudi tam ni, se obrnite na administratorja tega BikeLoga.
+    choose: "Ko ga shranite, staro geslo ne velja več. Na vseh drugih napravah se boste morali znova prijaviti."
+    gone: "Morda je prestara ali že uporabljena, ali pa je bilo geslo medtem spremenjeno."
+    forUser: "Uporabnik si novo geslo izbere sam, vi ga ne vidite. Staro velja, dokler ne izbere novega."
+    passOn: "Povezavo pošljite samo temu uporabniku: kdor jo ima, lahko spremeni geslo. Velja en dan in deluje enkrat. Ko zaprete to stran, je ne boste več videli."
+    noAddress: "Obrazec za pozabljeno geslo na tem strežniku ne deluje, ker v nastavitvah ni naslova BikeLoga (DEFAULT_URI)."
   waiting:
     nothing: Nič ne čaka na vas.
     stops: "Ta točenja so na strežniku, a se ne ujemajo s tem, kar je že vpisano. V porabi in stroških bodo, ko jih popravite."
@@ -564,6 +587,8 @@ body:
     nothingFollowed: Še brez opomnikov in plana
     noEntries: Ni še nobenega vnosa.
   servicePlan:
+    models: "Model pove, kateri servisni plan velja za vozilo. Ko ga dodate, ga lahko uporabniki izberejo pri svojem vozilu."
+    noModels: Ni še nobenega modela.
     howToChange: Tapnite opravilo, da spremenite, kako pogosto je na vrsti za to vozilo.
     model: Kaj je na tem modelu na vrsti in kako pogosto. Velja za vsa vozila tega modela, razen kjer lastnik vrstico spremeni za svoje vozilo.
     override: Spremljajte opravilo, ki ga plan modela nima, samo za to vozilo.
@@ -580,6 +605,7 @@ body:
     userModal: Uporabnik se ne bo mogel več prijaviti. Njegova vozila in zgodovina ostanejo, račun pa lahko obnovite na seznamu uporabnikov.
     userConfirm: Izbrišem uporabnika %username%? Ne bo se mogel več prijaviti. Njegova vozila in zgodovina ostanejo.
   admin:
+    models: Znamke in modeli, med katerimi uporabniki izbirajo pri svojih vozilih.
     catalogue: Deli in opravila, iz katerih so sestavljeni servisni plani in vnosi servisov.
     servicePlans: Kaj je treba opraviti in kako pogosto, po modelih. Nov model lahko začnete iz predloge ali iz plana drugega modela.
     update: Preverite, ali je na voljo nova različica, in jo namestite.
@@ -666,6 +692,10 @@ body:
     recorded: "Ti vnosi ostanejo, kakor so."
 
 flash:
+  password:
+    changed: Geslo je spremenjeno. Prijavljeni ste.
+    sent: "Povezava za novo geslo je poslana na %address%. Velja en dan."
+    notSent: "Povezava ni bila poslana. Težava pri pošiljanju: %detail% Povezavo lahko ustvarite in jo pošljete sami."
   invitation:
     sent: "Vabilo za %address% je poslano. Velja 14 dni."
     withdrawn: "Vabilo za %address% je preklicano. Povezava v njem ne deluje več."
@@ -788,6 +818,7 @@ status:
   overdue: Zapadlo
 
 menu:
+  models: Modeli vozil
   vehicle:
     overview: Pregled
     fuel: Gorivo
@@ -891,6 +922,7 @@ help:
  bike:
    nickname: Lahko ostane prazen, če izberete model.
    model: Model določa servisni plan. Pustite prazno pri vozilu, za katero vodite samo evidenco goriva.
+   modelMissing: "Modela ni na seznamu?"
  servicePlan:
    interval: Vnesite kilometre, mesece ali oboje. Pri obojem je opravilo na vrsti, ko nastopi prvo od obeh.
  catalogue:
@@ -918,6 +950,15 @@ help:
   print: Za PDF v oknu za tiskanje izberite shranjevanje kot PDF.
 
 mail:
+  password:
+    subject: Novo geslo za BikeLog
+    asked: "Nekdo, najverjetneje vi, je sporočil, da je pozabil geslo. Novo si izberete s to povezavo:"
+    fromAdmin: "Administrator %sender% vam pošilja povezavo, s katero si izberete novo geslo."
+    choose: "Izberi geslo za %username%"
+    hour: Povezava deluje enkrat in velja eno uro. Ne posredujte je naprej.
+    day: Povezava deluje enkrat in velja en dan. Ne posredujte je naprej.
+    ignore: "Če tega niste zahtevali vi, sporočilo prezrite: geslo ostane, kakršno je."
+    ignoreAdmin: "Če povezave ne potrebujete, sporočilo prezrite: geslo ostane, kakršno je."
   invitation:
     subject: "%from% vas vabi v BikeLog"
     client: "Delavnica %workshop% (%sender%) želi svoje servise vpisovati v servisno knjigo vašega vozila. Sami izberete, katera vozila vidi, in deljenje lahko kadar koli ustavite."

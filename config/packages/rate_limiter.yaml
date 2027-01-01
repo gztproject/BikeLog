@@ -18,6 +18,18 @@ framework:
             limit: 20
             interval: '1 day'
             lock_factory: lock.factory
+        # Links for a forgotten password, per client IP (App\Controller\User\PasswordController).
+        password_address:
+            policy: fixed_window
+            limit: 10
+            interval: '1 hour'
+            lock_factory: lock.factory
+        # The same per account, whoever asks for them (App\Password\ForgottenPasswords).
+        password_account:
+            policy: fixed_window
+            limit: 3
+            interval: '1 hour'
+            lock_factory: lock.factory
         # Test emails a user sends to their own address (App\Controller\User\EmailSettingsController).
         email_test:
             policy: fixed_window

@@ -1,0 +1,24 @@
+{# Where the link leads. Expects form and user. #}
+{% extends 'base.html.twig' %}
+
+{% block body_id 'password_choose' %}
+
+{% block main %}
+<div class="sign-in">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.password.choose'|trans }}</h1>
+    </div>
+    <p>{{ 'body.password.choose'|trans }}</p>
+    {{ form_start(form) }}
+        <div class="field">
+            <label for="password-username">{{ 'label.username'|trans }}</label>
+            {# Tells a password manager which of its entries changes. #}
+            <input type="text" class="form-control" id="password-username" value="{{ user.username }}" autocomplete="username" readonly>
+        </div>
+        {{ form_row(form.password.first) }}
+        {{ form_row(form.password.second) }}
+        {% if form.password.vars.errors|length > 0 %}<div class="form-error-list">{{ form_errors(form.password) }}</div>{% endif %}
+        <button type="submit" class="btn btn-primary">{{ 'action.savePassword'|trans }}</button>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

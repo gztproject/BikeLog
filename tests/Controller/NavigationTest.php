@@ -136,7 +136,7 @@ final class NavigationTest extends CatalogueWebTestCase
 
         $admin = $this->browserInEnglish('admin')->request('GET', '/dashboard');
         self::assertSame(
-            ['/admin', '/admin/catalogue', '/admin/service-plans', '/admin/user', '/admin/update'],
+            ['/admin', '/admin/models', '/admin/catalogue', '/admin/service-plans', '/admin/user', '/admin/update'],
             $admin->filter('.account-menu a[href^="/admin"]')->each(static fn (Crawler $link): string => $link->attr('href'))
         );
     }

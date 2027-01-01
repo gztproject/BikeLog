@@ -9,6 +9,7 @@ use App\Entity\Workshop\VehicleShare;
 use App\Entity\Workshop\Workshop;
 use App\Invitation\InvitationMailer;
 use App\Notification\MailSetup;
+use App\Notification\ServerLinks;
 use App\Tests\Support\CatalogueWebTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
@@ -408,7 +409,7 @@ final class InvitationTest extends CatalogueWebTestCase
             $client->disableReboot();
             $container = static::getContainer();
             $mailer = $container->get(MailerInterface::class);
-            $container->set(InvitationMailer::class, new InvitationMailer($mailer, $container->get(MailSetup::class), $container->get(LocaleSwitcher::class), $container->get('translator'), $container->get('router'), $address));
+            $container->set(InvitationMailer::class, new InvitationMailer($mailer, $container->get(MailSetup::class), $container->get(LocaleSwitcher::class), $container->get('translator'), new ServerLinks($container->get('router'), $address)));
             $client->setServerParameter('HTTP_HOST', 'elsewhere.example.test');
             $this->send($client, 'ana@example.test');
             $sent[] = $this->sent()->getTextBody();
@@ -520,6 +521,6 @@ final class InvitationTest extends CatalogueWebTestCase
             }
         };
         $container = static::getContainer();
-        $container->set(InvitationMailer::class, new InvitationMailer($mailer, $container->get(MailSetup::class), $container->get(LocaleSwitcher::class), $container->get('translator'), $container->get('router'), 'http://localhost'));
+        $container->set(InvitationMailer::class, new InvitationMailer($mailer, $container->get(MailSetup::class), $container->get(LocaleSwitcher::class), $container->get('translator'), new ServerLinks($container->get('router'), 'http://localhost')));
     }
 }

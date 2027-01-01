@@ -1,0 +1,15 @@
+{# After asking for a link. It says the same to everybody: nobody may find out here who has an account. #}
+{% extends 'base.html.twig' %}
+
+{% block body_id 'password_asked' %}
+
+{% block main %}
+<div class="sign-in">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.password.asked'|trans }}</h1>
+    </div>
+    <p>{{ 'body.password.asked'|trans }}</p>
+    <p class="fine-print">{{ 'body.password.nothingCame'|trans }}</p>
+    <p class="list-foot"><a href="{{ path('app_login') }}">{{ 'action.sign_in'|trans }}</a></p>
+</div>
+{% endblock %}

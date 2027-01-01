@@ -1,0 +1,15 @@
+{# The link does not work: too old, used already, or made up. #}
+{% extends 'base.html.twig' %}
+
+{% block body_id 'password_gone' %}
+
+{% block main %}
+<div class="sign-in">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.password.gone'|trans }}</h1>
+    </div>
+    <p>{{ 'body.password.gone'|trans }}</p>
+    <a class="btn btn-primary" href="{{ path('password_forgotten') }}">{{ 'action.askAgain'|trans }}</a>
+    <p class="list-foot"><a href="{{ path('app_login') }}">{{ 'action.sign_in'|trans }}</a></p>
+</div>
+{% endblock %}

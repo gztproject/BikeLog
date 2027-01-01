@@ -2,15 +2,12 @@
 
 namespace App\Form\Invitation;
 
-use App\Entity\User\User;
+use App\Form\Type\NewPasswordType;
 use App\Invitation\NewAccount;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\PasswordType;
-use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
@@ -42,22 +39,7 @@ final class NewAccountType extends AbstractType
                 'attr' => ['maxlength' => 255, 'autocomplete' => 'family-name'],
                 'constraints' => $name('account.last_name_required'),
             ])
-            ->add('password', RepeatedType::class, [
-                'type' => PasswordType::class,
-                'invalid_message' => 'account.passwords_differ',
-                'options' => ['attr' => ['autocomplete' => 'new-password']],
-                'first_options' => ['label' => 'label.password', 'help' => 'help.user.password', 'help_translation_parameters' => ['%least%' => User::MIN_PASSWORD_LENGTH]],
-                'second_options' => ['label' => 'label.repeatPassword'],
-                'constraints' => [
-                    new NotBlank(['message' => 'account.password_required']),
-                    new Length([
-                        'min' => User::MIN_PASSWORD_LENGTH,
-                        'max' => PasswordHasherInterface::MAX_PASSWORD_LENGTH,
-                        'minMessage' => 'account.password_too_short',
-                        'maxMessage' => 'account.too_long',
-                    ]),
-                ],
-            ]);
+            ->add('password', NewPasswordType::class);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

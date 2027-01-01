@@ -97,3 +97,13 @@ templates:
             lubricate_cable_bowdens:     { distance: 6000, months: 12 }
             repack_steering_stem:        { distance: 24000, months: 24 }
             replace_secondary_drive_oil: { distance: 24000, months: 24 }
+    car:
+        name: Car
+        translations: { sl: Avtomobil }
+        lines:
+            replace_engine_oil:        { distance: 15000, months: 12 }
+            replace_engine_oil_filter: { distance: 15000, months: 12 }
+            replace_air_filter:        { distance: 30000 }
+            replace_spark_plug:        { distance: 60000 }
+            replace_brake_fluid:       { months: 24 }
+            replace_coolant:           { months: 60 }

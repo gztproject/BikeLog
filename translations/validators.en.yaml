@@ -72,6 +72,8 @@ account:
   first_name_required: "Enter your first name."
   last_name_required: "Enter your last name."
   password_required: "Choose a password."
+  who_required: "Enter your username or email address."
+  too_many_requests: "Too many attempts. Try again in an hour."
   password_too_short: "The password must have at least {{ limit }} characters."
   passwords_differ: "The two passwords are not the same."
   too_long: "At most {{ limit }} characters are possible here."

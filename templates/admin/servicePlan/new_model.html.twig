@@ -6,7 +6,7 @@
 {% block main %}
 <div class="narrow">
 {{ form_start(form, {attr: {class: 'entry model-form', autocomplete: 'off'}}) }}
-    {{ include('form/_head.html.twig', {title: 'title.new.model'|trans, back_url: path('admin_index')}, with_context = false) }}
+    {{ include('form/_head.html.twig', {title: 'title.new.model'|trans, back_url: path('admin_models')}, with_context = false) }}
     {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
     <p class="fine-print">{{ 'body.servicePlan.newModel'|trans }}</p>
     <div class="fields">

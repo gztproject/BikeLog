@@ -20,6 +20,7 @@ class ModelPlanEditorTest extends CatalogueWebTestCase
         $line = $this->addModelLine($model, $this->addTask('Replace engine oil'), 6000);
         $base = '/admin/model/'.$model->getId().'/service-plan';
         $pages = [
+            ['GET', '/admin/models'],
             ['GET', '/admin/service-plans'],
             ['GET', '/admin/model/new'],
             ['GET', $base],
@@ -238,6 +239,50 @@ class ModelPlanEditorTest extends CatalogueWebTestCase
         self::assertGreaterThan($count, count($model->getPlanLines()), 'the chain tasks came on top');
         self::assertSame(5000, $model->getPlanLineFor($this->reload(Task::class, $oil))->getDistance(), 'a line that was already there keeps its interval');
         self::assertCount(count($model->getPlanLines()), array_unique(array_map(static fn (PlanLine $line): string => (string) $line->getTask()->getId(), $model->getPlanLines()->toArray())), 'no task twice');
+    }
+
+    public function testAllModelsAreListedByMakeAndANewCarGetsAPlanForCars(): void
+    {
+        $admin = $this->browserInEnglish('admin');
+        $page = $admin->request('GET', '/admin/models');
+        self::assertStringContainsString('There are no models yet.', $page->filter('main')->text());
+
+        $virago = $this->addModel('XV535', 'Yamaha');
+        $this->addModelLine($virago, $this->addTask('Lubricate chain'), 800);
+        $this->addBike('rider', $virago);
+        $this->addBike('other-rider', $virago);
+        $this->addModel('CB500', 'Honda');
+
+        $form = $admin->click($admin->request('GET', '/admin/models')->selectLink('Add model')->link())->filter('form.model-form')->form([
+            'new_model[manufacturerName]' => 'Škoda',
+            'new_model[name]' => 'Fabia',
+            'new_model[yearFrom]' => '2018',
+            'new_model[planSource]' => 'template:car',
+        ]);
+        $admin->submit($form);
+        self::assertResponseRedirects();
+        $plan = $admin->followRedirect()->filter('.model-plan')->text();
+        self::assertStringContainsString('Replace engine oil', $plan);
+        self::assertStringNotContainsString('hain', $plan, 'nothing that only a motorcycle has');
+
+        $page = $admin->request('GET', '/admin/models');
+        self::assertSame(['Honda', 'Yamaha', 'Škoda'], $page->filter('main h2')->each(static fn ($make): string => $make->text()));
+        self::assertSame([
+            'CB500 2020–2026, 600 ccm, no service plan, no vehicles',
+            'XV535 2020–2026, 600 ccm, 1 task in the plan, 2 vehicles',
+            'Fabia 2018, 6 tasks in the plan, no vehicles',
+        ], $page->filter('.leads')->each(static fn ($row): string => trim(preg_replace('/\s+/', ' ', $row->text()))));
+        self::assertStringEndsWith('/admin/model/'.$virago->getId().'/service-plan', $page->selectLink('XV535')->link()->getUri());
+    }
+
+    public function testAnAdministratorCanAddAModelThatIsMissingWhenAddingAVehicle(): void
+    {
+        $links = [];
+        foreach (['admin', 'rider'] as $username) {
+            $links[$username] = $this->browserInEnglish($username)->request('GET', '/dashboard/bike/new')->filter('main a[href="/admin/model/new"]')->count();
+            self::assertResponseIsSuccessful();
+        }
+        self::assertSame(['admin' => 1, 'rider' => 0], $links);
     }
 
     public function testTheListOfPlansOpensTheFirstModelOrOffersToAddOne(): void

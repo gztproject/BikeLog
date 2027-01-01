@@ -178,6 +178,24 @@ class ServicePlanController extends AbstractController
      * A model's plan
      * ===============================
      */
+    /**
+     * The makes and models that users choose from for their vehicles.
+     */
+    #[Route('/admin/models', methods: ['GET'], name: 'admin_models')]
+    public function models(ModelRepository $models): Response
+    {
+        $vehicles = $models->countVehicles();
+        $makes = [];
+        foreach ($this->getSortedModels($models) as $model) {
+            $manufacturer = $model->getManufacturer();
+            $make = $manufacturer->getId()->toString();
+            $makes[$make] ??= ['name' => $manufacturer->getName(), 'models' => []];
+            $makes[$make]['models'][] = ['model' => $model, 'vehicles' => $vehicles[$model->getId()->toString()] ?? 0];
+        }
+
+        return $this->render('admin/servicePlan/models.html.twig', ['makes' => array_values($makes)]);
+    }
+
     #[Route('/admin/service-plans', methods: ['GET'], name: 'admin_service_plans')]
     public function plans(ModelRepository $models): Response
     {

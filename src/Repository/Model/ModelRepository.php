@@ -2,6 +2,7 @@
 
 namespace App\Repository\Model;
 
+use App\Entity\Bike\Bike;
 use App\Entity\Model\Model;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -17,6 +18,22 @@ class ModelRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
     	parent::__construct($registry, Model::class);
+    }
+
+    /**
+     * How many vehicles there are of each model that has any.
+     *
+     * @return array<string, int> by the id of the model
+     */
+    public function countVehicles(): array
+    {
+        $rows = $this->getEntityManager()->createQuery('SELECT IDENTITY(b.model) AS model, COUNT(b.id) AS vehicles FROM '.Bike::class.' b WHERE b.model IS NOT NULL GROUP BY b.model')->getArrayResult();
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(string) $row['model']] = (int) $row['vehicles'];
+        }
+
+        return $counts;
     }
 
     // /**

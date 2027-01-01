@@ -5,6 +5,7 @@ use App\Controller\Invitation\InvitationController;
 use App\Form\User\UserType;
 use App\Entity\User\User;
 use App\Notification\MailSetup;
+use App\Password\ForgottenPasswords;
 use App\Repository\Invitation\InvitationRepository;
 use App\Repository\User\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -132,12 +133,15 @@ class UserController extends AbstractController
      */
     #[Route('/user/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}', methods: ['GET'], name: 'user_show')]
     #[Route('/admin/user/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}', methods: ['GET'], name: 'admin_user_show')]
-    public function show(User $user): Response
+    public function show(User $user, MailSetup $mailSetup, ForgottenPasswords $forgotten): Response
     {        
         $this->denyAccessUnlessGranted('show', $user, 'Invoices can only be shown to their authors.');
         
         return $this->render('admin/user/show.html.twig', [
             'user' => $user,
+            'passwordLink' => null,
+            'mailConfigured' => $mailSetup->isConfigured(),
+            'formWorks' => $forgotten->canBeAnswered(),
         ]);
     }
     

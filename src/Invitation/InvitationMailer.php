@@ -4,12 +4,9 @@ namespace App\Invitation;
 
 use App\Entity\Invitation\Invitation;
 use App\Notification\MailSetup;
+use App\Notification\ServerLinks;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Routing\RequestContext;
-use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -23,8 +20,7 @@ class InvitationMailer
         private readonly MailSetup $setup,
         private readonly LocaleSwitcher $localeSwitcher,
         private readonly TranslatorInterface $translator,
-        private readonly RouterInterface $router,
-        #[Autowire('%env(DEFAULT_URI)%')] private readonly string $serverAddress,
+        private readonly ServerLinks $links,
     ) {
     }
 
@@ -33,7 +29,7 @@ class InvitationMailer
      */
     public function send(Invitation $invitation, string $code): void
     {
-        $link = $this->link($code);
+        $link = $this->links->to('invitation', ['code' => $code]);
         $sender = (string) $invitation->getSender()->getFullname();
         $workshop = $invitation->getWorkshop()?->getName();
 
@@ -53,24 +49,5 @@ class InvitationMailer
                     'locale' => $invitation->getLocale(),
                 ]));
         });
-    }
-
-    /**
-     * Starts with the address this server is set up with, when there is one. The address in the browser is only what
-     * the sender's request says it is, and the reader has to be able to trust the link.
-     */
-    private function link(string $code): string
-    {
-        $current = $this->router->getContext();
-        $own = RequestContext::fromUri($this->serverAddress);
-        try {
-            if ($own->getHost() !== 'localhost') {
-                $this->router->setContext($own);
-            }
-
-            return $this->router->generate('invitation', ['code' => $code], UrlGeneratorInterface::ABSOLUTE_URL);
-        } finally {
-            $this->router->setContext($current);
-        }
     }
 }

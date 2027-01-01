@@ -1,0 +1,37 @@
+{# The makes and models that vehicles can be given. Expects makes: [{name, models: [{model, vehicles}]}]. #}
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'admin_models' %}
+
+{% block main %}
+<div class="narrow">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.models'|trans }}</h1>
+        <a class="btn btn-primary" href="{{ path('admin_model_new') }}">{{ 'action.add.model'|trans }}</a>
+    </div>
+    <p class="fine-print">{{ 'body.servicePlan.models'|trans }}</p>
+    {% for make in makes %}
+    <div class="list-head">
+        <h2>{{ make.name }}</h2>
+    </div>
+    <ul class="ledger">
+        {% for row in make.models %}
+        {% set model = row.model %}
+        <li class="leads">
+            <div>
+                <a class="leads__open" href="{{ path('admin_model_service_plan', {id: model.id}) }}">{{ (model.name ~ ' ' ~ model.alterName)|trim }}</a>
+                <small>{{ [
+                    model.yearFrom ? (model.yearTo and model.yearTo != model.yearFrom ? model.yearFrom ~ '–' ~ model.yearTo : model.yearFrom) : '',
+                    model.displacement ? model.displacement ~ ' ccm' : '',
+                    'label.modelTasks'|trans({'%count%': model.planLines|length}),
+                    'label.modelVehicles'|trans({'%count%': row.vehicles}),
+                ]|filter(part => part != '')|join(', ') }}</small>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-note">{{ 'body.servicePlan.noModels'|trans }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

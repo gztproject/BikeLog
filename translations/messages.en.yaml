@@ -1,4 +1,10 @@
 title:
+  password:
+    forgotten: Forgotten password
+    asked: Check your email
+    choose: Choose a new password
+    gone: This link no longer works
+  models: Vehicle models
   waiting: Waiting for you
   waitingStops: Refuellings to correct
   waitingForFigures: Refuellings waiting for their figures
@@ -102,6 +108,10 @@ title:
   
 
 label:
+  modelTasks: "{0}no service plan|%count% task in the plan|%count% tasks in the plan"
+  modelVehicles: "{0}no vehicles|%count% vehicle|%count% vehicles"
+  usernameOrEmail: Username or email address
+  passwordLink: Link for a new password
   recorded:
     entry: Entry
     byWorkshop: recorded by the workshop
@@ -368,6 +378,9 @@ label:
     asWritten: Keep as it is written
 
 action:
+  forgotPassword: Forgot your password?
+  savePassword: Save and sign in
+  askAgain: Ask for a new link
   correctTogether: Correct together
   showCodes: Show the codes
   takePhoto: Photo
@@ -518,6 +531,16 @@ update:
     cache: Clear the cache
 
 body:
+  password:
+    forgotten: Enter your username or email address. We send a link for a new password to the address of your account.
+    askAdmin: This BikeLog cannot send a link for a new password. Ask an administrator, who can make one for you.
+    asked: "If there is such an account, we have sent a link for a new password to its address. It is valid for an hour and works once."
+    nothingCame: Nothing came? Look in your spam folder. If it is not there either, ask an administrator of this BikeLog.
+    choose: "Once you save it, the old password no longer works. You will have to sign in again on all your other devices."
+    gone: "It may be too old or used already, or the password was changed in the meantime."
+    forUser: "The user chooses the new password, and you do not see it. The old one works until then."
+    passOn: "Send the link to this user only: whoever has it can change the password. It is valid for a day and works once. Once you leave this page, you will not see it again."
+    noAddress: "The form for a forgotten password does not work on this server, because the address of BikeLog (DEFAULT_URI) is not in its settings."
   waiting:
     nothing: Nothing is waiting for you.
     stops: "These refuellings reached the server, but they do not fit what is recorded already. They count for consumption and costs once you correct them."
@@ -564,6 +587,8 @@ body:
     nothingFollowed: Nothing to follow yet
     noEntries: Nothing is logged yet.
   servicePlan:
+    models: "The model says which service plan a vehicle follows. Once you add one, users can choose it for their vehicle."
+    noModels: There are no models yet.
     howToChange: Tap a task to change how often it is due on this vehicle.
     model: What is due how often on this model. Every vehicle of this model follows it unless its owner changes a line for that vehicle.
     override: Follow a task that the model's plan does not have, on this vehicle only.
@@ -580,6 +605,7 @@ body:
     userModal: The user will no longer be able to sign in. Their vehicles and history are kept, and the account can be restored from the list of users.
     userConfirm: Delete the user %username%? They will no longer be able to sign in. Their vehicles and history are kept.
   admin:
+    models: The makes and models that users choose from for their vehicles.
     catalogue: The parts and tasks that service plans and services are made of.
     servicePlans: What is due how often, per model. A new model can start from a template or from the plan of another model.
     update: Check for a new version and install it.
@@ -666,6 +692,10 @@ body:
     recorded: These entries stay as they are.
 
 flash:
+  password:
+    changed: Your password is changed and you are signed in.
+    sent: "The link for a new password was sent to %address%. It is valid for a day."
+    notSent: "The link was not sent. What went wrong: %detail% You can make a link and send it yourself."
   invitation:
     sent: "The invitation to %address% is sent. It is valid for 14 days."
     withdrawn: "The invitation to %address% is withdrawn. Its link no longer works."
@@ -789,6 +819,7 @@ status:
 
   
 menu:
+  models: Vehicle models
   vehicle:
     overview: Overview
     fuel: Fuel
@@ -892,6 +923,7 @@ help:
  bike:
    nickname: Can stay empty when you choose the model.
    model: The model supplies the service plan. Leave it empty for a vehicle you only keep a fuel log for.
+   modelMissing: "Is the model not in the list?"
  servicePlan:
    interval: Fill in kilometres, months, or both. With both, the task is due at whichever comes first.
  catalogue:
@@ -919,6 +951,15 @@ help:
   print: "For a PDF, choose to save as PDF in the print window."
 
 mail:
+  password:
+    subject: A new password for BikeLog
+    asked: "Somebody, most likely you, said that they forgot their password. Choose a new one with this link:"
+    fromAdmin: "The administrator %sender% sends you a link to choose a new password."
+    choose: "Choose a password for %username%"
+    hour: The link works once and is valid for an hour. Do not pass it on.
+    day: The link works once and is valid for a day. Do not pass it on.
+    ignore: "If it was not you who asked, ignore this message: your password stays as it is."
+    ignoreAdmin: "If you do not need the link, ignore this message: your password stays as it is."
   invitation:
     subject: "%from% invites you to BikeLog"
     client: "The workshop %workshop% (%sender%) would like to record its services in the service book of your vehicle. You choose which vehicles it sees, and can stop at any time."

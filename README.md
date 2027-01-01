@@ -31,7 +31,8 @@ A change to an entity mapping needs a migration in `src/Migrations`. CI builds a
 
 There is one list of parts and tasks for all models, kept under **Administration → Parts and tasks**. A service plan only says how often a task is due: every N km, every N months, or both, in which case it is due at whichever comes first.
 
-- **Model plans** (**Administration → Service plans**) apply to every vehicle of the model. A new model starts empty, from a template (chain, belt or shaft drive) or from a copy of another model's plan. Template intervals are typical values, not the manufacturer's: check them against the owner's manual.
+- **Models** (**Administration → Vehicle models**) are what users choose from for their vehicles. An administrator adds the ones that are missing, also from the form for a new vehicle.
+- **Model plans** (**Administration → Service plans**) apply to every vehicle of the model. A new model starts empty, from a template (a motorcycle with chain, belt or shaft drive, or a car) or from a copy of another model's plan. Template intervals are typical values, not the manufacturer's: check them against the owner's manual.
 - **A vehicle** follows its model's plan. Its owner can change an interval for that vehicle, switch off a task it does not have, or add tasks of its own. A vehicle without a model has no plan and works as a fuel log.
 
 A service can also have jobs that are in no plan. Each job can have a note (brand, size, side), and what is no task at all is written down in its own words, with its own cost. Such a job is not followed: to have it come round regularly, make it a task. Tasks that were done on a vehicle without being in its plan are offered on its plan page, with the average distance between them so far as the interval.
@@ -107,6 +108,17 @@ There is no open sign-up. Somebody new gets an account from an administrator, or
 An account made through an invitation is always that of an ordinary user, with the address the invitation was sent to. Because any user can add a workshop, any user can bring in new ones this way.
 
 The link in the email works once and for 14 days. Until it is used, the invitation is listed where it was sent from, to send again (the earlier link then stops working) or to withdraw. A user can send 20 invitations a day; an administrator has no limit. The database keeps only a hash of the link. When `DEFAULT_URI` is still `http://localhost`, the link starts with the address in the browser of whoever sends the invitation.
+
+## Forgotten passwords
+
+Everybody chooses their own password; nobody else sees it, administrators included.
+
+- **Forgot your password?** on the sign-in page takes a username or an email address and sends a link to the address of the account. The link works once and for an hour. The page says the same whether there is such an account or not. An address with several accounts gets a link for each. An account is sent at most 3 links an hour, and 10 requests an hour are taken from one IP address.
+- **An administrator** opens the user's page under **Administration → Users** and either has a link sent or makes one to pass on, for example when email is not set up. It works once and for a day.
+
+The old password works until the new one is chosen. The new one signs out all other devices. Nothing about the links is stored: they are signed with `APP_SECRET`, and stop working when the password, username or email address of the account changes.
+
+The form on the sign-in page needs the email settings above, and `DEFAULT_URI` has to be the address of this BikeLog. Until then the page tells people to ask an administrator. When no administrator can sign in, `php bin/console app:create-admin --env=prod` on the server makes another one, who can then make a link for the first.
 
 ## Service book, CSV files and receipts
 

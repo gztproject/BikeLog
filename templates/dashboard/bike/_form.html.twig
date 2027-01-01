@@ -14,6 +14,7 @@
             {{ form_row(form.kind) }}
             {{ form_row(form.year) }}
             {{ form_row(form.model, {wide: true}) }}
+            {% if is_granted('ROLE_ADMIN') %}<p class="fine-print field--wide">{{ 'help.bike.modelMissing'|trans }} <a href="{{ path('admin_model_new') }}">{{ 'action.add.model'|trans }}</a></p>{% endif %}
             {{ form_row(form.fuelTanksize, {unit: 'l'}) }}
             {{ form_row(form.vin) }}
             <fieldset class="colour-choice field--wide">

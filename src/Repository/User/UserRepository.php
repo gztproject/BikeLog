@@ -69,6 +69,25 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
         return $accounts[0] ?? null;
     }
 
+    /**
+     * Accounts that can sign in and go by this username or address. Several can share an address.
+     *
+     * @return User[]
+     */
+    public function knownAs(string $usernameOrEmail): array
+    {
+        return $this->createQueryBuilder('u')
+            ->andWhere('u.username = :name OR LOWER(u.email) = :email')
+            ->andWhere('u.isActive = true')
+            ->andWhere("u.email <> ''")
+            ->setParameter('name', $usernameOrEmail)
+            ->setParameter('email', mb_strtolower($usernameOrEmail))
+            ->orderBy('u.username', 'ASC')
+            ->setMaxResults(10)
+            ->getQuery()
+            ->getResult();
+    }
+
     // /**
     //  * @return User[] Returns an array of User objects
     //  */

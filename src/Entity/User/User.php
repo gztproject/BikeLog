@@ -218,6 +218,14 @@ class User extends AggregateBase implements UserInterface, PasswordAuthenticated
 		if ($passwordChanged)
 			$this->password = $passwordHasher->hashPassword ( $this, $c->password );
 	}
+	/**
+	 * Somebody who does not know the old password chooses a new one. Whoever calls this made sure that it is them.
+	 */
+	public function choosePassword(#[\SensitiveParameter] string $password, UserPasswordHasherInterface $passwordHasher): void {
+		$this->checkPasswordRequirements ( $password );
+		parent::updateBase ( $this );
+		$this->password = $passwordHasher->hashPassword ( $this, $password );
+	}
 	private function checkPasswordRequirements(string $password) {
 		$passwordMustHaveNumbers = false;
 		$passwordMustHaveSpecials = false;

@@ -72,6 +72,8 @@ account:
   first_name_required: "Vpišite ime."
   last_name_required: "Vpišite priimek."
   password_required: "Izberite geslo."
+  who_required: "Vpišite uporabniško ime ali e-naslov."
+  too_many_requests: "Preveč poskusov. Poskusite znova čez eno uro."
   password_too_short: "Geslo mora imeti vsaj {{ limit }} znakov."
   passwords_differ: "Gesli se ne ujemata."
   too_long: "Vnos je lahko dolg največ {{ limit }} znakov."

@@ -32,6 +32,30 @@
     <p class="list-foot"><a href="{{ path('admin_user_index') }}">{{ 'action.allUsers'|trans }}</a></p>
     {% endif %}
 
+    {# A new password for somebody who forgot it. They choose it themselves (App\Controller\User\PasswordController). #}
+    {% if is_granted('ROLE_ADMIN') and not own and user.isEnabled %}
+    <section>
+        <div class="list-head">
+            <h2>{{ 'label.passwordLink'|trans }}</h2>
+        </div>
+        <p>{{ 'body.password.forUser'|trans }}</p>
+        {% if passwordLink %}
+        <div class="invitation">
+            <input type="text" class="form-control" readonly value="{{ passwordLink }}" aria-label="{{ 'label.passwordLink'|trans }}" id="password-link">
+            <button type="button" class="btn btn-primary" data-copy="password-link" data-copied="{{ 'action.copied'|trans }}">{{ 'action.copyLink'|trans }}</button>
+        </div>
+        <p class="fine-print">{{ 'body.password.passOn'|trans }}</p>
+        {% else %}
+        <form method="post" action="{{ path('admin_user_password', {id: user.id}) }}" class="page-actions">
+            <input type="hidden" name="_token" value="{{ csrf_token('password-link') }}">
+            {% if mailConfigured %}<button type="submit" class="btn btn-primary" name="send" value="1">{{ 'action.sendLink'|trans }}</button>{% endif %}
+            <button type="submit" class="btn btn-outline-secondary">{{ 'action.makeLink'|trans }}</button>
+        </form>
+        {% endif %}
+        {% if mailConfigured and not formWorks %}<p class="fine-print">{{ 'body.password.noAddress'|trans }}</p>{% endif %}
+    </section>
+    {% endif %}
+
     {# Only an administrator may delete an account, and never their own: whoever deletes stays to sign in. #}
     {% if is_granted('ROLE_ADMIN') and not own and user.isEnabled %}
     <form action="{{ path('admin_user_delete', {id: user.id}) }}" method="post" id="delete-form" class="entry-delete"
