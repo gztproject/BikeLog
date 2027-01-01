@@ -3,6 +3,17 @@
 {% block body_id 'refueling_new' %}
 {% block body_class 'has-action' %}
 
+{# The form of one vehicle goes onto a home screen as that vehicle. #}
+{% block home_screen %}
+{% if shortcut %}
+<link rel="manifest" href="{{ path('refueling_manifest', {id: shortcut.id}) }}" crossorigin="use-credentials" />
+<link rel="apple-touch-icon" href="{{ asset('img/app/refuel-' ~ shortcut.colour ~ '-180.png') }}" />
+<meta name="apple-mobile-web-app-title" content="{{ shortcut.name }}" />
+{% else %}
+{{ parent() }}
+{% endif %}
+{% endblock %}
+
 {% block main %}
     {{ include('dashboard/refueling/_form.html.twig', {
         form: form,

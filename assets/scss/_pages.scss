@@ -60,6 +60,18 @@
     }
 }
 
+// The icon that refuels a vehicle, the way a phone shows it, and the vehicle.
+.on-phone {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    img {
+        flex: none;
+        border-radius: 0.7rem;
+    }
+}
+
 .in-colour {
     color: var(--vehicle-text);
 }

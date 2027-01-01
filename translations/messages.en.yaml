@@ -46,6 +46,11 @@ title:
   reminderDone: Done
   nextTime: Next time
   notifications: Email notifications
+  phone:
+    page: BikeLog on your phone
+    install: Install the app
+    refuel: Refuel with one tap
+    signedIn: Staying signed in
   admin: Administration
   edit_user: Edit user
   activeUsers: Users
@@ -136,7 +141,8 @@ label:
   username: Username
   password: Password
   repeatPassword: Repeat password
-  rememberMe: Remember me
+  rememberMe: Stay signed in on this device
+  refuelVehicle: "Refuel: %vehicle%"
   date: Date
   datetime: Date
   bike: Vehicle
@@ -258,6 +264,7 @@ action:
   allWorkshops: All workshops
   allUsers: All users
   refuel: Refuel
+  install: Install BikeLog
   choosePeriod: Choose a period
   followAgain: Follow it again
   add:
@@ -406,6 +413,19 @@ body:
     notConfigured: This server is not set up to send email yet, so nothing is sent whatever you choose here.
     notConfiguredAdmin: Set MAILER_DSN in .env.local and add the daily cron job; the README describes both.
     daily: Email is sent once a day. What is due by distance is as fresh as your last odometer entry.
+  phone:
+    app: Refuellings, services and costs of your vehicles
+    intro: BikeLog gets an icon on the home screen and opens in a window of its own, like any other app.
+    installed: You are reading this in the installed app.
+    installAndroid: "In Chrome, open the ⋮ menu and choose Add to Home screen, then Install."
+    installIphone: In Safari, tap Share, then Add to Home Screen.
+    shortcutsAndroid: Once BikeLog is installed, hold its icon and it lists your vehicles. Drag one from the list onto the home screen to give it an icon of its own.
+    shortcutsShown: "Android lists three: %vehicles%. They are the ones you refuelled most often in the past year."
+    shortcutsLater: A vehicle you add or rename does not show up there at once. It can take a day or two.
+    shortcutsIphone: Open this page in Safari and choose a vehicle. Then tap Share and Add to Home Screen. The new icon may ask you to sign in once.
+    signedIn: "Tick \"%tick%\" when you sign in. The device then stays signed in for as long as you use it at least once a year."
+    lost: Lost your phone? A new password signs out every device.
+    changePassword: Change your password
   users:
     intro: Everyone who can sign in to this BikeLog.
     deleted: These accounts cannot sign in. What they recorded is kept.
@@ -518,11 +538,13 @@ menu:
   servicePlans: Service plans
   reminders: Reminders
   notifications: Email notifications
+  phone: On your phone
 
 help:
  user:
   picture: A PNG or JPG picture of up to 4 MB. It is replaced only when you choose a new one.
   oldPassword: The current password is needed to change the password or the username.
+ offline: There is no connection, so nothing was sent. What you entered is still here. Save it again once there is a signal.
  formInvalidTitle: Fix the highlighted fields and try again.
  locationPending: Trying to attach your current location.
  locationReady: Current location attached.

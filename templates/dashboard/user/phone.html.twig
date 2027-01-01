@@ -1,0 +1,77 @@
+{#
+    How to put BikeLog, and the refuelling of each vehicle, on the home screen of a phone.
+    Expects bikes, in the order Android lists them, and shownOnAndroid. assets/js/phone/phone.js leaves only what suits
+    the phone it is read on.
+#}
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'user_phone' %}
+
+{% block main %}
+<div class="narrow">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.phone.page'|trans }}</h1>
+    </div>
+
+    <p data-installed="yes" hidden>{{ 'body.phone.installed'|trans }}</p>
+    <section data-installed="no">
+        <div class="list-head">
+            <h2>{{ 'title.phone.install'|trans }}</h2>
+        </div>
+        <p>{{ 'body.phone.intro'|trans }}</p>
+        <p><button type="button" class="btn btn-primary js-install" hidden>{{ 'action.install'|trans }}</button></p>
+        <div data-platform="android">
+            <h3>Android</h3>
+            <p>{{ 'body.phone.installAndroid'|trans }}</p>
+        </div>
+        <div data-platform="iphone">
+            <h3>iPhone</h3>
+            <p>{{ 'body.phone.installIphone'|trans }}</p>
+        </div>
+    </section>
+
+    {% if bikes is not empty %}
+    <section>
+        <div class="list-head">
+            <h2>{{ 'title.phone.refuel'|trans }}</h2>
+        </div>
+        <div data-platform="android">
+            <h3>Android</h3>
+            <p>{{ 'body.phone.shortcutsAndroid'|trans }}</p>
+            {% if bikes|length > shownOnAndroid %}
+            <p>{{ 'body.phone.shortcutsShown'|trans({'%vehicles%': bikes|slice(0, shownOnAndroid)|map(bike => bike.name)|join(', ')}) }}</p>
+            {% endif %}
+            <p class="fine-print">{{ 'body.phone.shortcutsLater'|trans }}</p>
+        </div>
+        <div data-platform="iphone">
+            <h3>iPhone</h3>
+            <p>{{ 'body.phone.shortcutsIphone'|trans }}</p>
+        </div>
+        <ul class="ledger">
+            {% for bike in bikes %}
+            <li class="leads">
+                <span class="on-phone">
+                    <img src="{{ asset('img/app/refuel-' ~ bike.colour ~ '-96.png') }}" alt="" width="44" height="44">
+                    <a class="leads__open" href="{{ path('refueling_new_id', {id: bike.id}) }}">{{ bike.name }}</a>
+                </span>
+                {{ include('common/_icon.html.twig', {name: 'right', size: 20}, with_context = false) }}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <section>
+        <div class="list-head">
+            <h2>{{ 'title.phone.signedIn'|trans }}</h2>
+        </div>
+        <p>{{ 'body.phone.signedIn'|trans({'%tick%': 'label.rememberMe'|trans}) }}</p>
+        <p>{{ 'body.phone.lost'|trans }} <a href="{{ path('user_edit', {id: app.user.id}) }}">{{ 'body.phone.changePassword'|trans }}</a></p>
+    </section>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('js/phone/phone') }}
+{% endblock %}

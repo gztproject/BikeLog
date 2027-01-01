@@ -49,3 +49,5 @@ entry:
   odometer_below: Stanje števca mora biti vsaj %minimum% km, kolikor je bilo zabeleženo %date%.
   odometer_below_purchase: Stanje števca mora biti vsaj %minimum% km, kolikor je bilo ob nakupu.
   odometer_above: Stanje števca je lahko največ %maximum% km, kolikor je bilo zabeleženo %date%.
+# The session ended while a form was open, which happens on a phone that stays signed in.
+"The CSRF token is invalid. Please try to resubmit the form.": Stran je bila predolgo odprta. Vaš vnos je še tukaj. Shranite ga znova.

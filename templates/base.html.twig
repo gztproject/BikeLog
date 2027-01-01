@@ -3,11 +3,13 @@ contains the common elements and decorates all the other templates. See
 https://symfony.com/doc/current/book/templating.html#template-inheritance-and-layouts
 #}
 <!DOCTYPE html>
-<html lang="{{ app.request.locale }}">
+<html lang="{{ app.request.locale }}" data-service-worker="{{ asset('sw.js') }}">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+{# The ground of the page in each theme, for the bar of the phone above it. #}
+<meta name="theme-color" content="#ffffff" data-light="#ffffff" data-dark="#18171b" />
 <title>{% block title %}GZT Bike Log{% endblock %}</title>
 <script>
     (function () {
@@ -32,6 +34,9 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 
         document.documentElement.dataset.themePreference = preference;
         document.documentElement.dataset.theme = resolved;
+
+        var bar = document.querySelector('meta[name="theme-color"]');
+        bar.content = bar.dataset[resolved];
     })();
 </script>
 
@@ -41,6 +46,12 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 {% endblock %}
 
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
+{# What this page becomes when it is put on the home screen of a phone. With the cookies, because it names the vehicles. #}
+{% block home_screen %}
+<link rel="manifest" href="{{ path('app_manifest') }}" crossorigin="use-credentials" />
+<link rel="apple-touch-icon" href="{{ asset('img/app/icon-180.png') }}" />
+<meta name="apple-mobile-web-app-title" content="BikeLog" />
+{% endblock %}
 </head>
 
 <body id="{% block body_id %}{% endblock %}"{% if app.user %} class="has-nav {% block body_class %}{% endblock %}"{% endif %}>
@@ -81,6 +92,7 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 				<p class="account-menu__heading account-menu__name">{{ app.user.fullname }}</p>
 				<a class="dropdown-item" href="{{ path('user_show', {id: app.user.id}) }}">{{ 'menu.user'|trans }}</a>
 				<a class="dropdown-item" href="{{ path('user_notifications') }}">{{ 'menu.notifications'|trans }}</a>
+				<a class="dropdown-item" href="{{ path('user_phone') }}">{{ 'menu.phone'|trans }}</a>
 
 				{# The workshops of the user first, then the ones the user brings vehicles to. #}
 				{% set ownWorkshops = workshopsDropDown.getMyList %}
@@ -142,6 +154,7 @@ https://symfony.com/doc/current/book/templating.html#template-inheritance-and-la
 		{% block body %}
 		<main id="main">
 			{{ include('default/_flash_messages.html.twig') }}
+			<p class="alert alert-warning js-offline" role="alert" hidden>{{ 'help.offline'|trans }}</p>
 			{% block main %}{% endblock %}
 		</main>
 
