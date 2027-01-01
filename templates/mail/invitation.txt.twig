@@ -1,0 +1,16 @@
+{{ 'mail.invitation.subject'|trans({'%from%': workshop ?? sender}) }}
+
+{% if workshop is not null %}
+{{ 'mail.invitation.client'|trans({'%workshop%': workshop, '%sender%': sender}) }}
+
+{{ 'mail.invitation.account'|trans }}
+{% else %}
+{{ 'body.invitation.user'|trans({'%sender%': sender}) }}
+{% endif %}
+
+{{ 'mail.invitation.open'|trans }}: {{ link }}
+
+{{ 'mail.invitation.until'|trans({'%date%': until|date}) }}
+
+--
+{{ 'mail.invitation.why'|trans({'%sender%': sender}) }}

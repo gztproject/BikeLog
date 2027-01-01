@@ -205,6 +205,7 @@ final class SharedBookTest extends CatalogueWebTestCase
         $form = $rider->request('GET', '/dashboard/maintenance/new/'.$this->tracer)->filter('form[name="maintenance"]')->form();
         $form['maintenance[odometer]'] = '11500';
         $form['maintenance[unspecifiedCosts]'] = '77.70';
+        $form['maintenance[workshop]']->select($this->workshop);
         $rider->submit($form);
         self::assertSame(['Service saved.'], $this->flashes($rider));
         $service = $this->onlyService();

@@ -31,7 +31,7 @@ final class WorkshopCommandController extends AbstractController
     public const TOKEN = 'workshop';
 
     /**
-     * Coming from a service that had nowhere to be done, the way leads back to it.
+     * Coming from the form of a service that was not done at home, the way leads back to it.
      */
     #[Route('/dashboard/workshop/new', methods: ['GET', 'POST'], name: 'workshop_new')]
     public function new(Request $request, EntityManagerInterface $entityManager): Response

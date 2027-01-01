@@ -1,7 +1,8 @@
 {#
     A workshop as its owner sees it: the vehicles it looks after, their own, the address for riders, and what else was
     done there. Expects workshop, vehicles (bike, next and urgent), mine and others (MaintenanceRepository::atWorkshop()),
-    serviceCount, isOwner, area and token. An administrator who does not own it sees the same lists, but opens no vehicle.
+    serviceCount, isOwner, area, token, and for the invitations by email
+    invitations, mailConfigured and invitationToken. An administrator who does not own it sees the same lists, but opens no vehicle.
 #}
 {% extends 'dashboard/layout.html.twig' %}
 
@@ -80,6 +81,9 @@
         <div class="list-head">
             <h2>{{ 'title.invitation'|trans }}</h2>
         </div>
+        {% if mailConfigured %}<p>{{ 'body.workshop.invite'|trans }}</p>{% endif %}
+        {{ include('invitation/_invite.html.twig', {action: path('workshop_invite', {id: workshop.id}), label: 'label.invitation.client'|trans, token: invitationToken, configured: mailConfigured, invitations: invitations}, with_context = false) }}
+        {% if mailConfigured or invitations is not empty %}<h3 class="invited__title">{{ 'title.ownLink'|trans }}</h3>{% endif %}
         <p>{{ 'body.workshop.invitation'|trans }}</p>
         {% if workshop.inviteCode %}
         <div class="invitation">
@@ -93,7 +97,7 @@
             <button type="submit" class="btn btn-outline-secondary">{{ 'action.newLink'|trans }}</button>
             <button type="submit" class="btn btn-outline-secondary" name="stop" value="1">{{ 'action.stopLink'|trans }}</button>
             {% else %}
-            <button type="submit" class="btn btn-primary">{{ 'action.makeLink'|trans }}</button>
+            <button type="submit" class="btn {{ mailConfigured ? 'btn-outline-secondary' : 'btn-primary' }}">{{ 'action.makeLink'|trans }}</button>
             {% endif %}
         </form>
         {% if workshop.inviteCode %}<p class="fine-print">{{ 'help.workshop.link'|trans }}</p>{% endif %}

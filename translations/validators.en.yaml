@@ -58,6 +58,16 @@ receipt:
 import:
   file_required: Choose a CSV file.
 
+account:
+  username_required: "Enter a username."
+  username_taken: "This username is taken. Choose another one."
+  first_name_required: "Enter your first name."
+  last_name_required: "Enter your last name."
+  password_required: "Choose a password."
+  password_too_short: "The password must have at least {{ limit }} characters."
+  passwords_differ: "The two passwords are not the same."
+  too_long: "At most {{ limit }} characters are possible here."
+
 workshop:
   name_required: Enter the name of the workshop.
   name_too_long: The name can have at most 255 characters.

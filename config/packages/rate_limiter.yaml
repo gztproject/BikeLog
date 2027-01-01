@@ -12,6 +12,12 @@ framework:
             limit: 25
             interval: '15 minutes'
             lock_factory: lock.factory
+        # Invitations a user sends by email; administrators have no limit (App\Controller\Invitation\InvitationController).
+        invitation:
+            policy: fixed_window
+            limit: 20
+            interval: '1 day'
+            lock_factory: lock.factory
         # Test emails a user sends to their own address (App\Controller\User\EmailSettingsController).
         email_test:
             policy: fixed_window

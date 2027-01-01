@@ -61,7 +61,7 @@
             <dl class="facts">
                 <div><dt>{{ 'label.date'|trans }}</dt><dd>{{ maintenance.dateString }}</dd></div>
                 <div><dt>{{ 'label.odometer'|trans }}</dt><dd>{{ maintenance.odometer|number_format }} km</dd></div>
-                <div><dt>{{ 'label.workshop.workshop'|trans }}</dt><dd>{{ maintenance.workshop.name }}</dd></div>
+                <div><dt>{{ 'label.workshop.workshop'|trans }}</dt><dd>{{ maintenance.workshop ? maintenance.workshop.name : 'label.workshop.home'|trans }}</dd></div>
                 {% if maintenance.recordedBy %}
                 <div><dt>{{ 'label.recorded.entry'|trans }}</dt><dd>{{ include('dashboard/maintenance/_recorded.html.twig', {service: maintenance}, with_context = false) }}</dd></div>
                 {% endif %}

@@ -21,6 +21,7 @@ class Maintenance extends AggregateBaseWithComment
 {
 
     /**
+     * Where it was done. None: at home.
      *
      * @ORM\ManyToOne(targetEntity="App\Entity\Workshop\Workshop", inversedBy="maintenances")
      */
@@ -133,8 +134,8 @@ class Maintenance extends AggregateBaseWithComment
         if (! is_numeric($unspecifiedCosts) || ! ($unspecifiedCosts >= 0))
             throw new \InvalidArgumentException("Unspecified costs can't be negative.");
 
-        // What a workshop recorded was done there. Without one to choose from, the one that was recorded stays.
-        $this->workshop = $this->recordedBy ?? $c->workshop ?? $this->workshop;
+        // What a workshop recorded was done there, whoever corrects it.
+        $this->workshop = $this->recordedBy ?? $c->workshop;
         $this->date = \DateTime::createFromInterface($c->date)->setTime(0, 0);
         $this->odometer = (int) $c->odometer;
         $this->spentTime = $spentTime;
@@ -206,9 +207,9 @@ class Maintenance extends AggregateBaseWithComment
 
     /**
      *
-     * @return Workshop
+     * @return Workshop|null null when it was done at home
      */
-    public function getWorkshop(): Workshop
+    public function getWorkshop(): ?Workshop
     {
         return $this->workshop;
     }

@@ -1,0 +1,31 @@
+{#
+    Invites somebody by email, and lists who has not answered yet.
+    Expects action, label (of the field), token, configured (whether this server sends email) and invitations.
+#}
+{% if configured %}
+<form method="post" action="{{ action }}" class="invitation">
+    <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+    <input type="email" name="email" class="form-control" required maxlength="255" autocomplete="off" placeholder="{{ label }}" aria-label="{{ label }}">
+    <button type="submit" class="btn btn-primary">{{ 'action.sendInvitation'|trans }}</button>
+</form>
+{% endif %}
+{% if invitations is not empty %}
+<h3 class="invited__title">{{ 'title.invited'|trans }}</h3>
+<ul class="ledger invited">
+    {% for invitation in invitations %}
+    <li class="leads">
+        <div>
+            <b>{{ invitation.email }}</b>
+            <small>{{ invitation.expired ? 'label.invitation.expired'|trans : 'label.invitation.validUntil'|trans({'%date%': invitation.expiresOn|date}) }}</small>
+        </div>
+        <form method="post" action="{{ path('invitation_withdraw', {id: invitation.id}) }}" class="invited__actions">
+            <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+            {% if configured %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary" formaction="{{ path('invitation_again', {id: invitation.id}) }}">{{ 'action.sendAgain'|trans }}</button>
+            {% endif %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'action.withdraw'|trans }}</button>
+        </form>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}

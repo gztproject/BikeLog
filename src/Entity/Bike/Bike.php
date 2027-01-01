@@ -1401,7 +1401,6 @@ class Bike extends AggregateBase
                 'odometer' => $maintenance->getOdometer(),
                 'tasks' => array_values($tasks),
                 'taskCost' => $taskCost,
-                'workshop' => $maintenance->getWorkshop()->getName(),
             ];
         }
 

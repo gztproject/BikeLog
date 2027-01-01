@@ -1,8 +1,11 @@
 <?php 
 namespace App\Controller\User;
 
+use App\Controller\Invitation\InvitationController;
 use App\Form\User\UserType;
 use App\Entity\User\User;
+use App\Notification\MailSetup;
+use App\Repository\Invitation\InvitationRepository;
 use App\Repository\User\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,7 +35,7 @@ class UserController extends AbstractController
      *     structure as the rest of the controllers of this class. 
      */
     #[Route('/admin/user', methods: ['GET'], name: 'admin_user_index')]
-    public function index(UserRepository $users): Response
+    public function index(UserRepository $users, InvitationRepository $invitations, MailSetup $mailSetup): Response
     {
         return $this->render('admin/user/index.html.twig', [
             'users' => $users->findBy(['isActive' => true], ['username' => 'ASC']),
@@ -41,6 +44,9 @@ class UserController extends AbstractController
                 $users->findBy(['isActive' => false], ['username' => 'ASC']),
                 static fn (User $user): bool => $user->getUpdatedBy() !== null
             )),
+            'invitations' => $invitations->waiting(null),
+            'mailConfigured' => $mailSetup->isConfigured(),
+            'invitationToken' => InvitationController::TOKEN,
         ]);
     }
     

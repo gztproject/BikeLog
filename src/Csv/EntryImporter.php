@@ -114,7 +114,7 @@ final class EntryImporter
     {
         $workshops = $bike->getOwner()->getWorkshops()->toArray();
         foreach ($bike->getMaintenances() as $service) {
-            if (! in_array($service->getWorkshop(), $workshops, true)) {
+            if ($service->getWorkshop() !== null && ! in_array($service->getWorkshop(), $workshops, true)) {
                 $workshops[] = $service->getWorkshop();
             }
         }
@@ -177,9 +177,6 @@ final class EntryImporter
     private function services(Bike $bike, array $rows, ?string $mark, array $ignored, array $taskChoices, array $workshopChoices): Import
     {
         $workshops = $this->workshopsFor($bike);
-        if ($workshops === []) {
-            throw new CsvProblem('csv.file.noWorkshop');
-        }
 
         $recorded = [];
         foreach ($bike->getMaintenances() as $service) {
@@ -229,7 +226,8 @@ final class EntryImporter
 
             $place = CsvTable::typed($whole['workshop']);
             $workshop = self::named($workshops, $place);
-            $command->workshop = $workshop ?? self::withId($workshops, $workshopChoices[$place] ?? '') ?? $workshops[0];
+            // None of them means at home.
+            $command->workshop = $workshop ?? self::withId($workshops, $workshopChoices[$place] ?? '');
             $comments = array_map(static fn (array $cells): string => CsvTable::typed($cells['comment']), $group);
             if ($workshop === null && $place !== '') {
                 $comments[] = $this->say('atWorkshop', ['%name%' => $place]);

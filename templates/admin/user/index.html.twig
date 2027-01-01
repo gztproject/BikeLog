@@ -21,6 +21,14 @@
         {% endfor %}
     </ul>
 
+    <section id="invitation">
+        <div class="list-head">
+            <h2>{{ 'title.inviteUser'|trans }}</h2>
+        </div>
+        <p class="fine-print">{{ 'body.users.invite'|trans }}{% if not mailConfigured %} {{ 'body.users.noMail'|trans }}{% endif %}</p>
+        {{ include('invitation/_invite.html.twig', {action: path('admin_user_invite'), label: 'label.invitation.user'|trans, token: invitationToken, configured: mailConfigured, invitations: invitations}, with_context = false) }}
+    </section>
+
     {% if deleted is not empty %}
     <div class="list-head">
         <h2>{{ 'title.deletedUsers'|trans }}</h2>

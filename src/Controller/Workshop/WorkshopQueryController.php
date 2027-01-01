@@ -2,10 +2,13 @@
 
 namespace App\Controller\Workshop;
 
+use App\Controller\Invitation\InvitationController;
 use App\Due\DueList;
 use App\Entity\Bike\Bike;
 use App\Entity\User\User;
 use App\Entity\Workshop\Workshop;
+use App\Notification\MailSetup;
+use App\Repository\Invitation\InvitationRepository;
 use App\Repository\Maintenance\MaintenanceRepository;
 use App\Repository\Workshop\VehicleShareRepository;
 use App\Repository\Workshop\WorkshopRepository;
@@ -41,7 +44,7 @@ final class WorkshopQueryController extends AbstractController
     }
 
     #[Route('/{area<dashboard|admin>}/workshop/{id<'.self::ID.'>}', methods: ['GET'], name: 'workshop_show')]
-    public function show(Workshop $workshop, VehicleShareRepository $shares, MaintenanceRepository $services, DueList $dueList, string $area = 'dashboard'): Response
+    public function show(Workshop $workshop, VehicleShareRepository $shares, MaintenanceRepository $services, InvitationRepository $invitations, MailSetup $mailSetup, DueList $dueList, string $area = 'dashboard'): Response
     {
         $user = $this->rider();
         if ($area === 'admin' || $workshop->isOwnedBy($user)) {
@@ -68,6 +71,9 @@ final class WorkshopQueryController extends AbstractController
                 'isOwner' => $workshop->isOwnedBy($user),
                 'area' => $area,
                 'token' => WorkshopCommandController::TOKEN,
+                'invitations' => $workshop->isOwnedBy($user) ? $invitations->waiting($workshop) : [],
+                'mailConfigured' => $mailSetup->isConfigured(),
+                'invitationToken' => InvitationController::TOKEN,
             ]);
         }
 

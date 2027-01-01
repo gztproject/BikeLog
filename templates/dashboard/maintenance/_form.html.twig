@@ -76,6 +76,9 @@
                 {{ form_row(form.comment, {wide: true}) }}
                 {% if form.receipts is defined %}{{ form_row(form.receipts, {wide: true}|merge(form.workshop is defined ? {} : {help: 'help.receiptsShared'})) }}{% endif %}
             </div>
+            {% if form.workshop is defined and form.workshop.vars.choices is empty %}
+            <p class="fine-print">{{ 'help.workshop.elsewhere'|trans }} <a href="{{ path('workshop_new', {vehicle: bike.id}) }}">{{ 'action.add.workshop'|trans }}</a></p>
+            {% endif %}
             {% if services is defined and services is not empty %}
             <p class="fine-print">{{ 'help.maintenance.latest'|trans({'%km%': bike.odometer|number_format}) }}</p>
             {% endif %}

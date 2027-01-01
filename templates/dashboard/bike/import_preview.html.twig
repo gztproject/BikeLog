@@ -61,7 +61,7 @@
         </fieldset>
         {% endif %}
 
-        {% if import.unknownWorkshops is not empty and workshops|length > 1 %}
+        {% if import.unknownWorkshops is not empty and workshops is not empty %}
         <fieldset class="import-choices">
             <legend>{{ 'title.importWorkshops'|trans }}</legend>
             <p>{{ 'body.import.workshops'|trans }}</p>
@@ -70,6 +70,7 @@
                 <label for="workshop-{{ loop.index }}">{{ name is empty ? 'label.notRecorded'|trans : name }}</label>
                 <input type="hidden" name="workshops[{{ loop.index }}][name]" value="{{ name }}">
                 <select class="form-control" id="workshop-{{ loop.index }}" name="workshops[{{ loop.index }}][is]">
+                    <option value="">{{ 'label.workshop.none'|trans }}</option>
                     {% for workshop in workshops %}
                     <option value="{{ workshop.id }}">{{ workshop.name }}</option>
                     {% endfor %}
@@ -77,8 +78,8 @@
             </div>
             {% endfor %}
         </fieldset>
-        {% elseif import.unknownWorkshops is not empty %}
-        <p class="fine-print">{{ 'body.import.oneWorkshop'|trans({'%workshop%': workshops[0].name}) }}</p>
+        {% elseif import.unknownWorkshops|filter(name => name is not empty) is not empty %}
+        <p class="fine-print">{{ 'body.import.atHome'|trans }}</p>
         {% endif %}
 
         <div class="list-head">

@@ -251,7 +251,29 @@ class ExportImportTest extends CatalogueWebTestCase
         ]);
 
         self::assertSame(['1 service added.'], $this->flashes($rider));
-        self::assertSame('Home garage', $this->entityManager()->getRepository(Maintenance::class)->findOneBy(['odometer' => 11000])->getWorkshop()->getName());
+        $service = $this->entityManager()->getRepository(Maintenance::class)->findOneBy(['odometer' => 11000]);
+        self::assertNull($service->getWorkshop());
+        self::assertSame('Workshop: Not yours', $service->getComment());
+    }
+
+    public function testAServiceWithoutAWorkshopWasDoneAtHome(): void
+    {
+        $bike = $this->addBike('rider', null);
+        $rider = $this->browserInEnglish('rider');
+        $page = $this->send($rider, $bike, "Date;Odometer;Task;Workshop\n{$this->day(-10)};11000;Oil;\n{$this->day(-5)};11200;Tyres;Moto Novak\n");
+        self::assertStringContainsString('recorded as done at home', $page->filter('main')->text());
+        self::assertSame(['2 services added.'], $this->confirm($rider, $page));
+
+        $services = $this->entityManager()->getRepository(Maintenance::class)->findBy([], ['odometer' => 'ASC']);
+        self::assertSame([null, null], [$services[0]->getWorkshop(), $services[1]->getWorkshop()]);
+        self::assertSame(['', 'Workshop: Moto Novak'], [$services[0]->getComment(), $services[1]->getComment()]);
+
+        $rider->request('GET', '/dashboard/bike/'.$bike->getId().'/export/services');
+        self::assertResponseIsSuccessful();
+        $file = $rider->getInternalResponse()->getContent();
+        self::assertStringContainsString('11000', $file);
+        $again = $this->send($rider, $bike, $file);
+        self::assertSame('0 new services 2 recorded already', $again->filter('.import-sums')->text());
     }
 
     public function testAServiceOnADayWithAHigherReadingIsTaken(): void
@@ -285,7 +307,6 @@ class ExportImportTest extends CatalogueWebTestCase
         yield 'no columns it knows' => ["Name;Phone\nAna;1\n", 'Columns found: Name, Phone'];
         yield 'a column is missing' => ["Date;Fuel\n1. 5. 2026;10\n", 'Missing columns: Odometer (km), Price (EUR)'];
         yield 'only headings' => ["Date;Odometer;Fuel;Price\n", 'only the names of the columns'];
-        yield 'services without a workshop' => ["Date;Odometer;Task\n1. 5. 2026;11000;Oil\n", 'you have no workshop yet'];
         yield 'nothing in it' => ["\n", 'The file is empty'];
     }
 

@@ -1,0 +1,20 @@
+{# The link of an invitation that cannot be used: too old, used already, withdrawn, or never sent. #}
+{% extends 'base.html.twig' %}
+
+{% block body_id 'invitation_gone' %}
+
+{% block main %}
+<div class="narrow">
+    <div class="list-head list-head--page">
+        <h1>{{ 'title.invitationGone'|trans }}</h1>
+    </div>
+    <p>{{ 'body.invitation.gone'|trans }}</p>
+    <p class="list-foot">
+        {%- if app.user -%}
+        <a href="{{ path('dashboard_index') }}">{{ 'mail.open'|trans }}</a>
+        {%- else -%}
+        <a href="{{ path('app_login') }}">{{ 'action.sign_in'|trans }}</a>
+        {%- endif -%}
+    </p>
+</div>
+{% endblock %}

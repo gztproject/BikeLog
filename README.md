@@ -83,6 +83,17 @@ php bin/console app:notifications:send --env=prod --dry-run
 
 What was sent is recorded, so running the command more than once a day sends nothing twice, and a message that could not be sent is tried again on the next run. What is due by distance is only as fresh as the last odometer entry.
 
+## Invitations by email
+
+There is no open sign-up. Somebody new gets an account from an administrator, or through an invitation sent to their email address. Invitations need the email settings above, but not the cron line.
+
+- **An administrator** invites a new user on the Users page. Only the address is needed: the new user chooses their own username and password.
+- **A workshop** invites a client on its page. A client who has an account signs in and chooses which vehicles to share. One who does not can make an account first and is then on the workshop's list, with nothing shared yet.
+
+An account made through an invitation is always that of an ordinary user, with the address the invitation was sent to. Because any user can add a workshop, any user can bring in new ones this way.
+
+The link in the email works once and for 14 days. Until it is used, the invitation is listed where it was sent from, to send again (the earlier link then stops working) or to withdraw. A user can send 20 invitations a day; an administrator has no limit. The database keeps only a hash of the link. When `DEFAULT_URI` is still `http://localhost`, the link starts with the address in the browser of whoever sends the invitation.
+
 ## Service book, CSV files and receipts
 
 **Service book** (on a vehicle's Services and Details pages) is its whole history on one page, to print or to save as a PDF, for example for a buyer. Costs, refuellings and receipts are left out until they are ticked. What the vehicle was bought for, the notes on reminders and the name of the owner are never in it.
@@ -92,7 +103,7 @@ What was sent is recorded, so running the command more than once a day sends not
 - The columns are recognised by their names, in Slovenian or English and in any order. Commas or tabs, decimal points, `2026-12-31` and the Windows encoding are read too. A day like `1/2/2026` is not, because it can mean two things.
 - The import first shows what would be added and what is wrong with the other rows. Nothing is saved until that is confirmed, and then it is all or nothing.
 - What is recorded already for the same day and odometer reading is left as it is, so a file can be corrected and imported again.
-- Tasks and workshops are matched by name. For a task that is not on the list, choose which one it is, or keep it as a job in its own words.
+- Tasks and workshops are matched by name. For a task that is not on the list, choose which one it is, or keep it as a job in its own words. A service without a workshop was done at home; for a workshop that is not on the list, choose one or leave it at home, and the name stays in the comment.
 
 **Receipts** (photos or PDF files) are kept with a service. The files are in `data/receipts`, which the web server does not serve. Only the owner of the vehicle can open them, and the workshop that recorded the service while the vehicle is shared with it. The web user has to be able to write to the project folder or to `data/`. Large photos are made smaller in the browser before they are sent; for larger PDF files raise `upload_max_filesize` (2 MB unless it is set) and `post_max_size` in `php.ini`. The app takes up to 8 MB a file.
 
@@ -100,11 +111,11 @@ A full backup is the database together with `data/` and `public/uploads/`. The d
 
 ## Workshops and the shared service book
 
-A workshop is where a service was done: a home garage, a mechanic, a tyre shop. Every user adds their own under *Workshops* in the menu under their name.
+A service without a workshop was done at home, so nobody has to add a workshop to record one. For services done elsewhere, such as at a mechanic or a tyre shop, every user can add workshops under *Workshops* in the menu under their name.
 
 Whoever runs a workshop can keep the service books of its clients' vehicles:
 
-1. The workshop makes a link on its page and sends it to a client.
+1. The workshop invites a client by email from its page, or makes a link there and sends it some other way.
 2. The client opens it, signs in and ticks the vehicles to share. Nothing is ticked beforehand, and being on a workshop's list from earlier shares nothing.
 3. The workshop sees the services, the service plan, the model, year, VIN and odometer, and the name of the owner. It records services with their prices and receipts.
 

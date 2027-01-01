@@ -58,6 +58,16 @@ receipt:
 import:
   file_required: Izberite datoteko CSV.
 
+account:
+  username_required: "Vpišite uporabniško ime."
+  username_taken: "To uporabniško ime je zasedeno. Izberite drugo."
+  first_name_required: "Vpišite ime."
+  last_name_required: "Vpišite priimek."
+  password_required: "Izberite geslo."
+  password_too_short: "Geslo mora imeti vsaj {{ limit }} znakov."
+  passwords_differ: "Gesli se ne ujemata."
+  too_long: "Vnos je lahko dolg največ {{ limit }} znakov."
+
 workshop:
   name_required: Vpišite ime delavnice.
   name_too_long: Ime je lahko dolgo največ 255 znakov.

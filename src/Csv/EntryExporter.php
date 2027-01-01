@@ -76,7 +76,7 @@ final class EntryExporter
                     $done === null ? '' : CsvTable::text($done->getNote()),
                     $done === null ? '' : self::number($done->getCost()),
                     $first && $service->getUnspecifiedCosts() > 0 ? self::number($service->getUnspecifiedCosts()) : '',
-                    CsvTable::text($service->getWorkshop()->getName()),
+                    CsvTable::text((string) $service->getWorkshop()?->getName()),
                     $first && $service->getSpentTime() > 0 ? self::number($service->getSpentTime()) : '',
                     $first ? CsvTable::text($service->getComment()) : '',
                 ];

@@ -15,7 +15,7 @@ final class MailFailure
     public const OTHER = 'other';
 
     /**
-     * @param string $reason one of the above, for which there is a text under flash.notifications.test
+     * @param string $reason one of the above, for which there is a text under flash.notifications.test and flash.invitation.failed
      * @param string $detail the words of the mail server or of PHP, in English and without the username and password
      */
     public function __construct(public readonly string $reason, public readonly string $detail)

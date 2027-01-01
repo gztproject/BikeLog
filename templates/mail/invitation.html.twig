@@ -1,0 +1,20 @@
+{# Expects link, sender, workshop (its name, or null for an invitation to BikeLog), until and locale. #}
+{% extends 'mail/layout.html.twig' %}
+
+{% block title %}{{ 'mail.invitation.subject'|trans({'%from%': workshop ?? sender}) }}{% endblock %}
+
+{% block content %}
+<h1 style="margin:0 0 8px 0;font-size:22px;line-height:1.3;">{{ 'mail.invitation.subject'|trans({'%from%': workshop ?? sender}) }}</h1>
+{% if workshop is not null %}
+<p style="margin:0 0 12px 0;">{{ 'mail.invitation.client'|trans({'%workshop%': workshop, '%sender%': sender}) }}</p>
+<p style="margin:0 0 12px 0;">{{ 'mail.invitation.account'|trans }}</p>
+{% else %}
+<p style="margin:0 0 12px 0;">{{ 'body.invitation.user'|trans({'%sender%': sender}) }}</p>
+{% endif %}
+<p style="margin:0;color:#5a5663;">{{ 'mail.invitation.until'|trans({'%date%': until|date}) }}</p>
+{% endblock %}
+
+{% block target %}{{ link }}{% endblock %}
+{% block action %}{{ 'mail.invitation.open'|trans }}{% endblock %}
+
+{% block footer %}{{ 'mail.invitation.why'|trans({'%sender%': sender}) }}{% endblock %}

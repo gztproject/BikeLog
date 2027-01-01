@@ -84,7 +84,7 @@
                             {%- if parts.comments and service.comment is not empty %}<small class="logbook__line">{{ service.comment }}</small>{% endif -%}
                             {%- if service.receipts is not empty %}<small class="logbook__line">{{ 'label.book.receiptsKept'|trans({'%count%': service.receipts|length}) }}</small>{% endif -%}
                         </td>
-                        <td>{{ service.workshop.name }}{% if service.recordedBy %}<small class="logbook__line">{{ include('dashboard/maintenance/_recorded.html.twig', {service: service}, with_context = false) }}</small>{% endif %}</td>
+                        <td>{{ service.workshop ? service.workshop.name : 'label.workshop.home'|trans }}{% if service.recordedBy %}<small class="logbook__line">{{ include('dashboard/maintenance/_recorded.html.twig', {service: service}, with_context = false) }}</small>{% endif %}</td>
                         {% if parts.costs %}<td class="logbook__amount">{{ service.totalCost|euros }}</td>{% endif %}
                     </tr>
                     {% endfor %}

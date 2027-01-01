@@ -10,6 +10,12 @@ title:
   workshopCan: The workshop can
   lookedAfter: Clients' vehicles
   invitation: Invite a client
+  inviteUser: Invite by email
+  invited: Waiting for an answer
+  ownLink: Or send a link yourself
+  youAreInvited: You are invited
+  invitationGone: This invitation no longer works
+  newAccount: Create your account
   doneHere: Other services at this workshop
   sharing: Who sees the service book
   latestEntries: Latest entries
@@ -92,6 +98,11 @@ label:
     entry: Entry
     byWorkshop: recorded by the workshop
     changed: "recorded by the workshop, changed by the owner"
+  invitation:
+    client: Client's email address
+    user: New user's email address
+    validUntil: "valid until %date%"
+    expired: expired
   sharedSince: "Shared since %date%"
   every: Every
   done: Done
@@ -178,6 +189,8 @@ label:
     name: Name
     link: Link for clients
     workshop: Workshop
+    home: At home
+    none: At home (no workshop)
     owner: Owner
   noneFound:
     refuelings: Can't find any refuellings.
@@ -328,6 +341,10 @@ label:
     asWritten: Keep as it is written
 
 action:
+  sendInvitation: Send invitation
+  sendAgain: Send again
+  withdraw: Withdraw
+  createAccount: Create account
   sendTestEmail: Send a test email
   saveSharing: Save sharing
   leaveWorkshop: Remove this workshop
@@ -456,14 +473,23 @@ update:
     cache: Clear the cache
 
 body:
+  invitation:
+    client: "The workshop %workshop% (%owner%) invites you to share the service book of your vehicle with it. You choose the vehicles, and can stop at any time."
+    user: "%sender% invites you to BikeLog, where you keep track of the refuellings, services and costs of your vehicles."
+    haveAccount: Already have an account?
+    known: "There is already an account for %email%. Sign in to continue."
+    switchedOff: "The account for %email% is switched off. Ask the administrator of this BikeLog."
+    address: "Your account will have the address %email%."
+    gone: It may be too old, used already or withdrawn. Ask whoever sent it for a new one. If you have an account already, just sign in.
   workshop:
-    intro: "A workshop is where a service was done: at home, at a mechanic's or at a tyre shop. If you run one, clients can share the service books of their vehicles with you."
+    intro: "A workshop is where you take a vehicle, such as a mechanic's or a tyre shop. What you do at home needs none. If you run a workshop, clients can share the service books of their vehicles with you."
     inUse: Services are recorded at this workshop, so it can't be deleted.
     confirmDelete: "Delete the workshop %workshop%?"
     confirmLeave: "Remove %workshop% from your list? It will no longer see your vehicles. The recorded services stay."
     confirmGiveBack: "No longer look after %vehicle%? You will not see its service book any more. What you recorded stays in it."
     noVehicles: Nobody shares a vehicle with you yet.
     noPlan: This vehicle has no service plan.
+    invite: The client gets an email with a link. There they sign in, or create an account if they have none yet, and choose which vehicles to share with you.
     invitation: Send the link to a client. Once they open it and sign in, they choose which vehicles to share with you.
     doneHere: The owners recorded these at your workshop, or no longer share the vehicle. You don't see the rest of their books.
   sharing:
@@ -545,6 +571,8 @@ body:
     changePassword: Change your password
   users:
     intro: Everyone who can sign in to this BikeLog.
+    invite: The new user gets an email with a link, and chooses their own username and password.
+    noMail: This server is not set up to send email yet, so add the user yourself for now.
     deleted: These accounts cannot sign in. What they recorded is kept.
   maintenance:
     chooseVehicle: The tasks on offer and the odometer depend on the vehicle.
@@ -581,16 +609,33 @@ body:
     tasks: "These names are not on the list of tasks. Choose the task each one stands for, or keep it as it is written."
     moreTasks: "%count% more name is kept as it is written.|%count% more names are kept as they are written."
     workshops: The name in the file is kept in the comment.
-    oneWorkshop: "The services are recorded at the workshop %workshop%. Any other name in the file is kept in the comment."
+    atHome: "The services are recorded as done at home, because you have no workshops here. The names from the file are kept in the comments."
     nothingNew: There is nothing in this file to add.
     recorded: These entries stay as they are.
 
 flash:
+  invitation:
+    sent: "The invitation to %address% is sent. It is valid for 14 days."
+    withdrawn: "The invitation to %address% is withdrawn. Its link no longer works."
+    tooMany: You can send 20 invitations a day. Try again tomorrow.
+    addressWrong: This is not a valid email address.
+    hasAccount: "There is already an account with this address: %username%."
+    isDeleted: "This address belongs to the deleted user %username%. Restore them in the list below."
+    signedIn: You are signed in already. This invitation is for somebody who has no account yet.
+    ownWorkshop: This invitation is from your own workshop. It is for a client to open.
+    accountMade: Your account is ready. Add your first vehicle to start.
+    clientMade: Your account is ready. Add your vehicle, then choose it on this page. You will find the page in the menu under your name.
+    failed:
+      login: "The invitation was not sent: the mail server refused the username or password this server signs in with."
+      secure: "The invitation was not sent: there was no secure connection to the mail server."
+      unreachable: "The invitation was not sent: the mail server cannot be reached."
+      refused: "The invitation was not sent: the mail server refused it. Check the address."
+      address: "The invitation was not sent: the address it is sent from, or the one it goes to, is not valid."
+      other: "The invitation was not sent: something went wrong on this server."
   workshop:
     saved: The workshop is saved.
     deleted: The workshop is deleted.
     inUse: Services are recorded at this workshop, so it can't be deleted.
-    addFirst: "A service is always done somewhere. Add the place first, for example your home garage."
     linkMade: The link is ready. If there was one before, it no longer works.
     linkStopped: The link no longer works. Vehicles that are shared already stay shared.
     linkOld: This link no longer works. Ask the workshop for a new one.
@@ -718,9 +763,11 @@ menu:
 help:
  receiptsShared: "Photos or PDF files up to 8 MB, at most 10 at once. The owner of the vehicle and the workshop that recorded the service can see them."
  workshop:
-   name: "For example Home garage, or the name of the shop you go to."
+   name: "The name of the shop you go to, or of your own."
+   elsewhere: "Was it not done at home?"
    link: Anyone who gets the link and has an account here can use it. All it does is share their own vehicles with you.
  user:
+  password: "At least %least% characters."
   picture: A PNG or JPG picture of up to 4 MB. It is replaced only when you choose a new one.
   oldPassword: The current password is needed to change the password or the username.
  offline: There is no connection, so nothing was sent. What you entered is still here. Save it again once there is a signal.
@@ -779,6 +826,13 @@ help:
   print: "For a PDF, choose to save as PDF in the print window."
 
 mail:
+  invitation:
+    subject: "%from% invites you to BikeLog"
+    client: "The workshop %workshop% (%sender%) would like to record its services in the service book of your vehicle. You choose which vehicles it sees, and can stop at any time."
+    account: If you have no account yet, you can create one there.
+    open: Open the invitation
+    until: "The link works once, until %date%. It is meant only for you, so don't pass it on."
+    why: "%sender% invited you with this email address. If you don't expect this, ignore the email: no account is created and nothing is shared."
   open: Open BikeLog
   footer:
     why: You get this email because you switched it on in BikeLog.
@@ -844,7 +898,6 @@ csv:
     tooLong: "The file has more than %rows% rows. Split it into several files."
     unknown: "There is no column \"%fuel%\" or \"%task%\", so it is not clear whether these are refuellings or services. Columns found: %found%"
     missing: "Missing columns: %missing%"
-    noWorkshop: "A service is always done somewhere, and you have no workshop yet. Add one first, in the menu under your name."
   entry:
     missing: "Missing: %column%."
     unreadable: "%column%: \"%value%\" cannot be used."

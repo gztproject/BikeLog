@@ -51,6 +51,24 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
         return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
 
+    /**
+     * The account that has this address: one that can sign in rather than one
+     * that was deleted. Accounts nobody ever used, such as the one the
+     * migrations write as, do not count.
+     */
+    public function withEmail(string $email): ?User
+    {
+        $accounts = $this->createQueryBuilder('u')
+            ->andWhere('LOWER(u.email) = :email')
+            ->andWhere('u.isActive = true OR u.updatedBy IS NOT NULL')
+            ->setParameter('email', mb_strtolower($email))
+            ->getQuery()
+            ->getResult();
+        usort($accounts, static fn (User $a, User $b): int => $b->isEnabled() <=> $a->isEnabled());
+
+        return $accounts[0] ?? null;
+    }
+
     // /**
     //  * @return User[] Returns an array of User objects
     //  */

@@ -1,0 +1,45 @@
+{#
+    What somebody sees who opened the link of an invitation and is not signed in.
+    Expects invitation, known (the account that has this address already, or null) and form, to make one (null when there is).
+#}
+{% extends 'base.html.twig' %}
+
+{% block body_id 'invitation' %}
+
+{% block main %}
+<div class="sign-in">
+    <div class="sign-in__cover" data-vehicle="1">
+        <h1>{{ 'title.youAreInvited'|trans }}</h1>
+        {{ include('dashboard/bike/_picture.html.twig', {bike: {hasPicture: false, kind: 'motorcycle'}}, with_context = false) }}
+    </div>
+    <p class="sign-in__why">
+        {%- if invitation.workshop -%}
+        {{ 'body.invitation.client'|trans({'%workshop%': invitation.workshop.name, '%owner%': invitation.sender.fullname}) }}
+        {%- else -%}
+        {{ 'body.invitation.user'|trans({'%sender%': invitation.sender.fullname}) }}
+        {%- endif -%}
+    </p>
+    {% if known and not known.enabled %}
+    <p class="alert alert-warning">{{ 'body.invitation.switchedOff'|trans({'%email%': invitation.email}) }}</p>
+    {% elseif known %}
+    <p>{{ 'body.invitation.known'|trans({'%email%': invitation.email}) }}</p>
+    <a class="btn btn-primary" href="{{ path('app_login') }}">{{ 'action.sign_in'|trans }}</a>
+    {% else %}
+    <p class="fine-print">{{ 'body.invitation.haveAccount'|trans }} <a href="{{ path('app_login') }}">{{ 'action.sign_in'|trans }}</a></p>
+    <div class="list-head">
+        <h2>{{ 'title.newAccount'|trans }}</h2>
+    </div>
+    {{ form_start(form) }}
+        {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
+        <p class="fine-print">{{ 'body.invitation.address'|trans({'%email%': invitation.email}) }}</p>
+        {{ form_row(form.firstName) }}
+        {{ form_row(form.lastName) }}
+        {{ form_row(form.username) }}
+        {{ form_row(form.password.first) }}
+        {{ form_row(form.password.second) }}
+        {% if form.password.vars.errors|length > 0 %}<div class="form-error-list">{{ form_errors(form.password) }}</div>{% endif %}
+        <button type="submit" class="btn btn-primary">{{ 'action.createAccount'|trans }}</button>
+    {{ form_end(form) }}
+    {% endif %}
+</div>
+{% endblock %}

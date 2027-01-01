@@ -61,14 +61,6 @@ class MaintenanceCommandController extends AbstractController {
 		if (! SharedBook::owns ( $this->getUser (), $bike ))
 			throw $this->createAccessDeniedException("Bikes can only be shown to their owners.");
 
-		// A service is always done somewhere, if only at home.
-		if ($bike->getOwner ()->getWorkshops ()->isEmpty ()) {
-			$this->addFlash ( 'info', 'flash.workshop.addFirst' );
-			return $this->redirectToRoute ( 'workshop_new', [ 
-					'vehicle' => $bike->getId ()
-			] );
-		}
-
 		return $this->record ( $request, $bike, null, $doctrine, $checklist, $maintenances, $receiptStore );
 	}
 

@@ -73,6 +73,30 @@
     }
 }
 
+// Who was invited by email and has not answered yet.
+.invited__title {
+    margin: var(--space-l) 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.invited .leads {
+    flex-wrap: wrap;
+
+    // On a phone the buttons go below the address.
+    > :first-child {
+        flex: 1 1 14rem;
+    }
+}
+
+.invited__actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+}
+
 // Beside the name of the workshop that recorded a service itself.
 .service-log__seal .icon {
     vertical-align: -0.2em;

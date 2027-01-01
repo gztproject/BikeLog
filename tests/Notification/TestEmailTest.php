@@ -3,6 +3,7 @@
 namespace App\Tests\Notification;
 
 use App\Catalogue\LocalizedCatalogue;
+use App\Notification\MailAttempt;
 use App\Notification\MailFailure;
 use App\Notification\MailSetup;
 use App\Notification\NotificationMailer;
@@ -132,6 +133,6 @@ final class TestEmailTest extends CatalogueWebTestCase
             }
         };
 
-        return (new TestEmail($mailer, $setup, $logger))->sendTo($this->user('rider'));
+        return (new TestEmail($mailer, new MailAttempt($setup, $logger)))->sendTo($this->user('rider'));
     }
 }

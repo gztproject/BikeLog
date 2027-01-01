@@ -30,7 +30,7 @@
                         {% else %}
                         <b>{{ tasks }}</b>
                         {% endif %}
-                        <small>{{ service.dateString }}, {{ service.odometer|number_format }} km, {{ service.workshop.name }}{{ include('dashboard/maintenance/_recorded.html.twig', {service: service, short: true}, with_context = false) }}</small>
+                        <small>{{ service.dateString }}, {{ service.odometer|number_format }} km, {{ service.workshop ? service.workshop.name : 'label.workshop.home'|trans }}{{ include('dashboard/maintenance/_recorded.html.twig', {service: service, short: true}, with_context = false) }}</small>
                         {% if service.comment is not empty %}<small>{{ service.comment }}</small>{% endif %}
                     </div>
                     {% if ours %}<span>{{ service.totalCost|euros }}</span>{% endif %}

@@ -10,6 +10,12 @@ title:
   workshopCan: Delavnica lahko
   lookedAfter: Vozila strank
   invitation: Povabite stranko
+  inviteUser: Povabite po e-pošti
+  invited: Čakajo na odgovor
+  ownLink: Ali sami pošljite povezavo
+  youAreInvited: Povabljeni ste
+  invitationGone: To vabilo ne deluje več
+  newAccount: Ustvarite račun
   doneHere: Drugi servisi v tej delavnici
   sharing: Kdo vidi servisno knjigo
   latestEntries: Zadnji vnosi
@@ -92,6 +98,11 @@ label:
     entry: Vpis
     byWorkshop: vpisala delavnica
     changed: "vpisala delavnica, popravil lastnik"
+  invitation:
+    client: E-naslov stranke
+    user: E-naslov novega uporabnika
+    validUntil: "velja do %date%"
+    expired: poteklo
   sharedSince: "Deljeno od %date%"
   every: Na
   done: Opravljeno
@@ -219,6 +230,8 @@ label:
     name: Ime
     link: Povezava za stranke
     workshop: Delavnica
+    home: Doma
+    none: Doma (brez delavnice)
     owner: Lastnik
   days: dni
   description: Opis
@@ -328,6 +341,10 @@ label:
     asWritten: Ohrani, kot je zapisano
 
 action:
+  sendInvitation: Pošlji vabilo
+  sendAgain: Pošlji znova
+  withdraw: Prekliči vabilo
+  createAccount: Ustvari račun
   sendTestEmail: Pošlji preizkusno sporočilo
   saveSharing: Shrani deljenje
   leaveWorkshop: Odstrani delavnico
@@ -456,14 +473,23 @@ update:
     cache: Počisti predpomnilnik
 
 body:
+  invitation:
+    client: "Delavnica %workshop% (%owner%) vas vabi, da z njo delite servisno knjigo svojega vozila. Vozila izberete sami, deljenje pa lahko kadar koli ustavite."
+    user: "%sender% vas vabi v BikeLog, kjer vodite točenja, servise in stroške svojih vozil."
+    haveAccount: Že imate račun?
+    known: "Račun za naslov %email% že obstaja. Za nadaljevanje se prijavite."
+    switchedOff: "Račun za naslov %email% je izklopljen. Obrnite se na administratorja tega BikeLoga."
+    address: "Račun bo imel e-naslov %email%."
+    gone: Morda je prestaro, že uporabljeno ali preklicano. Za novo prosite tistega, ki vam ga je poslal. Če račun že imate, se samo prijavite.
   workshop:
-    intro: "Delavnica je kraj, kjer je bil servis opravljen: doma, pri mehaniku ali pri vulkanizerju. Če jo vodite sami, lahko stranke z vami delijo servisne knjige svojih vozil."
+    intro: "Delavnica je kraj, kamor peljete vozilo, na primer k mehaniku ali vulkanizerju. Za delo doma je ne potrebujete. Če delavnico vodite sami, lahko stranke z vami delijo servisne knjige svojih vozil."
     inUse: V tej delavnici so zabeleženi servisi, zato je ni mogoče izbrisati.
     confirmDelete: "Izbrišem delavnico %workshop%?"
     confirmLeave: "Odstranim delavnico %workshop% z vašega seznama? Vaših vozil ne bo več videla. Zabeleženi servisi ostanejo."
     confirmGiveBack: "Ne želite več skrbeti za vozilo %vehicle%? Njegove servisne knjige ne boste več videli. Kar ste vpisali, ostane v njej."
     noVehicles: Z vami še nihče ne deli vozila.
     noPlan: To vozilo nima servisnega plana.
+    invite: Stranka dobi sporočilo s povezavo. Tam se prijavi ali si ustvari račun, če ga še nima, in izbere, katera vozila deli z vami.
     invitation: Stranki pošljite povezavo. Ko jo odpre in se prijavi, sama izbere, katera vozila deli z vami.
     doneHere: Lastniki so te servise zabeležili pri vaši delavnici ali pa vozila ne delijo več. Preostanka njihovih knjig ne vidite.
   sharing:
@@ -545,6 +571,8 @@ body:
     changePassword: Spremenite geslo
   users:
     intro: Vsi, ki se lahko prijavijo v ta BikeLog.
+    invite: Novi uporabnik dobi sporočilo s povezavo ter si sam izbere uporabniško ime in geslo.
+    noMail: Ta strežnik še ni nastavljen za pošiljanje e-pošte, zato uporabnika za zdaj dodajte sami.
     deleted: Ti računi se ne morejo prijaviti. Kar so zabeležili, ostane.
   maintenance:
     chooseVehicle: Od vozila so odvisna opravila na izbiro in stanje števca.
@@ -581,16 +609,33 @@ body:
     tasks: "Teh imen ni na seznamu opravil. Izberite, katero opravilo pomenijo, ali pa jih ohranite, kot so zapisana."
     moreTasks: "Še %count% ime ostane, kot je zapisano.|Še %count% imeni ostaneta, kot sta zapisani.|Še %count% imena ostanejo, kot so zapisana.|Še %count% imen ostane, kot so zapisana."
     workshops: Ime iz datoteke ostane v komentarju.
-    oneWorkshop: "Servisi se zabeležijo pri delavnici %workshop%. Drugačno ime iz datoteke ostane v komentarju."
+    atHome: "Servisi se zabeležijo kot opravljeni doma, ker tu nimate nobene delavnice. Imena iz datoteke ostanejo v komentarjih."
     nothingNew: "V tej datoteki ni nič, kar bi bilo mogoče dodati."
     recorded: "Ti vnosi ostanejo, kakor so."
 
 flash:
+  invitation:
+    sent: "Vabilo za %address% je poslano. Velja 14 dni."
+    withdrawn: "Vabilo za %address% je preklicano. Povezava v njem ne deluje več."
+    tooMany: Na dan lahko pošljete 20 vabil. Poskusite znova jutri.
+    addressWrong: To ni veljaven e-naslov.
+    hasAccount: "Račun s tem naslovom že obstaja: %username%."
+    isDeleted: "Ta naslov ima izbrisani uporabnik %username%. Obnovite ga na spodnjem seznamu."
+    signedIn: Ste že prijavljeni. To vabilo je za nekoga, ki računa še nima.
+    ownWorkshop: To vabilo je iz vaše delavnice. Odpre naj ga stranka.
+    accountMade: Račun je ustvarjen. Za začetek dodajte prvo vozilo.
+    clientMade: Račun je ustvarjen. Dodajte vozilo in ga nato izberite na tej strani. Najdete jo v meniju pod svojim imenom.
+    failed:
+      login: "Vabilo ni bilo poslano: poštni strežnik je zavrnil uporabniško ime ali geslo, s katerim se prijavlja ta strežnik."
+      secure: "Vabilo ni bilo poslano: varne povezave s poštnim strežnikom ni bilo mogoče vzpostaviti."
+      unreachable: "Vabilo ni bilo poslano: poštni strežnik ni dosegljiv."
+      refused: "Vabilo ni bilo poslano: poštni strežnik ga je zavrnil. Preverite naslov."
+      address: "Vabilo ni bilo poslano: naslov pošiljatelja ali prejemnika ni veljaven."
+      other: "Vabilo ni bilo poslano: na tem strežniku je šlo nekaj narobe."
   workshop:
     saved: Delavnica je shranjena.
     deleted: Delavnica je izbrisana.
     inUse: V tej delavnici so zabeleženi servisi, zato je ni mogoče izbrisati.
-    addFirst: "Servis je vedno nekje opravljen. Najprej dodajte kraj, na primer domačo garažo."
     linkMade: Povezava je pripravljena. Morebitna prejšnja ne deluje več.
     linkStopped: Povezava ne deluje več. Vozila, ki so že deljena, ostanejo.
     linkOld: Ta povezava ne deluje več. Prosite delavnico za novo.
@@ -717,9 +762,11 @@ menu:
 help:
  receiptsShared: "Fotografije ali datoteke PDF do 8 MB, največ 10 naenkrat. Vidita jih lastnik vozila in delavnica, ki je vpisala servis."
  workshop:
-   name: "Na primer Domača garaža ali ime servisa, kamor vozite."
+   name: "Ime servisa, kamor vozite, ali vaše lastne delavnice."
+   elsewhere: "Servis ni bil opravljen doma?"
    link: Povezavo lahko uporabi vsak, ki jo dobi in ima tukaj račun. Z njo lahko samo deli svoja vozila z vami.
  user:
+  password: "Vsaj %least% znakov."
   picture: Slika PNG ali JPG do 4 MB. Zamenja se samo, če izberete novo.
   oldPassword: Trenutno geslo je potrebno za spremembo gesla ali uporabniškega imena.
  offline: Ni povezave, zato ni bilo nič poslano. Vaš vnos je še tukaj. Shranite ga znova, ko bo signal.
@@ -778,6 +825,13 @@ help:
   print: Za PDF v oknu za tiskanje izberite shranjevanje kot PDF.
 
 mail:
+  invitation:
+    subject: "%from% vas vabi v BikeLog"
+    client: "Delavnica %workshop% (%sender%) želi svoje servise vpisovati v servisno knjigo vašega vozila. Sami izberete, katera vozila vidi, in deljenje lahko kadar koli ustavite."
+    account: Če računa še nimate, ga tam ustvarite.
+    open: Odpri vabilo
+    until: "Povezava deluje enkrat, do %date%. Namenjena je samo vam, zato je ne posredujte."
+    why: "Na ta e-naslov vas je povabil uporabnik %sender%. Če vabila niste pričakovali, sporočilo prezrite: račun ne bo ustvarjen in nič ne bo deljeno."
   open: Odpri BikeLog
   footer:
     why: To sporočilo prejemate, ker ste ga vklopili v BikeLogu.
@@ -843,7 +897,6 @@ csv:
     tooLong: "Datoteka ima več kot %rows% vrstic. Razdelite jo na več datotek."
     unknown: "Med stolpci ni niti »%fuel%« niti »%task%«, zato ni jasno, ali so to točenja ali servisi. Najdeni stolpci: %found%"
     missing: "Manjkajo stolpci: %missing%"
-    noWorkshop: "Servis je vedno nekje opravljen, vi pa nimate nobene delavnice. V meniju pod svojim imenom jo najprej dodajte."
   entry:
     missing: "Manjka: %column%."
     unreadable: "%column%: vrednosti »%value%« ni mogoče uporabiti."

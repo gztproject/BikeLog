@@ -17,7 +17,7 @@
 <tr><td style="padding:8px 24px 24px 24px;">
 {% block content %}{% endblock %}
 <p style="margin:24px 0 0 0;">
-<a href="{{ url('dashboard_index') }}" style="display:inline-block;background:#1d1b22;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:9px;">{{ 'mail.open'|trans }}</a>
+<a href="{% block target %}{{ url('dashboard_index') }}{% endblock %}" style="display:inline-block;background:#1d1b22;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:9px;">{% block action %}{{ 'mail.open'|trans }}{% endblock %}</a>
 </p>
 </td></tr>
 <tr><td style="padding:16px 24px;border-top:1px solid #d8d6de;font-size:13px;color:#5a5663;">

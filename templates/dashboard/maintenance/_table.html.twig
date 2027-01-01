@@ -45,7 +45,7 @@
                     {%- if maintenance.comment is not empty %}<span class="service-log__comment">{{ maintenance.comment }}</span>{% endif -%}
                 </td>
                 <td class="service-log__amount service-log__odometer">{{ maintenance.odometer|number_format }} km</td>
-                <td class="service-log__workshop{{ maintenance.recordedBy ? ' service-log__workshop--recorded' }}">{{ maintenance.workshop.name }}{% if maintenance.recordedBy %} <span class="service-log__seal" title="{{ include('dashboard/maintenance/_recorded.html.twig', {service: maintenance}, with_context = false) }}">{{ include('common/_icon.html.twig', {name: 'seal', size: 18}, with_context = false) }}<span class="visually-hidden">{{ include('dashboard/maintenance/_recorded.html.twig', {service: maintenance}, with_context = false) }}</span></span>{% endif %}</td>
+                <td class="service-log__workshop{{ maintenance.recordedBy ? ' service-log__workshop--recorded' }}">{{ maintenance.workshop ? maintenance.workshop.name : 'label.workshop.home'|trans }}{% if maintenance.recordedBy %} <span class="service-log__seal" title="{{ include('dashboard/maintenance/_recorded.html.twig', {service: maintenance}, with_context = false) }}">{{ include('common/_icon.html.twig', {name: 'seal', size: 18}, with_context = false) }}<span class="visually-hidden">{{ include('dashboard/maintenance/_recorded.html.twig', {service: maintenance}, with_context = false) }}</span></span>{% endif %}</td>
                 <td class="service-log__amount service-log__time">{{ maintenance.spentTime|number_format(1) }} h</td>
                 <td class="service-log__amount service-log__cost">{{ maintenance.totalCost|euros }}</td>
             </tr>

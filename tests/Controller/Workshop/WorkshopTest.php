@@ -31,13 +31,12 @@ final class WorkshopTest extends CatalogueWebTestCase
         self::assertNull($this->entityManager()->getRepository(Workshop::class)->findOneBy([])->getInviteCode(), 'it is open to nobody yet');
     }
 
-    public function testTheFirstServiceLeadsToAWorkshopAndBack(): void
+    public function testAServiceDoneElsewhereLeadsToAWorkshopAndBack(): void
     {
         $bike = $this->addBike('rider', null);
         $rider = $this->browserInEnglish('rider');
         $form = '/dashboard/maintenance/new/'.$bike->getId();
-        $rider->request('GET', $form);
-        self::assertStringStartsWith('A service is always done somewhere.', $this->flashes($rider)[0]);
+        $rider->click($rider->request('GET', $form)->filter('form[name="maintenance"]')->selectLink('Add workshop')->link());
 
         $rider->submitForm('Save', ['workshop[name]' => 'Home garage']);
         self::assertResponseRedirects($form);
@@ -123,7 +122,7 @@ final class WorkshopTest extends CatalogueWebTestCase
         self::assertStringContainsString("so it can't be deleted", $page->filter('main')->text());
 
         // As if the page had been open since before the service was recorded.
-        $token = $rider->request('GET', $url)->filter('#invitation input[name="_token"]')->attr('value');
+        $token = $rider->request('GET', $url)->filter('#invitation form[action$="/invitation"] input[name="_token"]')->attr('value');
         $rider->request('POST', $url.'/delete', ['_token' => $token]);
         self::assertSame(["Services are recorded at this workshop, so it can't be deleted."], $this->flashes($rider));
         self::assertNotNull($this->reload(Workshop::class, $workshop));

@@ -120,6 +120,7 @@ a {
 }
 
 .alert {
+    overflow-wrap: anywhere;
     color: var(--theme-text);
     background: var(--theme-tint);
     border: var(--line) solid var(--theme-rule);

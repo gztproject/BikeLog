@@ -36,6 +36,9 @@ class MaintenanceType extends AbstractType {
 					'expanded' => false,
 					'multiple' => false,
 					'label' => 'label.workshop.workshop',
+					// Whoever does it at home has nothing to choose.
+					'required' => false,
+					'placeholder' => 'label.workshop.none',
 					'query_builder' => function (WorkshopRepository $repository) use ($options) {
 						$qb = $repository->createQueryBuilder ( 'w' );
 						$qb->leftJoin ( 'w.clients', 'wc' )->where ( $qb->expr ()->eq ( 'wc.id', '?1' ) )->setParameter ( '1', $options ["user"] );
@@ -43,7 +46,7 @@ class MaintenanceType extends AbstractType {
 						if ($options ['workshop'] instanceof Workshop) {
 							$qb->orWhere ( $qb->expr ()->eq ( 'w.id', '?2' ) )->setParameter ( '2', $options ['workshop']->getId (), 'uuid' );
 						}
-						return $qb;
+						return $qb->orderBy ( 'w.name' );
 					}
 			] );
 		}
