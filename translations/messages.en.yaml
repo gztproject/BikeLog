@@ -56,6 +56,18 @@ title:
   activeUsers: Users
   deletedUsers: Deleted users
   chooseVehicle: Which vehicle?
+  serviceBook: Service book
+  outAndIn: "Print, export and import"
+  records: "Inspections, registration and more"
+  receipts: Receipts
+  import: Import from CSV
+  importCheck: Check before importing
+  importColumns: What the file should look like
+  importTasks: Which tasks are these?
+  importWorkshops: Which workshops are these?
+  importNew: Will be added
+  importWrong: Will be left out
+  importRecorded: Recorded already
   
 
 label:
@@ -255,6 +267,31 @@ label:
   administrator: Administrator
   role: Role
   userDeleted: Deleted
+  receipts: Receipts
+  csvFile: CSV file
+  book:
+    shows: What the book shows
+    costs: Costs
+    comments: Comments
+    records: Inspections and registration
+    fuel: Refuellings
+    receipts: Receipts
+    recordedSince: Recorded since purchase
+    average: Average consumption
+    what: What
+    receiptsKept: "%count% receipt kept|%count% receipts kept"
+    pdfApart: "print this PDF separately:"
+  import:
+    new:
+      refuelings: "%count% new refuelling|%count% new refuellings"
+      services: "%count% new service|%count% new services"
+    recorded: "%count% recorded already|%count% recorded already"
+    wrong: "%count% with a mistake|%count% with a mistake"
+    row: "row %row%"
+    gap: the one before is missing
+    more: "Show %count% more"
+    all: "Show all (%count%)"
+    asNote: Keep as a comment
 
 action:
   close: Close
@@ -268,6 +305,7 @@ action:
   choosePeriod: Choose a period
   followAgain: Follow it again
   add:
+    receipts: Add receipts
     bike: Add vehicle
     refueling: Add refuelling
     maintenance: Add service
@@ -309,6 +347,17 @@ action:
   logService: Log the service
   setAgain: Set again
   restoreUser: Restore
+  serviceBook: Service book to print
+  print: Print or save as PDF
+  checkFile: Check the file
+  otherFile: Choose another file
+  saveReceipts: Save receipts
+  export:
+    refuelings: Export refuellings (CSV)
+    services: Export services (CSV)
+  import:
+    refuelings: "Add %count% refuelling|Add %count% refuellings"
+    services: "Add %count% service|Add %count% services"
 
 update:
   channel:
@@ -432,6 +481,7 @@ body:
   maintenance:
     chooseVehicle: The tasks on offer and the odometer depend on the vehicle.
     confirmDelete: Delete this service and its tasks? What is due is worked out again without it.
+    confirmDeleteReceipts: Delete this service with its tasks and receipts? The files of the receipts cannot be restored.
   refueling:
     confirmDelete: Delete this refuelling? The consumption of the one after it is worked out again.
   bike:
@@ -439,9 +489,33 @@ body:
     deleteWarning: "Deleting this vehicle also deletes everything recorded for it:"
     deleteRefuelings: "Refuellings: %number%"
     deleteMaintenances: "Services, with their tasks: %number%"
+    deleteReceipts: "Receipts: %number%"
+    deleteKeep: Want to keep the history? Print or export it first.
     deleteReminders: "Reminders, with what was recorded for them: %number%"
     deletePlan: The changes made to the service plan for this vehicle
     deleteFinal: This cannot be undone.
+  book:
+    about: "The whole history on paper or as a PDF, for example for a buyer."
+    printed: "Printed from BikeLog on %date%"
+  export:
+    refuelings: "%count% refuelling, for Excel or another program|%count% refuellings, for Excel or another program"
+    services: "%count% service, with a row for each task|%count% services, with a row for each task"
+  receipt:
+    confirmDelete: Delete this receipt? The file cannot be restored.
+  import:
+    about: Refuellings or services from a spreadsheet or another app.
+    intro: Choose a file with the refuellings or the services of this vehicle. You first see what would be added. Nothing is saved until you confirm.
+    columns: "The first row has the names of the columns, the same as in an export. The export of a vehicle without entries is an empty template."
+    needed: "Required columns: %columns%"
+    notes: "From Excel, save as CSV. A date can be 31. 12. 2026 or 2026-12-31. What is recorded already for the same day and odometer is skipped, so the same file can be imported more than once."
+    ignored: "These columns are not imported: %columns%"
+    wrong: You can import the rest now. Correct these rows in the file and import it once more.
+    tasks: "These names are not on the list of tasks. Choose the task each one stands for, or keep it as a comment. Its cost then counts as other costs."
+    moreTasks: "%count% more name is kept as a comment.|%count% more names are kept as comments."
+    workshops: The name in the file is kept in the comment.
+    oneWorkshop: "The services are recorded at the workshop %workshop%. Any other name in the file is kept in the comment."
+    nothingNew: There is nothing in this file to add.
+    recorded: These entries stay as they are.
 
 flash:
   servicePlan:
@@ -505,6 +579,15 @@ flash:
     updated: Refuelling updated.
     deleted: Refuelling deleted.
     vehicleFirst: Add a vehicle first; a refuelling belongs to one.
+  receipt:
+    saved: Receipts saved.
+    deleted: Receipt deleted.
+    choose: Choose at least one file.
+    notKept: "The receipts could not be saved. Try again. If it keeps failing, the administrator should check the folder data/receipts."
+  import:
+    refuelings: "%count% refuelling added.|%count% refuellings added."
+    services: "%count% service added.|%count% services added."
+    nothing: Nothing was added.
 
 status:
   ok: On schedule
@@ -595,6 +678,9 @@ help:
  emailReminders: "One email when something becomes due soon and one when it becomes overdue: the tasks of your service plans and your reminders."
  emailMonthlyOverview: "In the first days of a month: distance, fuel and costs of the month before, and what is coming up."
  emailYearlyOverview: "In January: the same for the whole year before."
+ receipts: "Photos or PDF files up to 8 MB, at most 10 at once. Only you can see them."
+ book:
+  print: "For a PDF, choose to save as PDF in the print window."
 
 mail:
   open: Open BikeLog
@@ -630,3 +716,48 @@ mail:
     subject: "BikeLog: test email"
     heading: Email from BikeLog works
     body: This is the address your reminders and overviews are sent to.
+csv:
+  yes: "yes"
+  no: "no"
+  name:
+    refuelings: refuellings
+    services: services
+  column:
+    date: Date
+    odometer: Odometer (km)
+    fuel: Fuel (l)
+    price: Price (EUR)
+    full: Filled to the top
+    follows: Previous refuelling recorded
+    consumption: Consumption (l/100 km)
+    comment: Comment
+    latitude: Latitude
+    longitude: Longitude
+    service: Service
+    task: Task
+    cost: Cost (EUR)
+    otherCosts: Other costs (EUR)
+    workshop: Workshop
+    time: Time spent (h)
+  file:
+    empty: The file is empty.
+    onlyHeadings: The file has only the names of the columns and no entries.
+    notText: This is not a CSV file.
+    workbook: This is an Excel workbook. Save it as CSV in Excel and choose the new file.
+    tooLong: "The file has more than %rows% rows. Split it into several files."
+    unknown: "There is no column \"%fuel%\" or \"%task%\", so it is not clear whether these are refuellings or services. Columns found: %found%"
+    missing: "Missing columns: %missing%"
+    noWorkshop: "A service always belongs to a workshop, and you have none. Ask the administrator to add you to one first."
+  entry:
+    missing: "Missing: %column%."
+    unreadable: "%column%: \"%value%\" cannot be used."
+    ambiguous: "%column%: it is not clear whether \"%value%\" means thousands or decimals. Write it with two decimals."
+    date: "The date \"%value%\" cannot be read. Write it as 31. 12. 2026."
+    future: "The date %value% is in the future."
+    twice: "The same as row %row%."
+    order: "Does not fit with row %row%: %odometer% km on %date%"
+    differs: "%column%: the rows of one service differ (%values%)."
+    nothingDone: "No task, cost or comment."
+    commentTooLong: "The comment is longer than %most% characters."
+    atWorkshop: "Workshop: %name%"
+    recordedWithout: "The recorded service does not have: %tasks%"

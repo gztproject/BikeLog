@@ -71,6 +71,21 @@ php bin/console app:notifications:send --env=prod --dry-run
 
 What was sent is recorded, so running the command more than once a day sends nothing twice, and a message that could not be sent is tried again on the next run. What is due by distance is only as fresh as the last odometer entry.
 
+## Service book, CSV files and receipts
+
+**Service book** (on a vehicle's Services and Details pages) is its whole history on one page, to print or to save as a PDF, for example for a buyer. Costs, refuellings and receipts are left out until they are ticked. What the vehicle was bought for, the notes on reminders and the name of the owner are never in it.
+
+**CSV files** are on a vehicle's Details page. Refuellings and services are exported to a file each: UTF-8, semicolons, decimal commas and days as `31. 12. 2026`, which Excel in Slovenian opens as it is. Reminders are not exported. The same files can be imported:
+
+- The columns are recognised by their names, in Slovenian or English and in any order. Commas or tabs, decimal points, `2026-12-31` and the Windows encoding are read too. A day like `1/2/2026` is not, because it can mean two things.
+- The import first shows what would be added and what is wrong with the other rows. Nothing is saved until that is confirmed, and then it is all or nothing.
+- What is recorded already for the same day and odometer reading is left as it is, so a file can be corrected and imported again.
+- Tasks and workshops are matched by name. For a task that is not on the list, choose which one it is, or keep its name as a comment.
+
+**Receipts** (photos or PDF files) are kept with a service. The files are in `data/receipts`, which the web server does not serve and only the owner of the vehicle can open. The web user has to be able to write to the project folder or to `data/`. Large photos are made smaller in the browser before they are sent; for larger PDF files raise `upload_max_filesize` (2 MB unless it is set) and `post_max_size` in `php.ini`. The app takes up to 8 MB a file.
+
+A full backup is the database together with `data/` and `public/uploads/`. The dump that an update makes is the database only.
+
 ## On a phone
 
 BikeLog can be installed from the browser as an app. Each user finds the steps for Android and iPhone under their name, **On your phone**. It needs HTTPS, as every browser only installs pages from a secure address.

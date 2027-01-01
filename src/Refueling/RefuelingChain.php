@@ -59,6 +59,35 @@ final class RefuelingChain
     }
 
     /**
+     * Records refuellings from a file, for whichever days, and saves them.
+     *
+     * @param CreateRefuelingCommand[] $commands
+     */
+    public function addAll(Bike $bike, array $commands, User $user): void
+    {
+        $startsNewChain = $this->startsNewChain($bike);
+        $added = new \SplObjectStorage();
+        foreach ($commands as $command) {
+            $refueling = $bike->importRefueling($command, $user);
+            $added->attach($refueling);
+            if (! $command->isNotBreakingContinuum) {
+                $startsNewChain->attach($refueling);
+            }
+        }
+
+        // As in add(): one that was there already follows on from what was missing before it.
+        $before = null;
+        foreach ($bike->getRefuelingsInOrder() as $refueling) {
+            if ($before !== null && $added->contains($before) && ! $added->contains($refueling)) {
+                $startsNewChain->detach($refueling);
+            }
+            $before = $refueling;
+        }
+
+        $this->relink($bike, $startsNewChain, $user);
+    }
+
+    /**
      * Corrects a refuelling and saves it.
      */
     public function correct(Refueling $refueling, UpdateRefuelingCommand $command, User $user): void
@@ -109,7 +138,7 @@ final class RefuelingChain
      *
      * @return \SplObjectStorage<Refueling, true>
      */
-    private function startsNewChain(Bike $bike): \SplObjectStorage
+    public function startsNewChain(Bike $bike): \SplObjectStorage
     {
         $starts = new \SplObjectStorage();
         foreach ($bike->getRefuelingsInOrder() as $position => $refueling) {

@@ -9,6 +9,7 @@
 </div>
 {{ include('dashboard/maintenance/_table.html.twig', {bike: bike, maintenances: maintenances, years: years}, with_context = false) }}
 {{ knp_pagination_render(maintenances) }}
+<p class="list-foot"><a href="{{ path('bike_book', {id: bike.id}) }}">{{ 'action.serviceBook'|trans }}</a></p>
 
 {% set parts = bike.componentStatistics %}
 {% if parts is not empty %}

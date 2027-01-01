@@ -11,11 +11,13 @@
             <ul class="vehicle-delete__counts">
                 <li>{{ 'body.bike.deleteRefuelings'|trans({'%number%': counts.refuelings}) }}</li>
                 <li>{{ 'body.bike.deleteMaintenances'|trans({'%number%': counts.maintenances}) }}</li>
+                {% if counts.receipts > 0 %}<li>{{ 'body.bike.deleteReceipts'|trans({'%number%': counts.receipts}) }}</li>{% endif %}
                 <li>{{ 'body.bike.deleteReminders'|trans({'%number%': counts.reminders}) }}</li>
                 <li>{{ 'body.bike.deletePlan'|trans }}</li>
             </ul>
             <p>{{ 'body.bike.deleteFinal'|trans }}</p>
         </div>
+        <p class="list-foot"><a href="{{ path('bike_details', {id: bike.id}) }}#out-and-in">{{ 'body.bike.deleteKeep'|trans }}</a></p>
         <form method="post" action="{{ path('bike_delete', {id: bike.id}) }}" class="page-actions">
             <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
             <button type="submit" class="btn btn-danger">{{ 'action.delete.bikeConfirm'|trans }}</button>

@@ -16,6 +16,7 @@ class CreateMaintenanceCommand
 	public $odometer;
 	public $spentTime;
 	public $unspecifiedCosts;
+	public $comment;
 	/**
 	 * Need this for getting them from the form to controller...
 	 * @var Array[CreateMaintenanceTaskCommand]
@@ -57,6 +58,10 @@ class CreateMaintenanceCommand
 		$metadata->addPropertyConstraint('unspecifiedCosts', new Assert\GreaterThanOrEqual([
 			'value' => 0,
 			'message' => 'maintenance.unspecified_costs_non_negative',
+		]));
+		$metadata->addPropertyConstraint('comment', new Assert\Length([
+			'max' => 2048,
+			'maxMessage' => 'maintenance.comment_too_long',
 		]));
 		$metadata->addPropertyConstraint('maintenanceTaskCommands', new Assert\Valid());
 	}

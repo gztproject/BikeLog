@@ -1,0 +1,41 @@
+{#
+    Entries of a file, the ones in rest folded away. Expects entries and rest, lists of App\Csv\ImportedEntry.
+#}
+{% macro lines(entries) %}
+<ul class="ledger import-entries">
+    {% for entry in entries %}
+    {% set told = entry.command %}
+    <li class="import-entry">
+        <div>
+            <b>{{ entry.day is null ? '–' : entry.day|date }}</b>{% if entry.odometer is not null %}, {{ entry.odometer|number_format }} km{% endif %}
+            <small>
+                {%- if told.fuelQuantity is defined -%}
+                    {{ told.fuelQuantity is null ? '–' : told.fuelQuantity|number_format(2) ~ ' l' }}
+                    {%- if not told.isTankFull %}, {{ 'label.partlyFilled'|trans }}{% endif %}
+                    {%- if not told.isNotBreakingContinuum %}, {{ 'label.import.gap'|trans }}{% endif %}
+                {%- else -%}
+                    {{ told.maintenanceTaskCommands|map(done => done.task|localized)|join(', ') }}
+                {%- endif -%}
+            </small>
+            {% if told.comment is not empty %}<small class="import-entry__comment">{{ told.comment }}</small>{% endif %}
+            {% for remark in entry.remarks %}<strong class="import-entry__remark">{{ remark }}</strong>{% endfor %}
+        </div>
+        <div class="import-entry__end">
+            {% if told.fuelQuantity is defined %}
+            {% if told.price is not null %}<b>{{ told.price|euros }}</b>{% endif %}
+            {% else %}
+            <b>{{ (told.unspecifiedCosts + told.maintenanceTaskCommands|reduce((sum, done) => sum + done.cost, 0))|euros }}</b>
+            {% endif %}
+            <small>{{ 'label.import.row'|trans({'%row%': entry.row}) }}</small>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% endmacro %}
+{% if entries is not empty %}{{ _self.lines(entries) }}{% endif %}
+{% if rest is not empty %}
+<details class="import-more">
+    <summary>{{ (entries is empty ? 'label.import.all' : 'label.import.more')|trans({'%count%': rest|length}) }}</summary>
+    {{ _self.lines(rest) }}
+</details>
+{% endif %}

@@ -33,4 +33,23 @@
         </dl>
     </div>
 </div>
+
+<div class="list-head" id="out-and-in">
+    <h2>{{ 'title.outAndIn'|trans }}</h2>
+</div>
+<ul class="ledger">
+    {% for place in [
+        {to: path('bike_book', {id: bike.id}), text: 'title.serviceBook', about: 'body.book.about'|trans},
+        {to: path('bike_export', {id: bike.id, kind: 'refuelings'}), text: 'action.export.refuelings', about: 'body.export.refuelings'|trans({'%count%': bike.numberOfRefuelings})},
+        {to: path('bike_export', {id: bike.id, kind: 'services'}), text: 'action.export.services', about: 'body.export.services'|trans({'%count%': bike.numberOfMaintenances})},
+        {to: path('bike_import', {id: bike.id}), text: 'title.import', about: 'body.import.about'|trans},
+    ] %}
+    <li class="leads">
+        <div>
+            <a class="leads__open" href="{{ place.to }}">{{ place.text|trans }}</a>
+            <small>{{ place.about }}</small>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
 {% endblock %}

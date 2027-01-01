@@ -364,6 +364,31 @@ class Bike extends AggregateBase
     }
 
     /**
+     * Records a refuelling from a file. The caller has checked it against
+     * the days around it, and puts it in its place among the others and
+     * notes the latest one (RefuelingChain).
+     */
+    public function importRefueling(CreateRefuelingCommand $c, User $user): Refueling
+    {
+        $refueling = new Refueling($c, $this, null, $user);
+        $this->refuelings->add($refueling);
+        return $refueling;
+    }
+
+    /**
+     * Records a service from a file. The caller has checked it against the
+     * days around it. Within its day it can come before a refuelling with a
+     * higher reading, which createMaintenance() would refuse. After the last
+     * one the caller calls maintenancesChanged().
+     */
+    public function importMaintenance(CreateMaintenanceCommand $c, User $user): Maintenance
+    {
+        $maintenance = new Maintenance($c, $this, $user);
+        $this->maintenances->add($maintenance);
+        return $maintenance;
+    }
+
+    /**
      * Takes a refuelling off this vehicle. The caller puts the chain of the
      * remaining ones back in order (RefuelingChain) and removes the row.
      *

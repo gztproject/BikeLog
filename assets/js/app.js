@@ -6,9 +6,11 @@ import './common/installed';
 
 const { setUpDayField } = require('./common/dayField');
 const { setUpOfflineMessage } = require('./common/offline');
+const { setUpPhotos } = require('./common/photos');
 const { setUpRememberMe } = require('./common/rememberMe');
 
 document.querySelectorAll('.day-field__picker').forEach(setUpDayField);
+document.querySelectorAll('input[type="file"][data-photos]').forEach(setUpPhotos);
 document.querySelectorAll('.js-remember-me').forEach(setUpRememberMe);
 document.querySelectorAll('.js-offline').forEach(setUpOfflineMessage);
 
@@ -44,10 +46,14 @@ document.querySelectorAll('.vehicle-tabs, .cover__tabs').forEach((tabs) => {
     }
 });
 
-// A form that removes something asks first: <form data-confirm="Really?">.
+// What can be printed has a button for it, and what it shows follows its ticks: <form data-at-once>.
+document.querySelectorAll('[data-print]').forEach((button) => button.addEventListener('click', () => window.print()));
+document.querySelectorAll('form[data-at-once]').forEach((form) => form.addEventListener('change', () => form.submit()));
+
+// A form that removes something asks first: <form data-confirm="Really?">. Without a signal it stays where it is, unasked.
 document.addEventListener('submit', function (event) {
     const form = event.target;
-    if (form instanceof HTMLFormElement && form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+    if (!event.defaultPrevented && form instanceof HTMLFormElement && form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
         event.preventDefault();
     }
 });

@@ -11,6 +11,7 @@ refueling:
   price_required: Vnesite skupno ceno.
   price_non_negative: Cena ne sme biti negativna.
 maintenance:
+  comment_too_long: Komentar je predolg.
   date_required: Izberite datum servisa.
   bike_required: Izberite vozilo za ta vnos.
   odometer_required: Vnesite stanje števca.
@@ -49,5 +50,13 @@ entry:
   odometer_below: Stanje števca mora biti vsaj %minimum% km, kolikor je bilo zabeleženo %date%.
   odometer_below_purchase: Stanje števca mora biti vsaj %minimum% km, kolikor je bilo ob nakupu.
   odometer_above: Stanje števca je lahko največ %maximum% km, kolikor je bilo zabeleženo %date%.
+
+receipt:
+  too_many: Naenkrat lahko dodate največ 10 datotek.
+  wrong_type: "Izberite fotografijo (JPEG, PNG, WebP) ali datoteko PDF."
+
+import:
+  file_required: Izberite datoteko CSV.
+
 # The session ended while a form was open, which happens on a phone that stays signed in.
 "The CSRF token is invalid. Please try to resubmit the form.": Stran je bila predolgo odprta. Vaš vnos je še tukaj. Shranite ga znova.

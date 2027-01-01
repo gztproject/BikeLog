@@ -1,0 +1,35 @@
+{# Takes entries over from a CSV file, step one: the file. Expects bike and form. #}
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'bike_import' %}
+
+{% block main %}
+<div class="entry narrow" data-vehicle="{{ bike.colour }}">
+    {{ include('form/_head.html.twig', {title: 'title.import'|trans, vehicle: bike.name, back_url: path('bike_details', {id: bike.id})}, with_context = false) }}
+    <p>{{ 'body.import.intro'|trans }}</p>
+
+    {{ form_start(form) }}
+        {{ include('form/_invalid.html.twig', {form: form}, with_context = false) }}
+        {{ form_row(form.file) }}
+        <div class="page-actions">
+            <button type="submit" class="btn btn-vehicle">{{ 'action.checkFile'|trans }}</button>
+        </div>
+    {{ form_end(form) }}
+
+    <div class="list-head">
+        <h2>{{ 'title.importColumns'|trans }}</h2>
+    </div>
+    <p>{{ 'body.import.columns'|trans }}</p>
+    <ul class="ledger">
+        {% for kind, needed in {refuelings: ['date', 'odometer', 'fuel', 'price'], services: ['date', 'odometer', 'task']} %}
+        <li class="leads">
+            <div>
+                <a class="leads__open" href="{{ path('bike_export', {id: bike.id, kind: kind}) }}">{{ ('action.export.' ~ kind)|trans }}</a>
+                <small>{{ 'body.import.needed'|trans({'%columns%': needed|map(column => ('csv.column.' ~ column)|trans)|join(', ')}) }}</small>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    <p class="fine-print">{{ 'body.import.notes'|trans }}</p>
+</div>
+{% endblock %}

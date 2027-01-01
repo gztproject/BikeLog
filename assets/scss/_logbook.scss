@@ -1,0 +1,388 @@
+// The service book of a vehicle on the screen and on paper, the receipts of a service, and taking entries over from a file.
+
+.logbook-tools__parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    border: 0;
+
+    legend {
+        margin: 0;
+        font-size: var(--text-base);
+        font-weight: 700;
+    }
+}
+
+.logbook-tools__part {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin: 0;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.logbook {
+    margin-top: var(--space-l);
+
+    section {
+        margin-top: var(--space-l);
+    }
+
+    h3 {
+        margin: 0 0 0.5rem;
+        font-size: var(--text-large);
+        break-after: avoid;
+    }
+}
+
+.logbook__cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 11rem);
+    align-items: end;
+    overflow: hidden;
+    color: var(--theme-on-vehicle);
+    background: var(--vehicle);
+    border: 1px solid var(--vehicle-edge);
+    border-radius: var(--radius);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.logbook__words {
+    min-width: 0;
+    padding: var(--space);
+    overflow-wrap: anywhere;
+
+    p {
+        margin: 0;
+    }
+}
+
+.logbook__kind {
+    font-weight: 600;
+}
+
+.logbook__name {
+    margin: 0;
+    font-size: var(--text-title);
+}
+
+.logbook__picture {
+    align-self: stretch;
+    display: flex;
+    align-items: flex-end;
+    max-height: 9rem;
+
+    .art {
+        padding: 0.75rem 0.75rem 0.5rem 0;
+    }
+}
+
+.logbook__facts {
+    border-top: 0;
+
+    > div {
+        break-inside: avoid;
+    }
+}
+
+.logbook__table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+
+    th,
+    td {
+        padding: 0.5rem 1.5rem 0.5rem 0;
+        text-align: left;
+        vertical-align: baseline;
+        border-bottom: 1px solid var(--theme-rule);
+    }
+
+    th:last-child,
+    td:last-child {
+        padding-right: 0;
+    }
+
+    thead th {
+        font-size: var(--text-small);
+        font-weight: 600;
+        color: var(--theme-soft);
+        border-bottom: var(--line) solid var(--theme-strong);
+    }
+
+    tbody th {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    tr {
+        break-inside: avoid;
+    }
+
+    .logbook__amount {
+        text-align: right;
+        white-space: nowrap;
+    }
+}
+
+.logbook__line {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+small.logbook__line {
+    font-size: var(--text-small);
+    color: var(--theme-soft);
+}
+
+.logbook__total th,
+.logbook__total td {
+    font-weight: 700;
+    border-bottom: 0;
+}
+
+.logbook__receipt {
+    margin: var(--space) 0 var(--space-l);
+    break-inside: avoid;
+
+    figcaption {
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+    }
+
+    img {
+        display: block;
+        max-width: 100%;
+        max-height: 60rem;
+        border: 1px solid var(--theme-rule);
+    }
+
+    a {
+        text-decoration: underline;
+    }
+}
+
+// On a phone a service takes two or three lines instead of a row.
+@media screen and (max-width: 47.99rem) {
+    .logbook__table {
+        &,
+        tbody,
+        tr,
+        th,
+        td {
+            display: block;
+        }
+
+        thead {
+            display: none;
+        }
+
+        tr {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.1rem 0.75rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--theme-rule);
+        }
+
+        th,
+        td {
+            padding: 0;
+            border: 0;
+        }
+
+        // What was done gets a line of its own.
+        td:nth-child(3):not(.logbook__amount) {
+            flex: 1 0 100%;
+        }
+    }
+
+    .logbook__total {
+        justify-content: space-between;
+    }
+}
+
+@media (min-width: 48rem) {
+    .logbook__facts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 2.5rem;
+    }
+}
+
+@page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+
+    @bottom-right {
+        content: counter(page) ' / ' counter(pages);
+        font: 9pt Barlow, sans-serif;
+    }
+}
+
+@media print {
+    html {
+        font-size: 11pt;
+    }
+
+    .logbook-tools,
+    .page-footer,
+    .messages,
+    #bike_book .app-bar,
+    #bike_book .entry__head {
+        display: none;
+    }
+
+    body.has-nav,
+    #main_container {
+        margin: 0;
+        padding: 0;
+    }
+
+    .logbook {
+        margin-top: 0;
+        font-size: 10pt;
+    }
+
+    .logbook__facts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 2.5rem;
+    }
+
+    // With its caption it has to fit on one page.
+    .logbook__receipt img {
+        max-height: 235mm;
+    }
+}
+
+#receipts .btn-outline-secondary {
+    margin-top: 0.75rem;
+}
+
+.receipts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--space);
+    margin: 0 0 var(--space);
+    padding: 0;
+    list-style: none;
+}
+
+.receipts__one {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+
+    .btn {
+        width: 100%;
+    }
+}
+
+.receipts__open {
+    flex: 1;
+    color: inherit;
+
+    &:hover {
+        color: inherit;
+    }
+
+    img,
+    .receipts__pdf {
+        display: block;
+        width: 100%;
+        height: 9rem;
+        object-fit: cover;
+        background: var(--theme-tint);
+        border: 1px solid var(--theme-rule);
+        border-radius: var(--radius-small);
+    }
+}
+
+.receipts__pdf {
+    font-size: var(--text-large);
+    font-weight: 700;
+    line-height: 9rem;
+    text-align: center;
+    color: var(--theme-soft);
+}
+
+.receipts__name {
+    display: block;
+    overflow: hidden;
+    margin-top: 0.25rem;
+    font-size: var(--text-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.import-sums {
+    margin: 0 0 var(--space);
+    padding: 0;
+    font-size: var(--text-large);
+    font-weight: 600;
+    list-style: none;
+}
+
+.import-sums__wrong,
+.import-entry__remark {
+    color: var(--theme-danger);
+}
+
+.import-entries {
+    font-variant-numeric: tabular-nums;
+}
+
+.import-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    overflow-wrap: anywhere;
+
+    small,
+    strong {
+        display: block;
+        font-size: var(--text-small);
+    }
+
+    small {
+        color: var(--theme-soft);
+    }
+
+    strong {
+        font-weight: 600;
+    }
+}
+
+.import-entry__end {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.import-more summary {
+    padding: 0.7rem 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.import-choices {
+    margin: var(--space-l) 0 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+        margin: 0 0 0.25rem;
+        font-size: var(--text-large);
+        font-weight: 700;
+    }
+
+    .field {
+        margin-bottom: 0.75rem;
+    }
+}

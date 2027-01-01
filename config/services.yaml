@@ -10,6 +10,8 @@ parameters:
     bike_pictures_directory: '%kernel.project_dir%/public/uploads/bikes'
     user_pictures_directory: '%kernel.project_dir%/public/uploads/users'
     model_pictures_directory: '%kernel.project_dir%/public/uploads/models'
+    # Receipts have names and amounts on them, so they are kept where the web server does not serve them.
+    receipts_directory: '%kernel.project_dir%/data/receipts'
     # Who the emails come from, unless MAILER_FROM says otherwise.
     env(MAILER_FROM): 'BikeLog <bikelog@localhost>'
 
@@ -36,6 +38,10 @@ services:
         arguments:
             $picturesDirectory: '%bike_pictures_directory%'
 
+    App\Receipt\ReceiptStore:
+        arguments:
+            $directory: '%receipts_directory%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
@@ -50,6 +56,10 @@ services:
         class: Doctrine\Common\Annotations\AnnotationReader
 
 when@test:
+    parameters:
+        # Tests never touch the receipts of an install.
+        receipts_directory: '%kernel.cache_dir%/receipts'
+
     services:
         # Tests send through the transport that delivers nothing and look at
         # what was handed to it, so here email counts as set up.

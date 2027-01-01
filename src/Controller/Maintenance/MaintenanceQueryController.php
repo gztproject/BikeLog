@@ -6,7 +6,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\Maintenance\Maintenance;
+use App\Controller\Receipt\ReceiptController;
 use App\Entity\User\User;
+use App\Form\Receipt\AddReceiptsType;
 use App\Repository\Bike\BikeRepository;
 use App\Repository\Maintenance\MaintenanceRepository;
 use Knp\Component\Pager\PaginatorInterface;
@@ -52,6 +54,10 @@ class MaintenanceQueryController extends AbstractController
         return $this->render('dashboard/maintenance/show.html.twig', [
             'maintenance' => $maintenance,
             'token' => MaintenanceCommandController::TOKEN,
+            'receiptToken' => ReceiptController::TOKEN,
+            'receiptForm' => $this->createForm(AddReceiptsType::class, null, [
+                'action' => $this->generateUrl('receipt_add', ['id' => $maintenance->getId()]),
+            ])->createView(),
         ]);
     }
 }

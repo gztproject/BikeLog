@@ -1,0 +1,172 @@
+{#
+    The service book of a vehicle: its history from the first service on, to print or to save as a PDF, for example for
+    a buyer. What stands above the book is not printed (assets/scss/_logbook.scss).
+    Expects bike, parts (what to show, BikeDataController::PARTS), services, records, refuelings and today.
+#}
+{% extends 'dashboard/layout.html.twig' %}
+
+{# A browser proposes this as the name of the PDF. #}
+{% block title %}{{ bike.name }}, {{ 'title.serviceBook'|trans }}{% endblock %}
+
+{% block body_id 'bike_book' %}
+
+{% block main %}
+<div class="entry" data-vehicle="{{ bike.colour }}">
+    {{ include('form/_head.html.twig', {title: 'title.serviceBook'|trans, vehicle: bike.name, back_url: path('bike_services', {id: bike.id})}, with_context = false) }}
+    <div class="logbook-tools">
+        <form method="get" class="logbook-tools__form" data-at-once>
+            <input type="hidden" name="chosen" value="1">
+            <fieldset class="logbook-tools__parts">
+                <legend>{{ 'label.book.shows'|trans }}</legend>
+                {% for part, shown in parts %}
+                <label class="logbook-tools__part">
+                    <input type="checkbox" class="tick" name="{{ part }}" value="1"{% if shown %} checked{% endif %}>
+                    {{ ('label.book.' ~ part)|trans }}
+                </label>
+                {% endfor %}
+            </fieldset>
+            <noscript><button type="submit" class="btn btn-outline-secondary">{{ 'action.showPeriod'|trans }}</button></noscript>
+            <button type="button" class="btn btn-vehicle" data-print>{{ 'action.print'|trans }}</button>
+        </form>
+        <p class="fine-print">{{ 'help.book.print'|trans }}</p>
+    </div>
+
+    <article class="logbook">
+        <header class="logbook__cover">
+            <div class="logbook__words">
+                <p class="logbook__kind">{{ 'title.serviceBook'|trans }}</p>
+                <h2 class="logbook__name">{{ bike.name }}</h2>
+                {% if bike.model %}<p class="logbook__model">{{ bike.model.manufacturer.name }} {{ bike.model.name }} {{ bike.model.alterName }}</p>{% endif %}
+            </div>
+            <div class="logbook__picture">{{ include('dashboard/bike/_picture.html.twig', {bike: bike}, with_context = false) }}</div>
+        </header>
+
+        {% set fuel = bike.refuelingStatistics %}
+        <dl class="facts logbook__facts">
+            <div><dt>{{ 'label.vehicleKind'|trans }}</dt><dd>{{ ('label.kind.' ~ bike.kind)|trans }}</dd></div>
+            <div><dt>{{ 'label.year'|trans }}</dt><dd>{{ bike.year }}</dd></div>
+            {% if bike.vin is not empty %}
+            <div><dt>{{ 'label.vin'|trans }}</dt><dd class="facts__code">{{ bike.vin }}</dd></div>
+            {% endif %}
+            <div><dt>{{ 'label.odometer'|trans }}</dt><dd>{{ bike.odometer|number_format }} km</dd></div>
+            <div><dt>{{ 'label.book.recordedSince'|trans }}</dt><dd>{{ bike.purchaseDate|date }}, {{ bike.purchaseOdometer|number_format }} km</dd></div>
+            <div><dt>{{ 'title.maintenance'|trans }}</dt><dd>{{ services|length }}</dd></div>
+            {% if fuel.qualifiedRefuelings > 1 %}
+            <div><dt>{{ 'label.book.average'|trans }}</dt><dd>{{ fuel.averageConsumption|number_format(2) }} l/100 km</dd></div>
+            {% endif %}
+        </dl>
+        <p class="fine-print">{{ 'body.book.printed'|trans({'%date%': today|date}) }}</p>
+
+        <section>
+            <h3>{{ 'title.maintenance'|trans }}</h3>
+            {% if services is empty %}
+            <p class="empty-note">{{ 'label.noneFound.maintenances'|trans }}</p>
+            {% else %}
+            <table class="logbook__table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'label.date'|trans }}</th>
+                        <th scope="col" class="logbook__amount">{{ 'label.odometer'|trans }}</th>
+                        <th scope="col">{{ 'label.task'|trans }}</th>
+                        <th scope="col">{{ 'title.workshop'|trans }}</th>
+                        {% if parts.costs %}<th scope="col" class="logbook__amount">{{ 'label.cost'|trans }}</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set paid = 0 %}
+                    {% for service in services %}
+                    {% set paid = paid + service.totalCost %}
+                    <tr>
+                        <th scope="row">{{ service.dateString }}</th>
+                        <td class="logbook__amount">{{ service.odometer|number_format }} km</td>
+                        <td>
+                            {%- for done in service.tasksInOrder %}<span class="logbook__line">{{ done.task|localized }}</span>{% endfor -%}
+                            {%- if parts.comments and service.comment is not empty %}<small class="logbook__line">{{ service.comment }}</small>{% endif -%}
+                            {%- if service.receipts is not empty %}<small class="logbook__line">{{ 'label.book.receiptsKept'|trans({'%count%': service.receipts|length}) }}</small>{% endif -%}
+                        </td>
+                        <td>{{ service.workshop.name }}</td>
+                        {% if parts.costs %}<td class="logbook__amount">{{ service.totalCost|euros }}</td>{% endif %}
+                    </tr>
+                    {% endfor %}
+                    {% if parts.costs %}
+                    <tr class="logbook__total">
+                        <th scope="row" colspan="4">{{ 'label.total'|trans }}</th>
+                        <td class="logbook__amount">{{ paid|euros }}</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+            {% endif %}
+        </section>
+
+        {% if records is not empty %}
+        <section>
+            <h3>{{ 'title.records'|trans }}</h3>
+            <table class="logbook__table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'label.date'|trans }}</th>
+                        <th scope="col" class="logbook__amount">{{ 'label.odometer'|trans }}</th>
+                        <th scope="col">{{ 'label.book.what'|trans }}</th>
+                        {% if parts.costs %}<th scope="col" class="logbook__amount">{{ 'label.cost'|trans }}</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <th scope="row">{{ record.date|date }}</th>
+                        <td class="logbook__amount">{{ record.odometer is null ? '–' : record.odometer|number_format ~ ' km' }}</td>
+                        <td>{{ record.reminder.title }}</td>
+                        {% if parts.costs %}<td class="logbook__amount">{{ record.cost > 0 ? record.cost|euros : '–' }}</td>{% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+
+        {% if refuelings is not empty %}
+        <section>
+            <h3>{{ 'title.refueling'|trans }}</h3>
+            <table class="logbook__table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'label.date'|trans }}</th>
+                        <th scope="col" class="logbook__amount">{{ 'label.odometer'|trans }}</th>
+                        <th scope="col" class="logbook__amount">{{ 'label.fuel'|trans }}</th>
+                        <th scope="col" class="logbook__amount">l/100 km</th>
+                        {% if parts.costs %}<th scope="col" class="logbook__amount">{{ 'label.price'|trans }}</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for refueling in refuelings %}
+                    <tr>
+                        <th scope="row">{{ refueling.dateString }}</th>
+                        <td class="logbook__amount">{{ refueling.odometer|number_format }} km</td>
+                        <td class="logbook__amount">{{ refueling.fuelQuantity|number_format(2) }} l</td>
+                        <td class="logbook__amount">{{ refueling.consumption is null ? '–' : refueling.consumption|number_format(2) }}</td>
+                        {% if parts.costs %}<td class="logbook__amount">{{ refueling.price|euros }}</td>{% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+
+        {% if parts.receipts %}
+        {% for service in services %}
+        {% for receipt in service.receipts %}
+        {% if loop.first and not (shownReceipts|default(false)) %}
+        {% set shownReceipts = true %}
+        <h3>{{ 'title.receipts'|trans }}</h3>
+        {% endif %}
+        <figure class="logbook__receipt">
+            <figcaption>{{ service.dateString }}, {{ service.odometer|number_format }} km{% if not receipt.isPicture %}: {{ 'label.book.pdfApart'|trans }} <a href="{{ path('receipt_show', {id: receipt.id}) }}" target="_blank">{{ receipt.name }}</a>{% endif %}</figcaption>
+            {% if receipt.isPicture %}<img src="{{ path('receipt_show', {id: receipt.id}) }}" alt="{{ receipt.name }}">{% endif %}
+        </figure>
+        {% endfor %}
+        {% endfor %}
+        {% endif %}
+    </article>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{#
+    Takes entries over from a CSV file, step two: what would be added, and what not and why. Nothing is saved yet.
+    Expects bike, import (App\Csv\Import), content (the file, base64), token, tasks and workshops.
+#}
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'bike_import_preview' %}
+
+{% block main %}
+{% set fresh = import.fresh %}
+{% set wrong = import.wrong %}
+{% set recorded = import.recorded %}
+{% set shown = 10 %}
+<div class="entry narrow" data-vehicle="{{ bike.colour }}">
+    {{ include('form/_head.html.twig', {title: 'title.importCheck'|trans, vehicle: bike.name, back_url: path('bike_import', {id: bike.id})}, with_context = false) }}
+
+    <ul class="import-sums">
+        <li>{{ ('label.import.new.' ~ import.kind)|trans({'%count%': fresh|length}) }}</li>
+        {% if recorded is not empty %}<li>{{ 'label.import.recorded'|trans({'%count%': recorded|length}) }}</li>{% endif %}
+        {% if wrong is not empty %}<li class="import-sums__wrong">{{ 'label.import.wrong'|trans({'%count%': wrong|length}) }}</li>{% endif %}
+    </ul>
+    {% if import.ignoredColumns is not empty %}
+    <p class="fine-print">{{ 'body.import.ignored'|trans({'%columns%': import.ignoredColumns|join(', ')}) }}</p>
+    {% endif %}
+
+    {% if wrong is not empty %}
+    <section>
+        <div class="list-head">
+            <h2>{{ 'title.importWrong'|trans }}</h2>
+        </div>
+        <p>{{ 'body.import.wrong'|trans }}</p>
+        {{ include('dashboard/bike/_import_entries.html.twig', {entries: wrong|slice(0, shown), rest: wrong|slice(shown)}, with_context = false) }}
+    </section>
+    {% endif %}
+
+    {% if fresh is not empty %}
+    <form method="post" action="{{ path('bike_import', {id: bike.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+        <input type="hidden" name="content" value="{{ content }}">
+
+        {% if import.unknownTasks is not empty %}
+        {% set most = 50 %}
+        <fieldset class="import-choices">
+            <legend>{{ 'title.importTasks'|trans }}</legend>
+            <p>{{ 'body.import.tasks'|trans }}</p>
+            {% for name in import.unknownTasks|slice(0, most) %}
+            <div class="field field--wide">
+                <label for="task-{{ loop.index }}">{{ name }}</label>
+                <input type="hidden" name="tasks[{{ loop.index }}][name]" value="{{ name }}">
+                <select class="form-control" id="task-{{ loop.index }}" name="tasks[{{ loop.index }}][is]">
+                    <option value="">{{ 'label.import.asNote'|trans }}</option>
+                    {% for task in tasks %}
+                    <option value="{{ task.id }}">{{ task|localized }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endfor %}
+            {% if import.unknownTasks|length > most %}
+            <p class="fine-print">{{ 'body.import.moreTasks'|trans({'%count%': import.unknownTasks|length - most}) }}</p>
+            {% endif %}
+        </fieldset>
+        {% endif %}
+
+        {% if import.unknownWorkshops is not empty and workshops|length > 1 %}
+        <fieldset class="import-choices">
+            <legend>{{ 'title.importWorkshops'|trans }}</legend>
+            <p>{{ 'body.import.workshops'|trans }}</p>
+            {% for name in import.unknownWorkshops|slice(0, 50) %}
+            <div class="field field--wide">
+                <label for="workshop-{{ loop.index }}">{{ name is empty ? 'label.notRecorded'|trans : name }}</label>
+                <input type="hidden" name="workshops[{{ loop.index }}][name]" value="{{ name }}">
+                <select class="form-control" id="workshop-{{ loop.index }}" name="workshops[{{ loop.index }}][is]">
+                    {% for workshop in workshops %}
+                    <option value="{{ workshop.id }}">{{ workshop.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endfor %}
+        </fieldset>
+        {% elseif import.unknownWorkshops is not empty %}
+        <p class="fine-print">{{ 'body.import.oneWorkshop'|trans({'%workshop%': workshops[0].name}) }}</p>
+        {% endif %}
+
+        <div class="list-head">
+            <h2>{{ 'title.importNew'|trans }}</h2>
+        </div>
+        {{ include('dashboard/bike/_import_entries.html.twig', {entries: fresh|slice(0, shown), rest: fresh|slice(shown)}, with_context = false) }}
+
+        <div class="page-actions">
+            <button type="submit" class="btn btn-vehicle">{{ ('action.import.' ~ import.kind)|trans({'%count%': fresh|length}) }}</button>
+            <a class="btn btn-outline-secondary" href="{{ path('bike_import', {id: bike.id}) }}">{{ 'action.otherFile'|trans }}</a>
+        </div>
+    </form>
+    {% else %}
+    <p>{{ 'body.import.nothingNew'|trans }}</p>
+    <div class="page-actions">
+        <a class="btn btn-vehicle" href="{{ path('bike_import', {id: bike.id}) }}">{{ 'action.otherFile'|trans }}</a>
+    </div>
+    {% endif %}
+
+    {% if recorded is not empty %}
+    <div class="list-head">
+        <h2>{{ 'title.importRecorded'|trans }}</h2>
+    </div>
+    <p>{{ 'body.import.recorded'|trans }}</p>
+    {{ include('dashboard/bike/_import_entries.html.twig', {entries: recorded|filter(entry => entry.remarks is not empty), rest: recorded|filter(entry => entry.remarks is empty)}, with_context = false) }}
+    {% endif %}
+</div>
+{% endblock %}

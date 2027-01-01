@@ -30,6 +30,7 @@ class UpdateMaintenanceCommand extends CreateMaintenanceCommand
 		$command->odometer = $maintenance->getOdometer();
 		$command->spentTime = $maintenance->getSpentTime();
 		$command->unspecifiedCosts = $maintenance->getUnspecifiedCosts();
+		$command->comment = $maintenance->getComment();
 		$command->maintenanceTaskCommands = [];
 		foreach ($maintenance->getTasksInOrder() as $maintenanceTask) {
 			$taskCommand = new CreateMaintenanceTaskCommand();

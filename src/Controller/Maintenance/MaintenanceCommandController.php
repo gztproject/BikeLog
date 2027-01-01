@@ -14,8 +14,10 @@ use App\Entity\MaintenanceTask\CreateMaintenanceTaskCommand;
 use App\Entity\Task\Task;
 use App\Form\Maintenance\MaintenanceType;
 use App\Log\TaskChecklist;
+use App\Receipt\ReceiptStore;
 use App\Repository\Maintenance\MaintenanceRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 class MaintenanceCommandController extends AbstractController {
 	private const ONE = '/dashboard/maintenance/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}';
@@ -53,7 +55,7 @@ class MaintenanceCommandController extends AbstractController {
     }
     
 	#[Route('/dashboard/maintenance/new/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}', methods: ['GET', 'POST'], name: 'maintenance_new_id')]
-    public function new_with_id(Request $request, Bike $bike, ManagerRegistry $doctrine, TaskChecklist $checklist, MaintenanceRepository $maintenances): Response {
+    public function new_with_id(Request $request, Bike $bike, ManagerRegistry $doctrine, TaskChecklist $checklist, MaintenanceRepository $maintenances, ReceiptStore $receiptStore): Response {
 		if ($bike->getOwner () != $this->getUser ())
 			throw $this->createAccessDeniedException("Bikes can only be shown to their owners.");
 
@@ -73,7 +75,8 @@ class MaintenanceCommandController extends AbstractController {
 		}
 
 		$form = $this->createForm ( MaintenanceType::class, $command, [ 
-				'user' => $this->getUser ()
+				'user' => $this->getUser (),
+				'receipts' => true
 		] );
 		$form->handleRequest ( $request );
 
@@ -85,7 +88,21 @@ class MaintenanceCommandController extends AbstractController {
 				$em->persist ( $maintenance->createMaintenanceTask ( $done, $this->getUser () ) );
 			}
 			$em->persist ( $maintenance );
-			$em->flush ();
+
+			$receipts = [ ];
+			try {
+				$receipts = $receiptStore->add ( $maintenance, ( array ) $form->get ( 'receipts' )->getData (), $this->getUser () );
+			} catch ( FileException ) {
+				// What was typed in is worth more than the photo, which can be added on the next page.
+				$this->addFlash ( 'danger', 'flash.receipt.notKept' );
+			}
+			try {
+				$em->flush ();
+			} catch ( \Throwable $exception ) {
+				$receiptStore->discard ( $receipts );
+
+				throw $exception;
+			}
 			$this->addFlash ( 'success', 'flash.maintenance.saved' );
 
 			return $this->redirectToRoute ( 'maintenance_show', [ 
@@ -138,7 +155,7 @@ class MaintenanceCommandController extends AbstractController {
 	}
 
 	#[Route(self::ONE . '/delete', methods: ['POST'], name: 'maintenance_delete')]
-	public function delete(Request $request, Maintenance $maintenance, ManagerRegistry $doctrine): Response {
+	public function delete(Request $request, Maintenance $maintenance, ManagerRegistry $doctrine, ReceiptStore $receiptStore): Response {
 		$this->denyUnlessOwner ( $maintenance );
 
 		if (! $this->isCsrfTokenValid ( self::TOKEN, ( string ) $request->request->get ( '_token' ) )) {
@@ -146,11 +163,13 @@ class MaintenanceCommandController extends AbstractController {
 		}
 
 		$bike = $maintenance->getBike ();
-		// The vehicle lets go of it first; its tasks go with it.
+		$receipts = $maintenance->getReceipts ()->toArray ();
+		// The vehicle lets go of it first; its tasks and receipts go with it.
 		$bike->removeMaintenance ( $maintenance );
 		$em = $doctrine->getManager ();
 		$em->remove ( $maintenance );
 		$em->flush ();
+		$receiptStore->discard ( $receipts );
 		$this->addFlash ( 'success', 'flash.maintenance.deleted' );
 
 		return $this->redirectToRoute ( 'maintenance_index', [ 

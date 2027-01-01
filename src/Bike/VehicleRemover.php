@@ -5,16 +5,18 @@ namespace App\Bike;
 use App\Entity\Bike\Bike;
 use App\Entity\Maintenance\Maintenance;
 use App\Entity\MaintenanceTask\MaintenanceTask;
+use App\Entity\Receipt\Receipt;
 use App\Entity\Refueling\Refueling;
 use App\Entity\Reminder\Reminder;
 use App\Entity\Reminder\ReminderEvent;
 use App\Entity\ServicePlan\PlanLine;
+use App\Receipt\ReceiptStore;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * Deletes a vehicle together with everything that was recorded for it:
- * refuellings, maintenance entries and their tasks, reminders and what was
- * recorded for them, and the lines of its own service plan.
+ * refuellings, maintenance entries with their tasks and receipts, reminders and
+ * what was recorded for them, and the lines of its own service plan.
  *
  * The rows point at each other (the vehicle at its latest entries, each
  * refuelling at the one before it), so those links are let go of first and
@@ -22,20 +24,21 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 final class VehicleRemover
 {
-    public function __construct(private EntityManagerInterface $entityManager, private string $picturesDirectory)
+    public function __construct(private EntityManagerInterface $entityManager, private ReceiptStore $receipts, private string $picturesDirectory)
     {
     }
 
     /**
      * How much goes with the vehicle, to say so before it is deleted.
      *
-     * @return array{refuelings: int, maintenances: int, reminders: int}
+     * @return array{refuelings: int, maintenances: int, receipts: int, reminders: int}
      */
     public function count(Bike $bike): array
     {
         return [
             'refuelings' => $bike->getRefuelings()->count(),
             'maintenances' => $bike->getMaintenances()->count(),
+            'receipts' => count($this->receiptsOf($bike)),
             'reminders' => $bike->getReminders()->count()
         ];
     }
@@ -44,6 +47,7 @@ final class VehicleRemover
     {
         $id = $bike->getId();
         $picture = $bike->getOwnPictureFilename();
+        $receipts = $this->receiptsOf($bike);
 
         $this->entityManager->wrapInTransaction(function () use ($id): void {
             $run = function (string $dql) use ($id): void {
@@ -53,6 +57,7 @@ final class VehicleRemover
             $run('UPDATE ' . Bike::class . ' b SET b.lastRefueling = NULL, b.lastMaintenance = NULL WHERE b.id = :bike');
             $run('UPDATE ' . Refueling::class . ' r SET r.previousRefueling = NULL WHERE r.bike = :bike');
 
+            $run('DELETE FROM ' . Receipt::class . ' r WHERE r.maintenance IN (SELECT m FROM ' . Maintenance::class . ' m WHERE m.bike = :bike)');
             $run('DELETE FROM ' . MaintenanceTask::class . ' t WHERE t.maintenance IN (SELECT m FROM ' . Maintenance::class . ' m WHERE m.bike = :bike)');
             $run('DELETE FROM ' . Maintenance::class . ' m WHERE m.bike = :bike');
             $run('DELETE FROM ' . Refueling::class . ' r WHERE r.bike = :bike');
@@ -65,6 +70,17 @@ final class VehicleRemover
         // What is in memory was deleted behind its back.
         $this->entityManager->clear();
         $this->removePicture($picture);
+        $this->receipts->discard($receipts);
+    }
+
+    /**
+     * @return Receipt[]
+     */
+    private function receiptsOf(Bike $bike): array
+    {
+        return $this->entityManager->createQuery('SELECT r FROM ' . Receipt::class . ' r JOIN r.maintenance m WHERE m.bike = :bike')
+            ->setParameter('bike', $bike->getId(), 'uuid')
+            ->getResult();
     }
 
     /**

@@ -26,6 +26,36 @@
                     <tr><th scope="row">{{ 'label.total'|trans }}</th><td>{{ maintenance.totalCost|euros }}</td></tr>
                 </tfoot>
             </table>
+
+            <section id="receipts">
+                <div class="list-head">
+                    <h2>{{ 'title.receipts'|trans }}</h2>
+                </div>
+                {% if maintenance.receipts is not empty %}
+                <ul class="receipts">
+                    {% for receipt in maintenance.receipts %}
+                    <li class="receipts__one">
+                        <a class="receipts__open" href="{{ path('receipt_show', {id: receipt.id}) }}" target="_blank">
+                            {% if receipt.isPicture %}
+                            <img src="{{ path('receipt_show', {id: receipt.id}) }}" alt="" loading="lazy">
+                            {% else %}
+                            <span class="receipts__pdf" aria-hidden="true">PDF</span>
+                            {% endif %}
+                            <span class="receipts__name">{{ receipt.name }}</span>
+                        </a>
+                        <form method="post" action="{{ path('receipt_delete', {id: receipt.id}) }}" data-confirm="{{ 'body.receipt.confirmDelete'|trans }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(receiptToken) }}">
+                            <button type="submit" class="btn btn-outline-danger" aria-label="{{ 'action.delete.entry'|trans }}: {{ receipt.name }}">{{ 'action.delete.entry'|trans }}</button>
+                        </form>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {{ form_start(receiptForm) }}
+                    {{ form_row(receiptForm.files, {label: 'action.add.receipts'}) }}
+                    <button type="submit" class="btn btn-outline-secondary">{{ 'action.saveReceipts'|trans }}</button>
+                {{ form_end(receiptForm) }}
+            </section>
         </div>
         <div>
             <dl class="facts">
@@ -42,7 +72,7 @@
                 {{ include('dashboard/_delete_entry.html.twig', {
                     action: path('maintenance_delete', {id: maintenance.id}),
                     token: token,
-                    confirm: 'body.maintenance.confirmDelete'|trans,
+                    confirm: (maintenance.receipts is empty ? 'body.maintenance.confirmDelete' : 'body.maintenance.confirmDeleteReceipts')|trans,
                     label: 'action.delete.maintenance'|trans,
                 }, with_context = false) }}
             </div>

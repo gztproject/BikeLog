@@ -58,6 +58,8 @@
                 {{ form_row(form.odometer, {unit: 'km'}) }}
                 {{ form_row(form.workshop) }}
                 {{ form_row(form.spentTime, {unit: 'h'}) }}
+                {{ form_row(form.comment, {wide: true}) }}
+                {% if form.receipts is defined %}{{ form_row(form.receipts, {wide: true}) }}{% endif %}
             </div>
             {% if services is defined and services is not empty %}
             <p class="fine-print">{{ 'help.maintenance.latest'|trans({'%km%': bike.odometer|number_format}) }}</p>

@@ -11,6 +11,7 @@ use App\Entity\User\User;
 use App\Entity\Workshop\Workshop;
 use App\Entity\Bike\Bike;
 use App\Entity\MaintenanceTask\MaintenanceTask;
+use App\Entity\Receipt\Receipt;
 
 /**
  *
@@ -62,6 +63,14 @@ class Maintenance extends AggregateBaseWithComment
     private $unspecifiedCosts;
 
     /**
+     * The receipts that were kept with it, in the order they were added.
+     *
+     * @ORM\OneToMany(targetEntity="App\Entity\Receipt\Receipt", mappedBy="maintenance", cascade={"persist", "remove"}, orphanRemoval=true)
+     * @ORM\OrderBy({"createdOn" = "ASC", "id" = "ASC"})
+     */
+    private $receipts;
+
+    /**
      *
      * @param CreateMaintenanceCommand $c
      * @param User $user
@@ -88,7 +97,9 @@ class Maintenance extends AggregateBaseWithComment
         $this->odometer = $c->odometer ?? 0;
         $this->spentTime = $spentTime;
         $this->unspecifiedCosts = $unspecifiedCosts;
+        $this->comment = trim((string) $c->comment);
         $this->maintenanceTasks = new ArrayCollection();
+        $this->receipts = new ArrayCollection();
     }
 
     /**
@@ -118,6 +129,7 @@ class Maintenance extends AggregateBaseWithComment
         $this->odometer = (int) $c->odometer;
         $this->spentTime = $spentTime;
         $this->unspecifiedCosts = $unspecifiedCosts;
+        $this->comment = trim((string) $c->comment);
 
         // The tasks keep the place they had when the form was shown: one that
         // is still there is corrected, one that is gone is removed, the rest is new.
@@ -298,6 +310,27 @@ class Maintenance extends AggregateBaseWithComment
             $c += $mt->getCost();
         }
         return $c;
+    }
+
+    /**
+     * @return Collection<int, Receipt>
+     */
+    public function getReceipts(): Collection
+    {
+        return $this->receipts;
+    }
+
+    public function addReceipt(Receipt $receipt): void
+    {
+        $this->receipts->add($receipt);
+    }
+
+    /**
+     * Takes a receipt off this service. The caller deletes its file.
+     */
+    public function removeReceipt(Receipt $receipt): void
+    {
+        $this->receipts->removeElement($receipt);
     }
 
     /**

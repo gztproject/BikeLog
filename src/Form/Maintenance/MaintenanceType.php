@@ -8,7 +8,9 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use App\Form\Type\DayType;
+use App\Form\Type\ReceiptFilesType;
 use App\Entity\User\User;
 use App\Entity\Workshop\Workshop;
 use App\Entity\Maintenance\CreateMaintenanceCommand;
@@ -79,13 +81,25 @@ class MaintenanceType extends AbstractType {
 				'allow_delete' => true,
 				'label' => 'label.maintenanceTask',
 				'by_reference' => false
+		] )->add ( 'comment', TextareaType::class, [
+				'label' => 'label.comment',
+				'required' => false,
+				'attr' => [
+						'rows' => 2,
+						'maxlength' => 2048
+				]
 		] );
+
+		// On a service that is recorded already, its page is where receipts are added and deleted.
+		if ($options ['receipts'])
+			$builder->add ( 'receipts', ReceiptFilesType::class );
 	}
 	public function configureOptions(OptionsResolver $resolver) {
 		$resolver->setDefaults ( array (
 				'data_class' => CreateMaintenanceCommand::class,
 				'user' => User::class,
-				'workshop' => null
+				'workshop' => null,
+				'receipts' => false
 		) );
 	}
 }

@@ -15,7 +15,7 @@
     {{ include('dashboard/_delete_entry.html.twig', {
         action: path('maintenance_delete', {id: maintenance.id}),
         token: token,
-        confirm: 'body.maintenance.confirmDelete'|trans,
+        confirm: (maintenance.receipts is empty ? 'body.maintenance.confirmDelete' : 'body.maintenance.confirmDeleteReceipts')|trans,
         label: 'action.delete.maintenance'|trans,
     }, with_context = false) }}
 {% endblock %}

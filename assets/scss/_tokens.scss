@@ -114,27 +114,30 @@ $enable-smooth-scroll: false;
 }
 
 :root[data-theme='dark'] {
-    color-scheme: dark;
+    // On paper everything is light.
+    @media screen {
+        color-scheme: dark;
 
-    --theme-ground: #18171b;
-    --theme-tint: #232127;
-    --theme-text: #f3f2f5;
-    --theme-soft: #b6b2be;
-    --theme-rule: #3f3c46;
-    --theme-edge: #827d8e;
-    --theme-strong: #f3f2f5;
-    --theme-strong-hover: #cfccd6;
-    --theme-on-strong: #1d1b22;
-    --theme-success: #3ecf8e;
-    --theme-danger: #ff9b8f;
-    --theme-danger-ground: #34191e;
-    --theme-over-edge: #e04257;
-    --theme-art-dark: #0e0d10;
-    --theme-art-light: #a9a5b3;
-    --theme-vehicle-1-text: #a3bcff;
-    --theme-vehicle-2-text: #ee9fdd;
-    --theme-vehicle-3-text: #e6c67e;
-    --theme-vehicle-4-text: #a2d69c;
-    --theme-vehicle-5-text: #ff9fcf;
-    --theme-vehicle-6-text: #a6b8ff;
+        --theme-ground: #18171b;
+        --theme-tint: #232127;
+        --theme-text: #f3f2f5;
+        --theme-soft: #b6b2be;
+        --theme-rule: #3f3c46;
+        --theme-edge: #827d8e;
+        --theme-strong: #f3f2f5;
+        --theme-strong-hover: #cfccd6;
+        --theme-on-strong: #1d1b22;
+        --theme-success: #3ecf8e;
+        --theme-danger: #ff9b8f;
+        --theme-danger-ground: #34191e;
+        --theme-over-edge: #e04257;
+        --theme-art-dark: #0e0d10;
+        --theme-art-light: #a9a5b3;
+        --theme-vehicle-1-text: #a3bcff;
+        --theme-vehicle-2-text: #ee9fdd;
+        --theme-vehicle-3-text: #e6c67e;
+        --theme-vehicle-4-text: #a2d69c;
+        --theme-vehicle-5-text: #ff9fcf;
+        --theme-vehicle-6-text: #a6b8ff;
+    }
 }

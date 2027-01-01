@@ -56,6 +56,18 @@ title:
   activeUsers: Uporabniki
   deletedUsers: Izbrisani uporabniki
   chooseVehicle: Katero vozilo?
+  serviceBook: Servisna knjiga
+  outAndIn: "Izpis, izvoz in uvoz"
+  records: "Pregledi, registracija in drugo"
+  receipts: Računi
+  import: Uvoz iz CSV
+  importCheck: Preverite pred uvozom
+  importColumns: Kakšna naj bo datoteka
+  importTasks: Katera opravila so to?
+  importWorkshops: Katere delavnice so to?
+  importNew: Bo dodano
+  importWrong: Ne bo uvoženo
+  importRecorded: Že zabeleženo
   
 
 label:
@@ -255,6 +267,31 @@ label:
   administrator: Administrator
   role: Vloga
   userDeleted: Izbrisan
+  receipts: Računi
+  csvFile: Datoteka CSV
+  book:
+    shows: Kaj naj knjiga pokaže
+    costs: Stroški
+    comments: Komentarji
+    records: Pregledi in registracija
+    fuel: Točenja
+    receipts: Računi
+    recordedSince: Zabeleženo od nakupa
+    average: Povprečna poraba
+    what: Kaj
+    receiptsKept: "shranjen %count% račun|shranjena %count% računa|shranjeni %count% računi|shranjenih %count% računov"
+    pdfApart: "datoteko PDF natisnite posebej:"
+  import:
+    new:
+      refuelings: "%count% novo točenje|%count% novi točenji|%count% nova točenja|%count% novih točenj"
+      services: "%count% nov servis|%count% nova servisa|%count% novi servisi|%count% novih servisov"
+    recorded: "%count% že zabeležen vnos|%count% že zabeležena vnosa|%count% že zabeleženi vnosi|%count% že zabeleženih vnosov"
+    wrong: "%count% vnos z napako|%count% vnosa z napako|%count% vnosi z napako|%count% vnosov z napako"
+    row: "vrstica %row%"
+    gap: prejšnje točenje manjka
+    more: "Pokaži še %count%"
+    all: "Pokaži vse (%count%)"
+    asNote: Ohrani kot komentar
 
 action:
   close: Zapri
@@ -268,6 +305,7 @@ action:
   choosePeriod: Izberi obdobje
   followAgain: Znova spremljaj
   add:
+    receipts: Dodaj račune
     bike: Dodaj vozilo
     refueling: Dodaj točenje
     user: Dodaj uporabnika
@@ -309,6 +347,17 @@ action:
   logService: Vnesi servis
   setAgain: Ponovno nastavi
   restoreUser: Obnovi
+  serviceBook: Servisna knjiga za tisk
+  print: Natisni ali shrani PDF
+  checkFile: Preveri datoteko
+  otherFile: Izberi drugo datoteko
+  saveReceipts: Shrani račune
+  export:
+    refuelings: Izvozi točenja (CSV)
+    services: Izvozi servise (CSV)
+  import:
+    refuelings: "Dodaj %count% točenje|Dodaj %count% točenji|Dodaj %count% točenja|Dodaj %count% točenj"
+    services: "Dodaj %count% servis|Dodaj %count% servisa|Dodaj %count% servise|Dodaj %count% servisov"
 
 update:
   channel:
@@ -432,6 +481,7 @@ body:
   maintenance:
     chooseVehicle: Od vozila so odvisna opravila na izbiro in stanje števca.
     confirmDelete: Želite izbrisati ta servis in njegova opravila? Kaj je na vrsti, se znova izračuna brez njega.
+    confirmDeleteReceipts: Želite izbrisati ta servis, njegova opravila in račune? Datotek z računi ne bo mogoče obnoviti.
   refueling:
     confirmDelete: Želite izbrisati to točenje? Poraba naslednjega točenja se izračuna znova.
   bike:
@@ -439,9 +489,33 @@ body:
     deleteWarning: "Z vozilom se izbriše tudi vse, kar je zabeleženo zanj:"
     deleteRefuelings: "Točenja: %number%"
     deleteMaintenances: "Servisi z opravili: %number%"
+    deleteReceipts: "Računi: %number%"
+    deleteKeep: Želite zgodovino obdržati? Prej jo natisnite ali izvozite.
     deleteReminders: "Opomniki z vsemi vnosi: %number%"
     deletePlan: Spremembe servisnega plana za to vozilo
     deleteFinal: Tega ni mogoče razveljaviti.
+  book:
+    about: "Vsa zgodovina na papirju ali kot PDF, na primer za kupca."
+    printed: "Izpisano iz BikeLoga %date%"
+  export:
+    refuelings: "%count% točenje, za Excel ali drug program|%count% točenji, za Excel ali drug program|%count% točenja, za Excel ali drug program|%count% točenj, za Excel ali drug program"
+    services: "%count% servis, vsako opravilo v svoji vrstici|%count% servisa, vsako opravilo v svoji vrstici|%count% servisi, vsako opravilo v svoji vrstici|%count% servisov, vsako opravilo v svoji vrstici"
+  receipt:
+    confirmDelete: Izbrišem ta račun? Datoteke ne bo mogoče obnoviti.
+  import:
+    about: Točenja ali servisi iz preglednice ali druge aplikacije.
+    intro: "Izberite datoteko s točenji ali s servisi tega vozila. Najprej vidite, kaj bi bilo dodano. Shrani se šele, ko potrdite."
+    columns: "V prvi vrstici so imena stolpcev, enaka kot v izvozu. Izvoz vozila brez vnosov je prazna predloga."
+    needed: "Obvezni stolpci: %columns%"
+    notes: "Iz Excela shranite kot CSV. Datum je lahko 31. 12. 2026 ali 2026-12-31. Kar je na isti dan pri istem stanju števca že zabeleženo, se preskoči, zato lahko isto datoteko uvozite večkrat."
+    ignored: "Ti stolpci se ne uvozijo: %columns%"
+    wrong: Ostalo lahko uvozite že zdaj. Te vrstice popravite v datoteki in jo uvozite še enkrat.
+    tasks: "Teh imen ni na seznamu opravil. Izberite, katero opravilo pomenijo, ali pa jih ohranite kot komentar. Strošek se v tem primeru prišteje k drugim stroškom."
+    moreTasks: "Še %count% ime ostane kot komentar.|Še %count% imeni ostaneta kot komentar.|Še %count% imena ostanejo kot komentar.|Še %count% imen ostane kot komentar."
+    workshops: Ime iz datoteke ostane v komentarju.
+    oneWorkshop: "Servisi se zabeležijo pri delavnici %workshop%. Drugačno ime iz datoteke ostane v komentarju."
+    nothingNew: "V tej datoteki ni nič, kar bi bilo mogoče dodati."
+    recorded: "Ti vnosi ostanejo, kakor so."
 
 flash:
   servicePlan:
@@ -505,6 +579,15 @@ flash:
     updated: Točenje posodobljeno.
     deleted: Točenje izbrisano.
     vehicleFirst: Najprej dodajte vozilo; točenje pripada vozilu.
+  receipt:
+    saved: Računi so shranjeni.
+    deleted: Račun je izbrisan.
+    choose: Izberite vsaj eno datoteko.
+    notKept: "Računov ni bilo mogoče shraniti. Poskusite znova. Če ne gre, skrbnik naj preveri mapo data/receipts."
+  import:
+    refuelings: "Dodano je %count% točenje.|Dodani sta %count% točenji.|Dodana so %count% točenja.|Dodanih je %count% točenj."
+    services: "Dodan je %count% servis.|Dodana sta %count% servisa.|Dodani so %count% servisi.|Dodanih je %count% servisov."
+    nothing: Nič ni bilo dodano.
 
 status:
   ok: V planu
@@ -594,6 +677,9 @@ help:
  emailReminders: "Eno sporočilo, ko nekaj kmalu zapade, in eno, ko zapade: opravila vaših servisnih planov in vaši opomniki."
  emailMonthlyOverview: "V prvih dneh meseca: razdalja, gorivo in stroški prejšnjega meseca ter kaj prihaja."
  emailYearlyOverview: "Januarja: enako za celo prejšnje leto."
+ receipts: "Fotografije ali datoteke PDF do 8 MB, največ 10 naenkrat. Vidite jih samo vi."
+ book:
+  print: Za PDF v oknu za tiskanje izberite shranjevanje kot PDF.
 
 mail:
   open: Odpri BikeLog
@@ -629,3 +715,48 @@ mail:
     subject: "BikeLog: preizkusno sporočilo"
     heading: Pošta iz BikeLoga deluje
     body: Na ta naslov se pošiljajo vaši opomniki in pregledi.
+csv:
+  yes: "da"
+  no: "ne"
+  name:
+    refuelings: točenja
+    services: servisi
+  column:
+    date: Datum
+    odometer: Števec (km)
+    fuel: Gorivo (l)
+    price: Cena (EUR)
+    full: Natočeno do vrha
+    follows: Prejšnje točenje je zabeleženo
+    consumption: Poraba (l/100 km)
+    comment: Komentar
+    latitude: Zemljepisna širina
+    longitude: Zemljepisna dolžina
+    service: Servis
+    task: Opravilo
+    cost: Strošek (EUR)
+    otherCosts: Drugi stroški (EUR)
+    workshop: Delavnica
+    time: Porabljen čas (h)
+  file:
+    empty: Datoteka je prazna.
+    onlyHeadings: "V datoteki so samo imena stolpcev, vnosov pa ni."
+    notText: To ni datoteka CSV.
+    workbook: To je Excelov zvezek. V Excelu ga shranite kot CSV in izberite novo datoteko.
+    tooLong: "Datoteka ima več kot %rows% vrstic. Razdelite jo na več datotek."
+    unknown: "Med stolpci ni niti »%fuel%« niti »%task%«, zato ni jasno, ali so to točenja ali servisi. Najdeni stolpci: %found%"
+    missing: "Manjkajo stolpci: %missing%"
+    noWorkshop: "Servis je vedno vezan na delavnico, vi pa nimate nobene. Skrbnik naj vas najprej doda v delavnico."
+  entry:
+    missing: "Manjka: %column%."
+    unreadable: "%column%: vrednosti »%value%« ni mogoče uporabiti."
+    ambiguous: "%column%: ni jasno, ali »%value%« pomeni tisoče ali decimalke. Dodajte dve decimalki."
+    date: "Datuma »%value%« ni mogoče prebrati. Zapišite ga kot 31. 12. 2026."
+    future: "Datum %value% je v prihodnosti."
+    twice: "Enako kot vrstica %row%."
+    order: "Ne ujema se z vrstico %row%: %odometer% km %date%"
+    differs: "%column%: vrstice istega servisa se razlikujejo (%values%)."
+    nothingDone: "Ni opravila, stroška ali komentarja."
+    commentTooLong: "Komentar ima več kot %most% znakov."
+    atWorkshop: "Delavnica: %name%"
+    recordedWithout: "V zabeleženem servisu ni: %tasks%"

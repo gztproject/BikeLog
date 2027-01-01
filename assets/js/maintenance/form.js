@@ -8,6 +8,7 @@ function setUpForm(form) {
     const list = find('[data-jobs]');
     const message = find('[data-message]');
     const total = find('[data-total]');
+    const comment = find('textarea');
 
     const isDone = (job) => (job.type === 'checkbox' ? job.checked : job.value !== '');
 
@@ -18,9 +19,12 @@ function setUpForm(form) {
         }
     }
 
-    // A service with nothing done and nothing paid says nothing.
+    // A service with nothing done, nothing paid and nothing noted says nothing.
     function check() {
-        const said = all('[data-job]').some(isDone) || totalCost(all('[data-cost]:enabled').map((field) => field.value)) > 0;
+        const said =
+            all('[data-job]').some(isDone) ||
+            totalCost(all('[data-cost]:enabled').map((field) => field.value)) > 0 ||
+            comment.value.trim() !== '';
         message.hidden = said;
         message.textContent = said ? '' : form.dataset.nothing;
 
@@ -41,6 +45,7 @@ function setUpForm(form) {
         refresh();
     });
     list.addEventListener('input', refresh);
+    comment.addEventListener('input', refresh);
     list.addEventListener('click', ({ target }) => {
         if (target.closest('[data-add-job]')) {
             addJob().focus();

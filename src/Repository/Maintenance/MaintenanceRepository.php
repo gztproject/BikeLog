@@ -2,6 +2,7 @@
 
 namespace App\Repository\Maintenance;
 
+use App\Entity\Bike\Bike;
 use App\Entity\Maintenance\Maintenance;
 use App\Entity\User\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -61,6 +62,30 @@ class MaintenanceRepository extends ServiceEntityRepository
         $qb->addOrderBy('t.odometer', $order);
         
         return $qb;
+    }
+
+    /**
+     * Every service of a vehicle, the oldest first, with its tasks, its
+     * workshop and its receipts read along.
+     *
+     * @return Maintenance[]
+     */
+    public function findForBook(Bike $bike): array
+    {
+        return $this->createQueryBuilder('m')
+            ->leftJoin('m.maintenanceTasks', 'd')->addSelect('d')
+            ->leftJoin('d.task', 't')->addSelect('t')
+            ->leftJoin('m.workshop', 'w')->addSelect('w')
+            ->leftJoin('m.receipts', 'r')->addSelect('r')
+            ->where('m.bike = :bike')
+            ->setParameter('bike', $bike->getId(), 'uuid')
+            ->orderBy('m.date', 'ASC')
+            ->addOrderBy('m.odometer', 'ASC')
+            ->addOrderBy('m.createdOn', 'ASC')
+            ->addOrderBy('r.createdOn', 'ASC')
+            ->addOrderBy('r.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     /**

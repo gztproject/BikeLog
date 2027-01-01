@@ -11,6 +11,7 @@ refueling:
   price_required: Enter the total price.
   price_non_negative: Price cannot be negative.
 maintenance:
+  comment_too_long: The comment is too long.
   date_required: Choose the service date.
   bike_required: Choose the vehicle for this entry.
   odometer_required: Enter the odometer reading.
@@ -49,5 +50,13 @@ entry:
   odometer_below: Odometer must be at least %minimum% km, the reading recorded on %date%.
   odometer_below_purchase: Odometer must be at least %minimum% km, the reading at purchase.
   odometer_above: Odometer can be at most %maximum% km, the reading recorded on %date%.
+
+receipt:
+  too_many: You can add at most 10 files at once.
+  wrong_type: "Choose a photo (JPEG, PNG, WebP) or a PDF file."
+
+import:
+  file_required: Choose a CSV file.
+
 # The session ended while a form was open, which happens on a phone that stays signed in.
 "The CSRF token is invalid. Please try to resubmit the form.": This page was open for too long. What you entered is still here. Save it again.
