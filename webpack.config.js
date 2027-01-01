@@ -33,6 +33,9 @@ Encore
     //Service plan
     .addEntry('js/servicePlan/editor', './assets/js/servicePlan/editor.js')
 
+    //How to put the app on a phone
+    .addEntry('js/phone/phone', './assets/js/phone/phone.js')
+
     //Styles
     .addStyleEntry('css/app', ['./assets/scss/app.scss'])
 

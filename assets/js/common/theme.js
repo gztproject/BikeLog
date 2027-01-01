@@ -47,6 +47,11 @@ function applyTheme(preference) {
 
     document.documentElement.dataset.themePreference = preference;
     document.documentElement.dataset.theme = resolvedTheme;
+    // The bar of the phone above the page.
+    const bar = document.querySelector('meta[name="theme-color"]');
+    if (bar) {
+        bar.content = bar.dataset[resolvedTheme];
+    }
     updateThemeButtons(preference);
 }
 

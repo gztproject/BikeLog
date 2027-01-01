@@ -71,6 +71,16 @@ php bin/console app:notifications:send --env=prod --dry-run
 
 What was sent is recorded, so running the command more than once a day sends nothing twice, and a message that could not be sent is tried again on the next run. What is due by distance is only as fresh as the last odometer entry.
 
+## On a phone
+
+BikeLog can be installed from the browser as an app. Each user finds the steps for Android and iPhone under their name, **On your phone**. It needs HTTPS, as every browser only installs pages from a secure address.
+
+- **Refuelling shortcuts:** on Android, holding the icon of the app lists the vehicles, and each can be dragged onto the home screen as an icon of its own. Chrome lists three; with more vehicles those are the three refuelled most often in the past year. On an iPhone, the refuelling form of a vehicle is added to the home screen from Safari and gets that vehicle's name and colour. Neither phone lets a web app add a widget.
+- **Staying signed in:** with **Stay signed in on this device**, which starts ticked on a phone, a device stays signed in until it has not been used for a year. Changing the password signs out every device. So does changing `APP_SECRET`.
+- **Without a connection** the app says so and opens the page once there is one. A form that is saved without a signal stays on the screen with what was typed in, to be saved again later; nothing is recorded while offline, and no page is kept on the phone.
+
+`/manifest` tells the phone what the app is called and which vehicles it has; it is different for each user, so a proxy must not cache it. `public/sw.js` and `public/offline.html` are served as they are. The icons in `public/img/app/` are drawn by `Scripts/MakeAppIcons.sh`.
+
 ## Updates
 
 Production installs should be git clones with `origin` reaching GitHub. Tagging a SemVer release (`X.Y.Z` or `X.Y.Z-rc.N`) runs CI and creates a GitHub Release. Admins can check and apply updates from **Administration → Updates**, which force-checkouts the selected tag, reinstalls PHP/JS dependencies, runs migrations, and clears the cache via `Update.sh`. The web user needs `git`, `php`, `composer`, `npm`, and `node` on `PATH`.

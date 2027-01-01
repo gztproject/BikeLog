@@ -1,11 +1,16 @@
-// On every page: the menu of the account, messages that can be closed, the theme, and the fields for a day.
+// On every page: the menu of the account, messages that can be closed, the theme, the fields for a day, and being an app on a phone.
 import 'bootstrap/js/dist/alert';
 import 'bootstrap/js/dist/dropdown';
 import './common/theme';
+import './common/installed';
 
 const { setUpDayField } = require('./common/dayField');
+const { setUpOfflineMessage } = require('./common/offline');
+const { setUpRememberMe } = require('./common/rememberMe');
 
 document.querySelectorAll('.day-field__picker').forEach(setUpDayField);
+document.querySelectorAll('.js-remember-me').forEach(setUpRememberMe);
+document.querySelectorAll('.js-offline').forEach(setUpOfflineMessage);
 
 (function initUpdateBadge() {
     const badgeLink = document.querySelector('.js-update-badge');

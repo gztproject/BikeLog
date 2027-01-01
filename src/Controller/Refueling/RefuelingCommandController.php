@@ -49,7 +49,7 @@ class RefuelingCommandController extends AbstractController {
 		$crc = new CreateRefuelingCommand ();
 		$crc->bike = $bike;
 
-		return $this->compileForm ( $crc, $request, $doctrine, $translator, $chain );
+		return $this->compileForm ( $crc, $request, $doctrine, $translator, $chain, $bike );
 	}
 
 	/**
@@ -111,9 +111,10 @@ class RefuelingCommandController extends AbstractController {
 	 *
 	 * @param CreateRefuelingCommand $crc
 	 * @param Request $request
+	 * @param Bike|null $shortcut the vehicle whose own form this is, for a shortcut on a phone
 	 * @return Response
 	 */
-	private function compileForm(CreateRefuelingCommand $crc, Request $request, ManagerRegistry $doctrine, TranslatorInterface $translator, RefuelingChain $chain): Response {
+	private function compileForm(CreateRefuelingCommand $crc, Request $request, ManagerRegistry $doctrine, TranslatorInterface $translator, RefuelingChain $chain, ?Bike $shortcut = null): Response {
 		$crc->datetime = new \DateTime ( 'today' );
 		$crc->isTankFull = true;
 		$crc->isNotBreakingContinuum = true;
@@ -148,7 +149,8 @@ class RefuelingCommandController extends AbstractController {
 		}
 
 		return $this->render ( 'dashboard/refueling/new.html.twig', [ 
-				'form' => $form->createView ()
+				'form' => $form->createView (),
+				'shortcut' => $shortcut
 		] );
 	}
 }

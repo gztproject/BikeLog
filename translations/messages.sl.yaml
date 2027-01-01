@@ -46,6 +46,11 @@ title:
   reminderDone: Opravljeno
   nextTime: Naslednjič
   notifications: E-poštna obvestila
+  phone:
+    page: BikeLog na telefonu
+    install: Namestite aplikacijo
+    refuel: Točenje z enim dotikom
+    signedIn: Da ostanete prijavljeni
   admin: Administracija
   edit_user: Uredi uporabnika
   activeUsers: Uporabniki
@@ -106,7 +111,8 @@ label:
   password: Geslo
   repeatPassword: Ponovi geslo
   oldPassword: Trenutno geslo
-  rememberMe: Zapomni si me
+  rememberMe: Zapomni si me na tej napravi
+  refuelVehicle: "Točenje: %vehicle%"
   date: Datum
   datetime: Datum
   bike: Vozilo
@@ -258,6 +264,7 @@ action:
   allWorkshops: Vse delavnice
   allUsers: Vsi uporabniki
   refuel: Natoči
+  install: Namesti BikeLog
   choosePeriod: Izberi obdobje
   followAgain: Znova spremljaj
   add:
@@ -406,6 +413,19 @@ body:
     notConfigured: Ta strežnik še ni nastavljen za pošiljanje e-pošte, zato se ne pošlje nič, ne glede na vašo izbiro.
     notConfiguredAdmin: Nastavite MAILER_DSN v .env.local in dodajte dnevno opravilo cron; oboje je opisano v README.
     daily: E-pošta se pošilja enkrat na dan. Kar zapade po razdalji, je tako sveže kot vaš zadnji vnos števca.
+  phone:
+    app: Točenja, servisi in stroški vaših vozil
+    intro: BikeLog dobi ikono na začetnem zaslonu in se odpre v svojem oknu, tako kot druge aplikacije.
+    installed: To berete v nameščeni aplikaciji.
+    installAndroid: "V Chromu odprite meni ⋮ in izberite Dodaj na začetni zaslon, nato Namesti."
+    installIphone: V Safariju tapnite Deli, nato Dodaj na začetni zaslon.
+    shortcutsAndroid: Ko je BikeLog nameščen, pridržite njegovo ikono in pokaže se seznam vaših vozil. Vozilo povlecite s seznama na začetni zaslon in dobilo bo svojo ikono.
+    shortcutsShown: "Android pokaže tri: %vehicles%. V ta vozila ste v zadnjem letu največkrat točili."
+    shortcutsLater: Vozilo, ki ga dodate ali preimenujete, se tam ne pokaže takoj. Lahko traja dan ali dva.
+    shortcutsIphone: To stran odprite v Safariju in izberite vozilo. Nato tapnite Deli in Dodaj na začetni zaslon. Nova ikona vas morda enkrat prosi za prijavo.
+    signedIn: "Ob prijavi označite »%tick%«. Naprava nato ostane prijavljena, dokler jo uporabite vsaj enkrat na leto."
+    lost: Ste izgubili telefon? Novo geslo odjavi vse naprave.
+    changePassword: Spremenite geslo
   users:
     intro: Vsi, ki se lahko prijavijo v ta BikeLog.
     deleted: Ti računi se ne morejo prijaviti. Kar so zabeležili, ostane.
@@ -517,11 +537,13 @@ menu:
   servicePlans: Servisni plani
   reminders: Opomniki
   notifications: E-poštna obvestila
+  phone: Na telefonu
 
 help:
  user:
   picture: Slika PNG ali JPG do 4 MB. Zamenja se samo, če izberete novo.
   oldPassword: Trenutno geslo je potrebno za spremembo gesla ali uporabniškega imena.
+ offline: Ni povezave, zato ni bilo nič poslano. Vaš vnos je še tukaj. Shranite ga znova, ko bo signal.
  formInvalidTitle: Popravite označena polja in poskusite znova.
  locationPending: Poskušam pridobiti trenutno lokacijo.
  locationReady: Trenutna lokacija je dodana.

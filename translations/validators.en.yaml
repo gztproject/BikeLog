@@ -49,3 +49,5 @@ entry:
   odometer_below: Odometer must be at least %minimum% km, the reading recorded on %date%.
   odometer_below_purchase: Odometer must be at least %minimum% km, the reading at purchase.
   odometer_above: Odometer can be at most %maximum% km, the reading recorded on %date%.
+# The session ended while a form was open, which happens on a phone that stays signed in.
+"The CSRF token is invalid. Please try to resubmit the form.": This page was open for too long. What you entered is still here. Save it again.

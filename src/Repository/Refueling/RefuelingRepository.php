@@ -117,4 +117,30 @@ class RefuelingRepository extends ServiceEntityRepository
 
         return $totals;
     }
+
+    /**
+     * How often each vehicle of the user was refuelled since that day. One that was not is left out.
+     *
+     * @return array<string, int> by the id of the vehicle
+     */
+    public function countByVehicleSince(User $user, \DateTimeInterface $since): array
+    {
+        $rows = $this->createQueryBuilder('t')
+            ->select('b.id AS vehicle, COUNT(t.id) AS times')
+            ->join('t.bike', 'b')
+            ->where('b.owner = :user')
+            ->andWhere('t.datetime >= :since')
+            ->setParameter('user', $user->getId())
+            ->setParameter('since', $since)
+            ->groupBy('b.id')
+            ->getQuery()
+            ->getArrayResult();
+
+        $times = [];
+        foreach ($rows as $row) {
+            $times[(string) $row['vehicle']] = (int) $row['times'];
+        }
+
+        return $times;
+    }
 }

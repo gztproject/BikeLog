@@ -22,7 +22,7 @@
         </div>
         <label class="choice" for="inputRememberMe">
             {{ 'label.rememberMe'|trans }}
-            <input type="checkbox" name="_remember_me" id="inputRememberMe" class="tick">
+            <input type="checkbox" name="_remember_me" id="inputRememberMe" class="tick js-remember-me">
         </label>
         <input type="hidden" name="_target_path" value="{{ app.request.get('redirect_to') }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">

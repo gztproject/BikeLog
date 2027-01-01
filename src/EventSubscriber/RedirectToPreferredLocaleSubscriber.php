@@ -61,8 +61,8 @@ class RedirectToPreferredLocaleSubscriber implements EventSubscriberInterface {
 			return;
 		}
 
-		// Respect an explicit locale choice or a locale that is already persisted in the session.
-		if ($this->getRequestedLocale ( $request ) || ($request->hasSession () && $request->getSession ()->has ( '_locale' ))) {
+		// Respect an explicit locale choice or a locale that is already persisted in the session or the browser.
+		if ($this->getRequestedLocale ( $request ) || $request->cookies->has ( LocaleSubscriber::COOKIE ) || ($request->hasSession () && $request->getSession ()->has ( '_locale' ))) {
 			return;
 		}
 
@@ -81,6 +81,7 @@ class RedirectToPreferredLocaleSubscriber implements EventSubscriberInterface {
 			}
 
 			$request->setLocale ( $preferredLanguage );
+			$request->attributes->set ( LocaleSubscriber::REMEMBER, $preferredLanguage );
 			$this->logger->debug ( 'Using preferred browser locale for the homepage request.', [
 					'preferred_locale' => $preferredLanguage
 			] );

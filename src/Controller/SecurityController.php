@@ -13,6 +13,12 @@ class SecurityController extends AbstractController {
 	public function login(AuthenticationUtils $authenticationUtils): Response {
 		// get the login error if there is one
 		$error = $authenticationUtils->getLastAuthenticationError ();
+
+		// Whoever is still signed in has nothing to do here; the bare address of the app leads here too.
+		if ($error === null && $this->getUser () !== null) {
+			return $this->redirectToRoute ( 'dashboard_index' );
+		}
+
 		// last username entered by the user
 		$lastUsername = $authenticationUtils->getLastUsername ();
 

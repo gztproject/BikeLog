@@ -47,7 +47,10 @@ security:
                 target: app_login                
             remember_me:
                 secret:   '%kernel.secret%'
-                lifetime: 604800 # 1 week in seconds
+                # A year in seconds, counted anew each time the cookie signs someone in, so a
+                # phone in use stays signed in. The cookie is signed with the password hash:
+                # changing the password signs out every device.
+                lifetime: 31536000
                 path:     /
                 # by default, the feature is enabled by checking a
                 # checkbox in the login form (see below), uncomment the
