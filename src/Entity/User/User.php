@@ -151,8 +151,9 @@ class User extends AggregateBase implements UserInterface, PasswordAuthenticated
 	 * @param UserPasswordEncoderInterface $passwordEncoder
 	 * @return \App\Entity\User\User
 	 */
-	public function __construct(CreateUserCommand $c, User $user, UserPasswordHasherInterface $passwordHasher) {
-		parent::__construct ( $user );
+	public function __construct(CreateUserCommand $c, ?User $user, UserPasswordHasherInterface $passwordHasher) {
+		// Without anybody who made it, an account counts as made by itself.
+		parent::__construct ( $user ?? $this );
 
 		$this->username = $c->username;
 		$this->firstName = $c->firstName;
@@ -178,6 +179,13 @@ class User extends AggregateBase implements UserInterface, PasswordAuthenticated
 		return $this;
 	}
 	
+	/**
+	 * An account made on the server and not by somebody who is signed in, such as the first one of an install.
+	 */
+	public static function madeByItself(CreateUserCommand $c, UserPasswordHasherInterface $passwordHasher): User {
+		return new User ( $c, null, $passwordHasher );
+	}
+
 	public function update(UpdateUserCommand $c, User $user, UserPasswordHasherInterface $passwordHasher) {
 		$usernameChanged = $c->username !== null && $c->username !== '' && $c->username !== $this->username;
 		$passwordChanged = strlen ( ( string ) $c->password ) != 0;

@@ -15,6 +15,14 @@ php bin/console doctrine:migrations:migrate
 
 On an empty database this creates everything; on an existing install it applies what is new. Do not use `doctrine:schema:update`, because the updater only runs migrations and an install changed by hand drifts away from the others.
 
+A new install has no users. Make the first administrator on the server, and every other account in the app:
+
+```bash
+php bin/console app:create-admin
+```
+
+It asks for a name, an email address and a password. It also helps when no administrator can sign in any more.
+
 A change to an entity mapping needs a migration in `src/Migrations`. CI builds an empty PostgreSQL and MariaDB database from the migrations and fails when the result differs from the mappings (`doctrine:schema:validate`). The first migration, `Version00000000000000`, is a snapshot of the tables as of release 0.0.15 and is never edited.
 
 `Scripts/PopulateDB.sh` drops the development database, rebuilds it this way and loads the sample data.
