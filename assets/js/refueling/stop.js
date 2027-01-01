@@ -48,4 +48,37 @@ function figuresAfter(figures, vehicle, stops) {
     }, known), figures);
 }
 
-module.exports = { figuresAfter, litresOf, newId, timeOf };
+/**
+ * The currencies to choose from, in the order the server puts them
+ * (App\Refueling\Currencies), as it will be once the stops that are still on
+ * the phone are recorded: the one that was paid with last comes first.
+ */
+function currenciesAfter(currencies, stops) {
+    const used = inOrder(stops).filter(({ paid }) => paid !== null).map(({ currency }) => currency).reverse();
+
+    return [...new Set([...used, ...currencies])];
+}
+
+/**
+ * Somebody who was there before, of whom only the reading is known, and those
+ * the form is about: { before, there }.
+ */
+function splitTurns(turns) {
+    const [first] = turns;
+    const isBefore = turns.length > 1 && first.vehicle === null && first.name === '' && first.odometer === null && first.full;
+
+    return { before: isBefore ? first : null, there: isBefore ? turns.slice(1) : turns };
+}
+
+/**
+ * Who was at the pump the last time (App\PumpStop\LastVehicles), as it will be
+ * once the stops that are still on the phone are recorded. One that waits for
+ * its figures may have had more vehicles than it says.
+ */
+function lastAfter(last, stops) {
+    const stop = inOrder(stops).filter(({ turns }) => turns.some(({ reading }) => reading !== null)).at(-1);
+
+    return stop ? splitTurns(stop.turns).there.map(({ vehicle, name }) => ({ vehicle, name })) : last;
+}
+
+module.exports = { currenciesAfter, figuresAfter, lastAfter, litresOf, newId, splitTurns, timeOf };

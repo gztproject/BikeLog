@@ -17,6 +17,7 @@ use App\Entity\Bike\Bike;
 use App\Entity\PumpStop\PumpStop;
 use App\PumpStop\PumpStops;
 use App\Refueling\Currencies;
+use App\Refueling\EuroRates;
 use App\Refueling\PumpFigures;
 use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Repository\Bike\BikeRepository;
@@ -25,7 +26,7 @@ use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class RefuelingType extends AbstractType {
-	public function __construct(private readonly TranslatorInterface $translator, private readonly PumpStops $pumpStops) {
+	public function __construct(private readonly TranslatorInterface $translator, private readonly PumpStops $pumpStops, private readonly EuroRates $rates) {
 	}
 
 	/**
@@ -67,7 +68,7 @@ class RefuelingType extends AbstractType {
 
 		$builder->add ( 'currency', ChoiceType::class, [ 
 				'label' => 'label.currency',
-				'choices' => Currencies::choices ( $this->translator->getLocale () ),
+				'choices' => Currencies::choices ( $this->translator->getLocale (), $this->rates->usedCurrencies ( $options ['user'] ) ),
 				'choice_translation_domain' => false
 		] )->add ( 'euros', NumberType::class, [ 
 				'label' => 'label.inEuros',
@@ -137,11 +138,12 @@ class RefuelingType extends AbstractType {
 	public function configureOptions(OptionsResolver $resolver) {
 		$resolver->setDefaults ( array (
 				'data_class' => CreateRefuelingCommand::class,
-				'user' => User::class,
 				'vehicle_fixed' => false,
 				// The stop at a pump that is corrected with the form.
 				'stop' => null
 		) );
+		// Whose vehicles and currencies are offered.
+		$resolver->setRequired ( 'user' )->setAllowedTypes ( 'user', User::class );
 		$resolver->setAllowedTypes ( 'vehicle_fixed', 'bool' );
 		$resolver->setAllowedTypes ( 'stop', [ 'null', PumpStop::class ] );
 	}

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { figuresAfter, litresOf, newId, timeOf } = require('../../../assets/js/refueling/stop');
+const { currenciesAfter, figuresAfter, lastAfter, litresOf, newId, splitTurns, timeOf } = require('../../../assets/js/refueling/stop');
 
 const figures = { previous: { odometer: 20000, day: '2027-01-01' }, lastFull: { odometer: 20000, litresSince: 0 }, purchase: 15000, average: 5 };
 const turn = (odometer, reading, more = {}) => ({ vehicle: 'mine', odometer, reading, full: true, follows: true, ...more });
@@ -57,4 +57,35 @@ test('an id is a random UUID also where the browser has none to give', () => {
 
 test('the time has two digits each', () => {
     assert.equal(timeOf(new Date(2027, 0, 2, 9, 5)), '09:05');
+});
+
+test('the currency that was paid with last comes first, also when that is still on the phone', () => {
+    const paid = (day, currency, amount = 10, time = null) => ({ ...stop(day, [turn(20200, 10)], time), paid: amount, currency });
+    const offered = ['EUR', 'CHF', 'ALL', 'HUF', 'RSD'];
+
+    assert.deepEqual(currenciesAfter(offered, []), offered);
+    assert.deepEqual(currenciesAfter(offered, [paid('2027-01-03', 'RSD'), paid('2027-01-02', 'HUF'), paid('2027-01-03', 'HUF', 10, '23:00')]), ['HUF', 'RSD', 'EUR', 'CHF', 'ALL']);
+    assert.deepEqual(currenciesAfter(offered, [paid('2027-01-02', 'HUF', null)]), offered, 'photos alone say nothing of a currency');
+});
+
+test('the form begins with those who were there the last time, also when that is still on the phone', () => {
+    const known = [{ vehicle: 'mine', name: '' }, { vehicle: 'other', name: '' }];
+    const before = turn(null, 2, { vehicle: null, name: '' });
+    const maja = turn(null, 9, { vehicle: null, name: 'Maja' });
+    const mine = turn(20200, 20, { name: '' });
+
+    assert.equal(lastAfter(known, []), known);
+    assert.deepEqual(lastAfter(known, [stop('2027-01-03', [before, maja, mine]), stop('2027-01-02', [mine])]), [{ vehicle: null, name: 'Maja' }, { vehicle: 'mine', name: '' }]);
+    assert.deepEqual(lastAfter(known, [stop('2027-01-03', [mine])]), [{ vehicle: 'mine', name: '' }]);
+    assert.equal(lastAfter(known, [stop('2027-01-03', [turn(null, null, { name: '' })])]), known, 'photos alone do not say who else was there');
+});
+
+test('somebody who was there before is told from those the form is about', () => {
+    const before = turn(null, 2, { vehicle: null, name: '' });
+    const mine = turn(20200, 20, { name: '' });
+
+    assert.deepEqual(splitTurns([before, mine]), { before, there: [mine] });
+    assert.deepEqual(splitTurns([mine, before]), { before: null, there: [mine, before] });
+    assert.deepEqual(splitTurns([{ ...before, name: 'Maja' }, mine]).before, null);
+    assert.deepEqual(splitTurns([{ ...before, odometer: 7000 }, mine]).before, null);
 });

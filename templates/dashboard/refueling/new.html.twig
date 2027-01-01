@@ -36,6 +36,7 @@
         form: form,
         rates: rates,
         waiting: waiting,
+        last: last,
         title: (waiting ? 'title.edit.refueling' : 'title.new.refueling')|trans,
         back_url: path(waiting and not (waiting.corrects ?? false) ? 'waiting_index' : 'refueling_index'),
     }, with_context = false) }}

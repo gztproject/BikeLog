@@ -59,6 +59,7 @@ title:
   myBikes: Moja vozila
   refueling: Točenja
   latestRefuelings: Zadnja točenja
+  jointRefuelling: Skupno točenje
   maintenance: Servisi
   workshop: Delavnica
   workshops: Delavnice
@@ -215,7 +216,6 @@ label:
   nameOptional: Čigavo (neobvezno)
   odometerOptional: Števec (neobvezno)
   pumpShows: Črpalka kaže
-  isFullOf: "Natočeno do vrha: %vehicle%"
   nextVehicle: "%number%. vozilo"
   sinceRefuelling: Od zadnjega točenja
   sincePurchase: Od nakupa
@@ -392,6 +392,8 @@ action:
   copyShareLink: Kopiraj povezavo
   openRefuelling: Odpri točenje
   addVehicleHere: Še eno vozilo na tej črpalki
+  fillEarlier: Toči prej
+  fillLater: Toči pozneje
   leaveOut: Odstrani vozilo
   saving: Shranjujem …
   show: Pokaži
@@ -909,6 +911,7 @@ help:
    share: "%whose%: %litres% l, %paid%"
    shareLitres: "%whose%: %litres% l"
    notAbove: Več kot za prejšnjim vozilom.
+   leftOut: Če ne vpišete ničesar, se izpusti.
    addVehicle: "Za vsakim vozilom vpišite, kaj kaže črpalka. Plačilo vpišete enkrat, na koncu."
    startTooHigh: Manj kot gorivo skupaj.
    eurosLater: lahko pozneje

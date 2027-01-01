@@ -59,6 +59,7 @@ title:
   myBikes: My vehicles
   refueling: Refuellings
   latestRefuelings: Latest refuellings
+  jointRefuelling: Joint refuelling
   maintenance: Services
   workshop: Workshop
   workshops: Workshops
@@ -249,7 +250,6 @@ label:
   nameOptional: Whose (optional)
   odometerOptional: Odometer (optional)
   pumpShows: Pump shows
-  isFullOf: "Filled to the top: %vehicle%"
   nextVehicle: "Vehicle %number%"
   sinceRefuelling: Since the last refuelling
   sincePurchase: Since the purchase
@@ -392,6 +392,8 @@ action:
   copyShareLink: Copy the link
   openRefuelling: Open the refuelling
   addVehicleHere: Another vehicle at this pump
+  fillEarlier: Fill earlier
+  fillLater: Fill later
   leaveOut: Remove vehicle
   saving: Saving …
   show: Show
@@ -910,6 +912,7 @@ help:
    share: "%whose%: %litres% l, %paid%"
    shareLitres: "%whose%: %litres% l"
    notAbove: More than after the vehicle before.
+   leftOut: Left out if you enter nothing.
    addVehicle: "After each vehicle, enter what the pump shows. The price is entered once, at the end."
    startTooHigh: Less than the total fuel.
    eurosLater: can wait

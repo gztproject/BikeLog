@@ -10,7 +10,7 @@ const { passesOn, showCodes } = require('./codes');
 const { setUpForm } = require('./form');
 const { PREFIX, readShare, stopOf, vehicleWith } = require('./share');
 const { showShots } = require('./shots');
-const { figuresAfter, litresOf, newId, timeOf } = require('./stop');
+const { currenciesAfter, figuresAfter, lastAfter, litresOf, newId, splitTurns, timeOf } = require('./stop');
 const { setUpTaking } = require('./taking');
 const { setUpTurns } = require('./turns');
 
@@ -97,46 +97,48 @@ function readStop(corrected, turns) {
         turns: [
             // Somebody before, when the pump did not begin at zero.
             ...(!before ? [] : [{ vehicle: null, name: '', odometer: null, reading: before, full: true, follows: true }]),
-            {
+            ...(turns.isJoint() ? turns.read() : [{
                 vehicle: field('bike').value,
                 name: '',
                 odometer: number('odometer'),
                 reading: number('fuelQuantity'),
                 full: field('isTankFull').checked,
                 follows: field('isNotBreakingContinuum').checked,
-            },
-            ...turns.read(),
+            }]),
         ],
     };
 }
 
 function fillIn(stop, turns) {
-    const own = stop.turns.findIndex((turn) => turn.vehicle !== null);
-    const turn = stop.turns[own];
+    const { before, there } = splitTurns(stop.turns);
     const write = (name, value, decimals = 2) => {
         field(name).value = value === null ? '' : value.toFixed(decimals);
     };
 
     field('datetime').value = formatDay(stop.day);
-    if ([...field('bike').options].some(({ value }) => value === turn.vehicle)) {
-        field('bike').value = turn.vehicle;
-    }
-    write('odometer', turn.odometer, 0);
-    write('fuelQuantity', turn.reading);
     write('price', stop.paid);
     write('euros', stop.euros);
     field('currency').value = stop.currency;
     field('comment').value = stop.comment;
     form.querySelector('#refueling-keep-photos').checked = stop.keepsPhotos ?? false;
-    field('isTankFull').checked = turn.full;
-    field('isNotBreakingContinuum').checked = turn.follows;
     field('latitude').value = stop.latitude ?? '';
     field('longitude').value = stop.longitude ?? '';
-    if (own > 0) {
+    if (before) {
         form.querySelector('#refueling-somebody-before').checked = true;
-        write('pumpStart', stop.turns[own - 1].reading);
+        write('pumpStart', before.reading);
     }
-    turns.fill(stop.turns.slice(own + 1));
+    if (there.length > 1) {
+        turns.fill(there);
+        return;
+    }
+    const [turn] = there;
+    if ([...field('bike').options].some(({ value }) => value === turn.vehicle)) {
+        field('bike').value = turn.vehicle;
+    }
+    write('odometer', turn.odometer, 0);
+    write('fuelQuantity', turn.reading);
+    field('isTankFull').checked = turn.full;
+    field('isNotBreakingContinuum').checked = turn.follows;
 }
 
 // The copy that was kept shows the vehicle of the day it was kept, and knows nothing of what was entered since.
@@ -154,6 +156,29 @@ function bringUpToDate(stops, corrected) {
         }
     }
     reckonWith(stops.map(({ stop }) => stop));
+    sortCurrencies(stops.map(({ stop }) => stop));
+}
+
+// The form begins with everybody who was at the pump the last time, unless it was opened for one vehicle.
+function beginWithTheLast(stops, turns) {
+    const isForOne = !window.location.pathname.endsWith('/new');
+    if (isForOne || !form.hasAttribute('data-fresh')) {
+        return;
+    }
+    const known = [...field('bike').options].map(({ value }) => value);
+    const last = lastAfter(JSON.parse(form.dataset.last ?? '[]'), stops).filter(({ vehicle }) => vehicle === null || known.includes(vehicle));
+    if (last.length > 1 && last.some(({ vehicle }) => vehicle !== null)) {
+        turns.fill(last.map((one) => ({ ...one, odometer: null, reading: null, full: true, follows: true })));
+    }
+}
+
+function sortCurrencies(stops) {
+    const choice = field('currency');
+    const chosen = choice.value;
+    const options = new Map([...choice.options].map((option) => [option.value, option]));
+
+    choice.append(...currenciesAfter([...options.keys()], stops).map((currency) => options.get(currency)).filter(Boolean));
+    choice.value = chosen;
 }
 
 // The next refuelling of each vehicle is measured from what is still on the device.
@@ -166,8 +191,9 @@ function reckonWith(stops) {
 // Says next to each field what the server found, and above the form what belongs to none of them.
 function showProblems(problems, stop, turns) {
     const alert = form.querySelector('[data-rejected]');
-    const ownTurn = stop.turns.findIndex((turn) => turn.vehicle !== null);
-    const fields = { odometer: 'odometer', paid: 'price', currency: 'price', euros: 'euros', day: 'datetime' };
+    // Somebody before has no fields but that of the reading.
+    const first = stop.turns.length - (turns.isJoint() ? turns.readings().length : 1);
+    const fields = { odometer: 'odometer', reading: 'fuelQuantity', paid: 'price', currency: 'price', euros: 'euros', day: 'datetime' };
 
     form.querySelectorAll('[data-problem]').forEach((message) => message.remove());
     form.querySelectorAll('.pump__row--wrong').forEach((row) => row.classList.remove('pump__row--wrong'));
@@ -175,8 +201,9 @@ function showProblems(problems, stop, turns) {
     alert.querySelector('ul').replaceChildren();
 
     for (const { turn, field: about, message } of problems) {
-        const name = about === 'reading' ? (turn === ownTurn ? 'fuelQuantity' : 'pumpStart') : fields[about];
-        const input = turn > ownTurn ? turns.fieldOf(turn - ownTurn - 1, about) : name && field(name);
+        const isOfOne = turn !== null && turn >= first && turns.isJoint();
+        const name = turn !== null && turn < first ? 'pumpStart' : fields[about];
+        const input = isOfOne ? turns.fieldOf(turn - first, about) : name && field(name);
         const row = input?.closest('.pump__row, .pump__turn-head, .pump__fields > div');
         const text = document.createElement(row ? 'div' : 'li');
         text.textContent = message;
@@ -458,6 +485,8 @@ function setUpSending(corrected, turns, { corrects, late }) {
     const turns = setUpTurns(form, { isLate: filled !== null });
     if (filled) {
         fillIn(filled, turns);
+    } else {
+        beginWithTheLast(entries.map(({ stop }) => stop), turns);
     }
     setUpForm(form, { isLate: filled !== null, turns });
     ['bike', 'datetime'].forEach((name) => field(name).dispatchEvent(new Event('change', { bubbles: true })));

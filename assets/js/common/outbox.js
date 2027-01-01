@@ -3,6 +3,15 @@
 const outbox = require('../../../public/outbox');
 
 const PAGE_HAS_SETTLED = 1500;
+const CHANGED = 'bikelog-form-changed';
+
+// Something was saved, and the form that is kept does not know of it yet. Remembered for the next page, when this one is
+// left before it has settled.
+const change = {
+    happened: () => { try { sessionStorage.setItem(CHANGED, '1'); } catch (error) { /* Then only this page knows. */ } },
+    isOpen: () => { try { return sessionStorage.getItem(CHANGED) !== null; } catch (error) { return false; } },
+    isDone: () => { try { sessionStorage.removeItem(CHANGED); } catch (error) { /* It was not remembered either. */ } },
+};
 
 function setUpOutbox(notice) {
     const { user, url, texts, links } = JSON.parse(notice.dataset.outbox);
@@ -67,12 +76,17 @@ function setUpOutbox(notice) {
 
     // After the page, so that it does not wait for this. A green message says that something was saved just now.
     if (navigator.serviceWorker && !isKept) {
+        const isSaved = document.querySelector('.messages .alert-success') !== null;
+        if (isSaved) {
+            change.happened();
+        }
         setTimeout(async () => {
             const { active } = await navigator.serviceWorker.ready;
             if (isLeaving) {
                 return;
             }
-            active?.postMessage({ type: 'keep-form', user, language: document.documentElement.lang, isChanged: document.querySelector('.messages .alert-success') !== null });
+            active?.postMessage({ type: 'keep-form', user, language: document.documentElement.lang, isChanged: isSaved || change.isOpen() });
+            change.isDone();
         }, PAGE_HAS_SETTLED);
     }
 

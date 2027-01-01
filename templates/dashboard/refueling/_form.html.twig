@@ -14,9 +14,10 @@
 {% endmacro %}
 
 {# With a choice of units, the one that is chosen shows in place of unit, and choosing another one is a touch on it. #}
-{% macro figure(field, unit, hint, small = false, hidden = false, units = null) %}
+{# Alone is for what is asked below the name of each vehicle when there are several (assets/js/refueling/turns.js). #}
+{% macro figure(field, unit, hint, small = false, hidden = false, units = null, alone = false) %}
     {% set wrong = field.vars.errors|length > 0 %}
-    <div class="pump__row{{ small ? ' pump__row--small' }}{{ wrong ? ' pump__row--wrong' }}"{{ hidden ? ' hidden' }}>
+    <div class="pump__row{{ small ? ' pump__row--small' }}{{ wrong ? ' pump__row--wrong' }}"{{ hidden ? ' hidden' }}{{ alone ? ' data-alone' }}>
         {{ form_label(field) }}
         {{ form_widget(field, {attr: {
             class: 'pump__number',
@@ -51,6 +52,7 @@
     'data-fresh': not edit and not form.vars.submitted,
     'data-sending': edit ? false : {url: path('pump_stop_send'), user: app.user.id, waiting: path('waiting_index')}|json_encode,
     'data-waiting': waiting|default(null) ? waiting|json_encode : false,
+    'data-last': last|default([]) ? last|json_encode : false,
     'data-texts': {
         below: 'help.pump.below'|trans,
         above: 'help.pump.above'|trans,
@@ -76,11 +78,9 @@
         eurosLater: 'help.pump.eurosLater'|trans,
         yourShare: 'help.pump.yourShare'|trans,
         notAbove: 'help.pump.notAbove'|trans,
+        leftOut: 'help.pump.leftOut'|trans,
         odometer: 'label.odometer'|trans,
         odometerOptional: 'label.odometerOptional'|trans,
-        pumpShows: 'label.pumpShows'|trans,
-        isFull: 'label.isTankFull'|trans,
-        isFullOf: 'label.isFullOf'|trans,
         nextVehicle: 'label.nextVehicle'|trans,
     }|json_encode,
 }}) }}
@@ -95,7 +95,8 @@
             <p class="pump__vehicle" id="refueling-vehicle">{{ bike.name }}</p>
             {% else %}
             {{ form_label(form.bike, null, {label_attr: {class: 'visually-hidden'}}) }}
-            {{ form_widget(form.bike, {attr: {class: 'pump__vehicle'}}) }}
+            {{ form_widget(form.bike, {attr: {class: 'pump__vehicle', 'data-alone': true}}) }}
+            <p class="pump__vehicle" data-together>{{ 'title.jointRefuelling'|trans }}</p>
             {# Photos now, figures later (assets/js/refueling/taking.js). Without the script there is only the form. #}
             <button type="button" class="pump__photos" data-take-photos hidden>
                 {{ include('common/_icon.html.twig', {name: 'camera', size: 26}, with_context = false) }}
@@ -121,10 +122,10 @@
         {% endif %}
 
         <div class="pump__sheet">
-            {{ _self.figure(form.odometer, 'km', 'refueling-odometer-feedback') }}
+            {{ _self.figure(form.odometer, 'km', 'refueling-odometer-feedback', alone: not edit) }}
             {% if not edit %}
             {# What a trip meter shows. It is not saved: it fills in the odometer, and the other way round. #}
-            <div class="pump__row pump__row--small" data-since hidden>
+            <div class="pump__row pump__row--small" data-since data-alone hidden>
                 <label for="refueling-relative-mileage">{{ 'label.sinceRefuelling'|trans }}</label>
                 <input type="text" id="refueling-relative-mileage" class="pump__number" inputmode="numeric" placeholder="0">
                 <span class="pump__unit" aria-hidden="true">km</span>
@@ -134,16 +135,21 @@
             {# What the pump showed when somebody else was done. The next two figures are then for everybody together. #}
             {{ _self.figure(form.pumpStart, 'l', 'refueling-start-feedback', true, not somebodyBefore) }}
             {% endif %}
-            {{ _self.figure(form.fuelQuantity, 'l', null) }}
+            {{ _self.figure(form.fuelQuantity, 'l', null, alone: not edit) }}
             {% if not edit %}
-            {# The vehicles that are filled after it at the same pump (assets/js/refueling/turns.js). #}
+            {# All the vehicles, once there are several at the same pump, in the order they are filled (assets/js/refueling/turns.js). #}
             <div data-turns></div>
             <template data-turn-template>
                 <fieldset class="pump__turn">
                     <legend class="visually-hidden" data-part="number"></legend>
                     <div class="pump__turn-head">
+                        <span data-part="place" aria-hidden="true"></span>
                         <select class="pump__vehicle" data-part="vehicle" aria-label="{{ 'label.bike'|trans }}"><option value="">{{ 'label.somebodyElse'|trans }}</option></select>
-                        <button type="button" class="pump__remove" data-part="remove" aria-label="{{ 'action.leaveOut'|trans }}">{{ include('common/_icon.html.twig', {name: 'close', size: 22}, with_context = false) }}</button>
+                        <span class="pump__turn-buttons">
+                            <button type="button" data-part="up" aria-label="{{ 'action.fillEarlier'|trans }}">{{ include('common/_icon.html.twig', {name: 'moveUp', size: 22}, with_context = false) }}</button>
+                            <button type="button" data-part="down" aria-label="{{ 'action.fillLater'|trans }}">{{ include('common/_icon.html.twig', {name: 'moveDown', size: 22}, with_context = false) }}</button>
+                            <button type="button" data-part="remove" aria-label="{{ 'action.leaveOut'|trans }}">{{ include('common/_icon.html.twig', {name: 'close', size: 22}, with_context = false) }}</button>
+                        </span>
                     </div>
                     <div class="pump__row pump__row--small" hidden>
                         <label>{{ 'label.nameOptional'|trans }}</label>
@@ -155,17 +161,22 @@
                         <span class="pump__unit" aria-hidden="true">km</span>
                         <p class="pump__message" hidden></p>
                     </div>
+                    <div class="pump__row pump__row--small" hidden>
+                        <label>{{ 'label.sinceRefuelling'|trans }}</label>
+                        <input type="text" class="pump__number" data-part="since" inputmode="numeric" placeholder="0">
+                        <span class="pump__unit" aria-hidden="true">km</span>
+                    </div>
                     <div class="pump__row">
                         <label>{{ 'label.pumpShows'|trans }}</label>
-                        <input type="text" class="pump__number" data-part="reading" inputmode="decimal" placeholder="0.00" required>
+                        <input type="text" class="pump__number" data-part="reading" inputmode="decimal" placeholder="0.00">
                         <span class="pump__unit" aria-hidden="true">l</span>
                         <p class="pump__message" hidden></p>
                     </div>
                     <label class="pump__row pump__row--small pump__row--tick">
                         <span>{{ form.isTankFull.vars.label|trans }}</span>
-                        <output data-part="result"></output>
                         <input type="checkbox" class="tick" data-part="full" checked>
                     </label>
+                    <output class="pump__row pump__turn-result"><b data-part="result"></b><span data-part="verdict"></span></output>
                 </fieldset>
             </template>
             {% endif %}
@@ -175,14 +186,14 @@
 
         <output class="pump__result" for="{{ form.odometer.vars.id }} {{ form.fuelQuantity.vars.id }} {{ form.price.vars.id }}">
             {% if not edit %}<span class="pump__share" data-share hidden></span>{% endif %}
-            <span class="pump__outcome"><b data-consumption>–</b> l/100 km<span class="pump__verdict" data-verdict></span></span>
+            <span class="pump__outcome"{{ edit ? '' : ' data-alone' }}><b data-consumption>–</b> l/100 km<span class="pump__verdict" data-verdict></span></span>
             <span class="pump__outcome"><b data-per-litre>–</b> {{ 'label.pricePerLitre'|trans }}</span>
         </output>
     </div>
 
     <div class="pump__rest">
-        <label class="pump__option">
-            <span data-full>{{ form.isTankFull.vars.label|trans }}</span>
+        <label class="pump__option"{{ edit ? '' : ' data-alone' }}>
+            <span>{{ form.isTankFull.vars.label|trans }}</span>
             {{ form_widget(form.isTankFull, {attr: {class: 'tick'}}) }}
         </label>
         {{ _self.errors(form.isTankFull) }}
@@ -251,7 +262,7 @@
                     {{ form_widget(form.comment, {attr: {class: 'form-control'}}) }}
                     {{ _self.errors(form.comment) }}
                 </div>
-                <label class="pump__option">
+                <label class="pump__option"{{ edit ? '' : ' data-alone' }}>
                     <span>
                         {{ form.isNotBreakingContinuum.vars.label|trans }}
                         <small>{{ 'help.refuelingContinuum'|trans }}</small>
@@ -259,6 +270,19 @@
                     {{ form_widget(form.isNotBreakingContinuum, {attr: {class: 'tick'}}) }}
                 </label>
                 {{ _self.errors(form.isNotBreakingContinuum) }}
+                {% if not edit %}
+                {# The same for each of several vehicles. #}
+                <fieldset class="pump__previous" data-together>
+                    <legend>
+                        {{ form.isNotBreakingContinuum.vars.label|trans }}
+                        <small>{{ 'help.refuelingContinuum'|trans }}</small>
+                    </legend>
+                    <div data-previous></div>
+                    <template data-previous-template>
+                        <label class="pump__option"><span></span><input type="checkbox" class="tick" checked></label>
+                    </template>
+                </fieldset>
+                {% endif %}
             </div>
         </details>
 
@@ -279,7 +303,7 @@
         {% set latest = choice.data.refuelingsInOrder|slice(-4)|reverse %}
         {% if latest is not empty %}
         <section class="pump__latest" data-latest="{{ choice.value }}"{% if choice.value != form.bike.vars.value %} hidden{% endif %}>
-            <h2>{{ 'title.latestRefuelings'|trans }}</h2>
+            <h2>{{ 'title.latestRefuelings'|trans }}<span data-together>: {{ choice.data.name }}</span></h2>
             <ul>
                 {% for refueling in latest %}
                 <li>

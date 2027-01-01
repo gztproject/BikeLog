@@ -383,11 +383,13 @@ select.pump__vehicle {
 }
 
 .pump__turn-head {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
+    gap: 0 0.5rem;
     padding: 0 0.25rem 0 0.875rem;
+    font-size: var(--text-large);
+    font-weight: 700;
     color: var(--theme-on-vehicle);
     background: var(--vehicle);
 
@@ -400,21 +402,35 @@ select.pump__vehicle {
         accent-color: var(--theme-on-sheet-soft);
     }
 
+    select {
+        justify-self: start;
+    }
+
     .form-error-list {
-        flex-basis: 100%;
+        grid-column: 1 / -1;
         padding-bottom: 0.5rem;
+        font-size: var(--text-base);
     }
 }
 
-.pump__remove {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    color: inherit;
-    background: none;
-    border: 0;
+// In what order they are filled, and out of the line.
+.pump__turn-buttons {
+    display: flex;
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        color: inherit;
+        background: none;
+        border: 0;
+
+        &:disabled {
+            opacity: 0.35;
+        }
+    }
 }
 
 .pump__row--tick {
@@ -425,15 +441,64 @@ select.pump__vehicle {
     color: var(--theme-on-sheet-soft);
     cursor: pointer;
 
-    output {
+    .tick {
+        grid-column: 3;
+    }
+}
+
+// What this one got. Nothing is there until it is known.
+.pump__turn-result {
+    display: block;
+    padding-block: 0.375rem 0.5rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--theme-on-sheet);
+
+    &:not(:has(:not(:empty))) {
+        display: none;
+    }
+
+    span {
+        display: block;
+        font-size: var(--text-base);
+    }
+}
+
+// The name of the first one goes up to the edge.
+.pump[data-joint] .pump__sheet {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+// With several vehicles everything about one of them is below its name.
+.pump[data-joint] [data-alone],
+.pump:not([data-joint]) [data-together] {
+    display: none;
+}
+
+.pump__previous {
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+
+    legend {
+        margin: 0;
+        font-size: var(--text-base);
         font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        text-align: right;
-        color: var(--theme-on-sheet);
+    }
+
+    small {
+        display: block;
+        font-size: var(--text-small);
+        color: var(--theme-soft);
     }
 }
 
 // What comes after the other vehicles is for everybody together.
+[data-turns] + template + .pump__row {
+    border-top: var(--line) solid var(--theme-sheet-rule);
+}
+
 [data-turns]:not(:empty) + template + .pump__row {
     border-top: 0.5rem solid var(--vehicle);
 }

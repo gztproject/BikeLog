@@ -346,6 +346,82 @@ final class PumpStopTest extends CatalogueWebTestCase
         self::assertSame(20000, $this->reload(Bike::class, $this->bike)->getLastRefueling()->getOdometer());
     }
 
+    public function testTwoThatChangePlacesStayTheSameRefuellings(): void
+    {
+        $second = $this->addBike('rider', null, 'Virago');
+        $sent = $this->joint($second);
+        $this->send($sent);
+        $ids = [$this->saved(20200)->getId(), $this->saved(11000)->getId()];
+
+        // The vehicles change places. What the pump showed after the first and after the second of them stays.
+        $turns = $sent['turns'];
+        $sent['turns'][0] = ['reading' => $turns[0]['reading']] + $turns[1];
+        $sent['turns'][1] = ['reading' => $turns[1]['reading']] + $turns[0];
+        self::assertSame('recorded', $this->send($sent, keep: false, corrects: true)['state']);
+
+        self::assertSame([11.42, 8.63], [$this->saved(11000)->getFuelQuantity(), $this->saved(20200)->getFuelQuantity()]);
+        self::assertTrue($this->saved(20200)->getId()->equals($ids[0]));
+        self::assertTrue($this->saved(11000)->getId()->equals($ids[1]));
+        self::assertCount(3, $this->refuellings());
+    }
+
+    public function testTheFormBeginsWithThoseWhoWereThereTheLastTimeInTheirOrder(): void
+    {
+        $second = $this->addBike('rider', null, 'Virago');
+        [$tracer, $virago] = [(string) $this->bike->getId(), (string) $second->getId()];
+        self::assertSame([$tracer], $this->last(), 'The only one that was refuelled so far.');
+
+        $sent = $this->joint($second);
+        $sent['turns'] = [['reading' => 2.0, 'vehicle' => null, 'name' => '', 'odometer' => null], ['reading' => 11.0] + $sent['turns'][1], ['reading' => 12.0] + $sent['turns'][2], ['reading' => 20.0] + $sent['turns'][0]];
+        $this->send(['time' => '10:00'] + $sent);
+        self::assertSame([$virago, 'Maja', $tracer], $this->last(), 'Who was there before the rider came is not one of them.');
+        self::assertSame($virago, $this->rider->getCrawler()->filter('#refueling_bike option[selected]')->attr('value'));
+
+        // Opened for one vehicle it is about that one.
+        self::assertNull($this->rider->request('GET', '/dashboard/refueling/new/'.$tracer)->filter('.pump')->attr('data-last'));
+
+        // One that was added later for a day before does not count, and the next one alone does.
+        $this->send(['day' => $this->day(-3)] + $this->stop(20100, 3));
+        self::assertSame([$virago, 'Maja', $tracer], $this->last());
+        $this->send(['time' => '12:00'] + $this->stop(20300, 4));
+        self::assertSame([$tracer], $this->last());
+    }
+
+    public function testTheLastOfSeveralThatAreSentAtOnceIsToldByItsTime(): void
+    {
+        $second = $this->addBike('rider', null, 'Virago');
+        $this->send(['time' => '15:00'] + $this->joint($second));
+        $this->send(['time' => '09:00'] + $this->stop(20100, 1));
+
+        self::assertCount(3, $this->last());
+    }
+
+    public function testAVehicleThatIsGoneIsNotAmongTheLast(): void
+    {
+        $this->enforceForeignKeys();
+        $this->rider = $this->browserInEnglish('rider');
+        $second = $this->addBike('rider', null, 'Virago');
+        $this->send($this->joint($second));
+        $page = $this->rider->request('GET', '/dashboard/refueling/'.$this->saved(11000)->getId().'/edit');
+        $this->rider->submit($page->filter('form[action$="/delete"]')->form());
+
+        self::assertSame([(string) $this->bike->getId(), 'Maja'], $this->last());
+    }
+
+    public function testSomebodyElseCanBeTheFirstInTheLineWithANameAndAnOdometer(): void
+    {
+        $sent = $this->joint($this->addBike('rider', null, 'Virago'));
+        $last = array_pop($sent['turns']);
+        $sent['turns'] = [['reading' => 4.0, 'odometer' => 7000] + $last, ...$sent['turns']];
+        self::assertSame('recorded', $this->send($sent)['state']);
+        self::assertSame(7.42, $this->saved(20200)->getFuelQuantity());
+
+        $page = $this->rider->request('GET', '/dashboard/refueling/'.$this->saved(20200)->getId().'/edit');
+        $page = $this->rider->click($page->selectLink('Correct together')->link());
+        $first = json_decode($page->filter('.pump')->attr('data-waiting'), true, 512, JSON_THROW_ON_ERROR)['stop']['turns'][0];
+        self::assertSame([null, 'Maja', 7000], [$first['vehicle'], $first['name'], $first['odometer']]);
+    }
+
     public function testOnceOneOfThemHasOtherFiguresEachStandsForItself(): void
     {
         $second = $this->addBike('rider', null, 'Virago');
@@ -440,6 +516,16 @@ final class PumpStopTest extends CatalogueWebTestCase
                 ['vehicle' => null, 'name' => 'Maja', 'odometer' => null, 'reading' => 25],
             ],
         ] + $this->stop(20200, 1);
+    }
+
+    /**
+     * @return list<string> the ids of the vehicles the form begins with, and the names of those of somebody else
+     */
+    private function last(): array
+    {
+        $last = json_decode($this->rider->request('GET', '/dashboard/refueling/new')->filter('.pump')->attr('data-last'), true, 512, JSON_THROW_ON_ERROR);
+
+        return array_map(static fn (array $one): string => $one['vehicle'] ?? $one['name'], $last);
     }
 
     private function day(int $offset): string

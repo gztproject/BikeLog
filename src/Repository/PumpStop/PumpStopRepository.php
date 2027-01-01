@@ -29,6 +29,23 @@ class PumpStopRepository extends ServiceEntityRepository
     }
 
     /**
+     * The latest one that became refuellings, of which at least one is still there.
+     */
+    public function lastRecordedOf(User $user): ?PumpStop
+    {
+        return $this->createQueryBuilder('s')
+            ->join('s.turns', 't')
+            ->where('s.createdBy = :user')
+            ->andWhere('t.refueling IS NOT NULL')
+            ->setParameter('user', $user->getId(), 'uuid')
+            ->orderBy('s.happenedOn', 'DESC')
+            ->addOrderBy('s.createdOn', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
      * @return list<PumpStop> that did not become refuellings yet, the oldest first
      */
     public function waitingOf(User $user): array

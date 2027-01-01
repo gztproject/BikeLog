@@ -8,7 +8,8 @@ use App\Entity\User\User;
 /**
  * What a currency was worth the last time its rider paid with it and entered
  * the euros: a suggestion for the next one. No exchange rate is asked for
- * anywhere else, and a bank would count its own anyway.
+ * anywhere else, and a bank would count its own anyway. Also which currencies
+ * the rider used, and which one is likely to be next.
  */
 final class EuroRates
 {
@@ -53,8 +54,31 @@ final class EuroRates
         return $last !== null && $last->getCreatedOn() >= new \DateTime('-7 days') ? $last->getPaidCurrency() : Currencies::EURO;
     }
 
+    /**
+     * What the rider paid with so far, the currency of the latest refuelling first. Several that were sent from the phone
+     * at once were entered in the same second, and then the odometer tells which is the latest.
+     *
+     * @return list<string>
+     */
+    public function usedCurrencies(User $user): array
+    {
+        $last = [];
+        foreach ($user->getBikes() as $bike) {
+            foreach ($bike->getRefuelings() as $refueling) {
+                $currency = $refueling->getPaidCurrency();
+                $when = [$refueling->getDate(), $refueling->getCreatedOn(), $refueling->getOdometer()];
+                if (! isset($last[$currency]) || $when > $last[$currency]) {
+                    $last[$currency] = $when;
+                }
+            }
+        }
+        arsort($last);
+
+        return array_keys($last);
+    }
+
     private static function isEnteredAfter(Refueling $one, Refueling $other): bool
     {
-        return [$one->getCreatedOn(), $one->getDate()] > [$other->getCreatedOn(), $other->getDate()];
+        return [$one->getCreatedOn(), $one->getDate(), $one->getOdometer()] > [$other->getCreatedOn(), $other->getDate(), $other->getOdometer()];
     }
 }

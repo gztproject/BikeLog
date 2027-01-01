@@ -103,6 +103,14 @@ class PumpTurn
         $this->refueling = null;
     }
 
+    /**
+     * Whether nothing is known of it but what the pump showed: somebody who was done before the rider came.
+     */
+    public function isOnlyAReading(): bool
+    {
+        return ! $this->isOwn && $this->name === '' && $this->odometer === null && $this->isTankFull;
+    }
+
     public function became(Refueling $refueling): void
     {
         $this->refueling = $refueling;

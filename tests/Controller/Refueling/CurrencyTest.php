@@ -110,6 +110,29 @@ final class CurrencyTest extends CatalogueWebTestCase
         self::assertSame('EUR', $chosen());
     }
 
+    public function testCurrenciesThatWereUsedComeFirstAndTheOthersFollowByTheAlphabet(): void
+    {
+        $offered = fn (string $url = '/dashboard/refueling/new'): array => $this->rider->request('GET', $url)->filter('#refueling_currency option')->each(static fn (Crawler $option): string => $option->attr('value'));
+        $others = static fn (string ...$used): array => array_values(array_diff(['ALL', 'AUD', 'BAM', 'BGN', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'GEL', 'HRK', 'HUF', 'ISK', 'MAD', 'MDL', 'MKD', 'NOK', 'NZD', 'PLN', 'RON', 'RSD', 'SEK', 'TND', 'TRY', 'UAH', 'USD'], $used));
+        self::assertSame(['EUR', ...$others('EUR')], $offered());
+
+        $this->refuel(20200, '10', '6201', 'HUF');
+        $this->refuel(20400, '10', '20', 'CHF');
+        $this->entityManager()->getConnection()->executeStatement('UPDATE refueling SET created_on = ?, datetime = ? WHERE odometer > 20000', [(new \DateTime())->format('Y-m-d H:i:s'), (new \DateTime('today'))->format('Y-m-d H:i:s')]);
+        self::assertSame(['CHF', 'HUF', 'EUR', ...$others('CHF', 'HUF', 'EUR')], $offered(), 'sent from the phone at once, in the same second');
+        self::assertSame('CHF', $this->rider->getCrawler()->filter('#refueling_currency option[selected]')->attr('value'));
+
+        // It is about the day of the refuelling, not about when it was entered.
+        $this->entityManager()->getConnection()->executeStatement('UPDATE refueling SET datetime = ? WHERE odometer = 20400', [(new \DateTime('-20 days'))->format('Y-m-d H:i:s')]);
+        $order = ['HUF', 'EUR', 'CHF', ...$others('CHF', 'HUF', 'EUR')];
+        self::assertSame($order, $offered());
+        self::assertSame($order, $offered('/dashboard/refueling/'.$this->saved(20200)->getId().'/edit'));
+
+        $this->addBike('other-rider', null);
+        $this->rider = $this->browserInEnglish('other-rider');
+        self::assertSame($others(), $offered(), 'what somebody else paid with does not count');
+    }
+
     public function testSomebodyFilledBeforeTheRiderAbroad(): void
     {
         $this->refuel(20200, '20', '12000', 'HUF', '30', '5');

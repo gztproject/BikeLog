@@ -35,25 +35,33 @@ function setUpForm(form, { isLate = false, turns = null } = {}) {
 
     const isJoint = () => turns?.isJoint() ?? false;
 
-    // What went into this vehicle, and into each of those after it. Alone it is all that the pump shows.
-    function share() {
-        const before = somebodyBefore?.checked ? parseNumber(pumpStart.value) : 0;
-        const shown = { litres: parseNumber(litres.value), paid: parseNumber(paid.value) };
-        if (before === 0 && !isJoint()) {
-            return [shown];
-        }
-        const all = shares({ readings: [...(before === 0 ? [] : [before]), shown.litres, ...(turns?.readings() ?? [])], paid: shown.paid });
+    const amount = () => parseNumber(paid.value);
+    const before = () => (somebodyBefore?.checked ? parseNumber(pumpStart.value) : 0);
 
-        return before === 0 ? all : all.slice(1);
+    // What went into the vehicle: all that the pump shows, or what it shows less what it began with.
+    function share() {
+        const shown = { litres: parseNumber(litres.value), paid: amount() };
+
+        return before() === 0 ? shown : ownShare({ before: before(), ...shown });
+    }
+
+    // With others at the pump each of them has its own result, and only the price per litre is the same for all.
+    function showJointResult() {
+        const readings = turns.readings();
+        const all = shares({ readings: before() === 0 ? readings : [before(), ...readings], paid: amount() });
+        const total = readings.at(-1);
+
+        turns.show(before() === 0 ? all : all.slice(1), currency.value);
+        write('[data-per-litre]', total > 0 && amount() !== null ? formatPerLitre(amount() / total, currency.value) : '–');
     }
 
     function showShare(share) {
         if (!somebodyBefore) {
             return;
         }
-        const known = (somebodyBefore.checked || isJoint()) && share.litres !== null;
+        const known = somebodyBefore.checked && share.litres !== null;
         const text = (share.paid === null ? texts.shareLitres : texts.share)
-            .replace('%whose%', isJoint() ? vehicleField.selectedOptions[0].text : texts.yourShare);
+            .replace('%whose%', texts.yourShare);
 
         find('[data-share]').hidden = !known;
         write('[data-share]', known
@@ -62,8 +70,12 @@ function setUpForm(form, { isLate = false, turns = null } = {}) {
     }
 
     function showResult() {
+        if (isJoint()) {
+            showJointResult();
+            return;
+        }
         const figures = vehicle();
-        const [own, ...others] = share();
+        const own = share();
         const { consumption, pricePerLitre, verdict } = reckon(figures, {
             day: day(),
             odometer: parseNumber(odometer.value),
@@ -74,7 +86,6 @@ function setUpForm(form, { isLate = false, turns = null } = {}) {
         });
 
         showShare(own);
-        turns?.show(others, { day: day(), currency: currency.value });
         write('[data-consumption]', consumption === null ? '–' : formatNumber(consumption, 2));
         write('[data-per-litre]', pricePerLitre === null ? '–' : formatPerLitre(pricePerLitre, currency.value));
         write('[data-verdict]', verdict === null ? '' : texts[verdict].replace('%average%', formatNumber(figures.average ?? 0, 2)));
@@ -98,8 +109,9 @@ function setUpForm(form, { isLate = false, turns = null } = {}) {
         if (!somebodyBefore) {
             return;
         }
-        const [before, total] = [pumpStart, litres].map((field) => parseNumber(field.value));
-        const message = somebodyBefore.checked && before !== null && total !== null && ownShare({ before, litres: total, paid: null }).litres === null
+        // With others at the pump the first of them says it (./turns.js).
+        const total = isJoint() ? null : parseNumber(litres.value);
+        const message = before() !== null && total !== null && ownShare({ before: before(), litres: total, paid: null }).litres === null && somebodyBefore.checked
             ? texts.startTooHigh
             : '';
 
@@ -124,26 +136,24 @@ function setUpForm(form, { isLate = false, turns = null } = {}) {
         showLabels();
     }
 
-    // With others at the pump the figures are for everybody together, and the tick is for one of them.
+    // With others at the pump the figures are for everybody together.
     function showLabels() {
         const isShared = somebodyBefore?.checked ?? false;
         const label = (name) => form.querySelector(`label[for="refueling_${name}"]`);
 
-        label('fuelQuantity').textContent = isJoint() ? texts.pumpShows : isShared ? texts.fuelTotal : texts.fuel;
+        label('fuelQuantity').textContent = isShared ? texts.fuelTotal : texts.fuel;
         label('price').textContent = isJoint() || isShared ? texts.paidTotal : texts.paid;
-        write('[data-full]', isJoint() ? texts.isFullOf.replace('%vehicle%', vehicleField.selectedOptions[0].text) : texts.isFull);
     }
 
     // What another currency comes to is entered later as well, so the field only offers it. The last rate is a hint.
     function showCurrency() {
         const isForeign = !isEuro(currency.value);
         const rate = rates[currency.value]?.rate;
-        const amount = parseNumber(paid.value);
 
         write('[data-unit]', currencySign(currency.value));
         euros.closest('.pump__row').hidden = !isForeign;
         euros.disabled = !isForeign;
-        euros.placeholder = rate && amount ? `≈ ${formatNumber(amount * rate, 2)}` : texts.eurosLater;
+        euros.placeholder = rate && amount() ? `≈ ${formatNumber(amount() * rate, 2)}` : texts.eurosLater;
     }
 
     function showTrip() {
@@ -160,8 +170,9 @@ function setUpForm(form, { isLate = false, turns = null } = {}) {
 
     function showVehicle() {
         form.dataset.vehicle = vehicle().colour;
+        const shown = isJoint() ? turns.vehicles() : [vehicleField.value];
         form.querySelectorAll('[data-latest]').forEach((list) => {
-            list.hidden = list.dataset.latest !== vehicleField.value;
+            list.hidden = !shown.includes(list.dataset.latest);
         });
     }
 
@@ -224,8 +235,10 @@ function setUpForm(form, { isLate = false, turns = null } = {}) {
     }, true);
 
     turns?.onChange(() => {
+        showVehicle();
         showLabels();
-        showResult();
+        checkStart(true);
+        refresh();
     });
     showSomebodyBefore();
     showCurrency();

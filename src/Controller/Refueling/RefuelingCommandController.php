@@ -13,6 +13,7 @@ use App\Entity\PumpStop\PumpStop;
 use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Entity\Refueling\Refueling;
 use App\Entity\Refueling\UpdateRefuelingCommand;
+use App\PumpStop\LastVehicles;
 use App\PumpStop\Problem;
 use App\PumpStop\PumpStopJson;
 use App\PumpStop\PumpStops;
@@ -36,18 +37,20 @@ class RefuelingCommandController extends AbstractController {
 	}
 
 	#[Route('/dashboard/refueling/new', methods: ['GET', 'POST'], name: 'refueling_new')]
-    public function new(Request $request, ManagerRegistry $doctrine, TranslatorInterface $translator, RefuelingChain $chain): Response {
-		$bikes = $this->getUser ()->getBikes ()->toArray ();
-		if ($bikes === [ ]) {
+    public function new(Request $request, ManagerRegistry $doctrine, TranslatorInterface $translator, RefuelingChain $chain, LastVehicles $lastVehicles): Response {
+		$bikes = $this->getUser ()->getBikes ();
+		if ($bikes->isEmpty ()) {
 			$this->addFlash ( 'info', 'flash.refueling.vehicleFirst' );
 
 			return $this->redirectToRoute ( 'bike_new' );
 		}
 
-		// The vehicle that was refuelled last is the likeliest one to be refuelled now.
-		usort ( $bikes, static fn (Bike $a, Bike $b): int => $b->getLastRefueling ()?->getDate () <=> $a->getLastRefueling ()?->getDate () );
+		// Those that were refuelled last are the likeliest ones to be refuelled now.
+		$last = $lastVehicles->of ( $this->getUser () );
+		$first = array_values ( array_filter ( array_column ( $last, 'vehicle' ) ) ) [0] ?? null;
+		$bike = $bikes->filter ( static fn (Bike $bike): bool => ( string ) $bike->getId () === $first )->first () ?: $bikes->first ();
 
-		return $this->compileForm ( $this->newCommand ( $bikes [0] ), $request, $doctrine, $translator, $chain );
+		return $this->compileForm ( $this->newCommand ( $bike ), $request, $doctrine, $translator, $chain, last: $last );
 	}
 
 	#[Route('/dashboard/refueling/new/{id<' . self::UUID . '>}', methods: ['GET', 'POST'], name: 'refueling_new_id')]
@@ -209,13 +212,15 @@ class RefuelingCommandController extends AbstractController {
 	 *
 	 * @param Bike|null $shortcut the vehicle whose own form this is, for a shortcut on a phone
 	 * @param array{stop: array<string, mixed>, problems: Problem[], photos: list<array{id: string, url: string}>, corrects?: bool, figures?: array<string, mixed>}|null $stop one that is corrected, to fill the form in with
+	 * @param list<array{vehicle: string|null, name: string}> $last who was at the pump the last time, to begin with
 	 */
-	private function page(FormInterface $form, ?Bike $shortcut = null, ?array $stop = null): Response {
+	private function page(FormInterface $form, ?Bike $shortcut = null, ?array $stop = null, array $last = [ ]): Response {
 		return $this->render ( 'dashboard/refueling/new.html.twig', [ 
 				'form' => $form->createView (),
 				'rates' => $this->rates->of ( $this->getUser () ),
 				'shortcut' => $shortcut,
-				'waiting' => $stop
+				'waiting' => $stop,
+				'last' => $last
 		] );
 	}
 
@@ -224,9 +229,10 @@ class RefuelingCommandController extends AbstractController {
 	 * @param CreateRefuelingCommand $crc
 	 * @param Request $request
 	 * @param Bike|null $shortcut the vehicle whose own form this is, for a shortcut on a phone
+	 * @param list<array{vehicle: string|null, name: string}> $last who was at the pump the last time
 	 * @return Response
 	 */
-	private function compileForm(CreateRefuelingCommand $crc, Request $request, ManagerRegistry $doctrine, TranslatorInterface $translator, RefuelingChain $chain, ?Bike $shortcut = null): Response {
+	private function compileForm(CreateRefuelingCommand $crc, Request $request, ManagerRegistry $doctrine, TranslatorInterface $translator, RefuelingChain $chain, ?Bike $shortcut = null, array $last = [ ]): Response {
 		$form = $this->createForm ( RefuelingType::class, $crc, ['user' => $this->getUser()] );
 
 		$form->handleRequest ( $request );
@@ -256,6 +262,6 @@ class RefuelingCommandController extends AbstractController {
 			}
 		}
 
-		return $this->page ( $form, $shortcut );
+		return $this->page ( $form, $shortcut, last: $last );
 	}
 }
