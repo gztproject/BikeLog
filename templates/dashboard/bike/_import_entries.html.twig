@@ -14,7 +14,7 @@
                     {%- if not told.isTankFull %}, {{ 'label.partlyFilled'|trans }}{% endif %}
                     {%- if not told.isNotBreakingContinuum %}, {{ 'label.import.gap'|trans }}{% endif %}
                 {%- else -%}
-                    {{ told.maintenanceTaskCommands|map(done => done.task|localized)|join(', ') }}
+                    {{ told.maintenanceTaskCommands|map(done => done.task ? done.task|localized ~ (done.comment is empty ? '' : ' (' ~ done.comment ~ ')') : done.comment)|join(', ') }}
                 {%- endif -%}
             </small>
             {% if told.comment is not empty %}<small class="import-entry__comment">{{ told.comment }}</small>{% endif %}

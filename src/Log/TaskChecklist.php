@@ -10,7 +10,8 @@ use Symfony\Component\Form\FormView;
 
 /**
  * The tasks on the form of a service, to tick what was done: what is on it
- * already first, then the plan of the vehicle, the most urgent first.
+ * already first, then the plan of the vehicle, the most urgent first, and then
+ * what was done on the vehicle before without being in the plan.
  *
  * Each task has its place in the form. The ones that are on it keep theirs,
  * so that a correction finds them again; the rest come after the highest.
@@ -27,9 +28,9 @@ final class TaskChecklist
     /**
      * @param Bike $bike
      * @param FormView $fields the tasks of the form
-     * @param bool $withDue whether to say when each one is due; a correction is about the past
-     * @return array{shown: list<array{task: Task, due: ?DueItem, field: ?FormView, place: int}>, more: list<array{task: Task, due: ?DueItem, field: ?FormView, place: int}>, open: list<FormView>}
-     *         open: rows of the form in which no task is chosen yet
+     * @param bool $withDue whether to say when each one is due or was last done; a correction is about the past
+     * @return array{shown: list<array{task: Task, due: ?DueItem, last: ?TaskHistory, field: ?FormView, place: int}>, more: list<array{task: Task, due: ?DueItem, last: ?TaskHistory, field: ?FormView, place: int}>, before: list<array{task: Task, due: ?DueItem, last: ?TaskHistory, field: ?FormView, place: int}>, open: list<FormView>}
+     *         open: rows of the form without a task, for what is said in words of its own or not said yet
      */
     public function of(Bike $bike, FormView $fields, bool $withDue): array
     {
@@ -45,6 +46,11 @@ final class TaskChecklist
             }
         }
 
+        $before = array_map(
+            static fn (TaskHistory $history): array => ['task' => $history->task, 'due' => null, 'last' => $withDue ? $history : null],
+            array_diff_key(TaskHistory::allOf($bike), $plan)
+        );
+
         $shown = [];
         $open = [];
         $next = 0;
@@ -56,13 +62,13 @@ final class TaskChecklist
                 continue;
             }
             $taskId = $task->getId()->toString();
-            $shown[] = ['task' => $task, 'due' => $plan[$taskId]['due'] ?? null, 'field' => $field, 'place' => (int) $place];
-            unset($plan[$taskId]);
+            $shown[] = ['task' => $task, 'due' => $plan[$taskId]['due'] ?? null, 'last' => $before[$taskId]['last'] ?? null, 'field' => $field, 'place' => (int) $place];
+            unset($plan[$taskId], $before[$taskId]);
         }
 
         $more = [];
         foreach ($plan as $row) {
-            $row += ['field' => null, 'place' => $next++];
+            $row += ['last' => null, 'field' => null, 'place' => $next++];
             if ($row['due']?->needsAttention() || ($withDue && count($shown) < self::SHOWN)) {
                 $shown[] = $row;
             } else {
@@ -70,6 +76,10 @@ final class TaskChecklist
             }
         }
 
-        return ['shown' => $shown, 'more' => $more, 'open' => $open];
+        foreach ($before as $taskId => $row) {
+            $before[$taskId] = $row + ['field' => null, 'place' => $next++];
+        }
+
+        return ['shown' => $shown, 'more' => $more, 'before' => array_values($before), 'open' => $open];
     }
 }

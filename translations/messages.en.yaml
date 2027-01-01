@@ -20,6 +20,7 @@ title:
   costsSincePurchase: Costs since you bought it
   changePlan: Change the plan
   notFollowed: Not followed on this vehicle
+  doneBefore: Done before, but not in the plan
   new:
     workshop: New workshop
     bike: New vehicle
@@ -61,6 +62,7 @@ title:
   reminderDone: Done
   nextTime: Next time
   notifications: Email notifications
+  testEmail: Does email arrive?
   phone:
     page: BikeLog on your phone
     install: Install the app
@@ -101,6 +103,16 @@ label:
   servicesCount: "%count% service|%count% services"
   lastTime: last on %date%
   moreFromPlan: "%count% more from the plan"
+  job:
+    what: What did you do?
+    example: e.g. new tyre or welded exhaust
+    notOnList: Not on the list
+    asWritten: "Write down \"%text%\""
+    note: Note
+    noteExample: Note, e.g. brand, size or side
+    doneBefore: Done before on this vehicle (%count%)
+    ago: "%km% km ago"
+    usually: on average every %km% km
   neverRecorded: not recorded yet
   onAverageEvery: On average every
   planned: Planned every
@@ -294,7 +306,7 @@ label:
   book:
     shows: What the book shows
     costs: Costs
-    comments: Comments
+    comments: Comments and notes
     records: Inspections and registration
     fuel: Refuellings
     receipts: Receipts
@@ -313,9 +325,10 @@ label:
     gap: the one before is missing
     more: "Show %count% more"
     all: "Show all (%count%)"
-    asNote: Keep as a comment
+    asWritten: Keep as it is written
 
 action:
+  sendTestEmail: Send a test email
   saveSharing: Save sharing
   leaveWorkshop: Remove this workshop
   giveBack: I no longer look after this vehicle
@@ -366,6 +379,7 @@ action:
   locate: Refresh location
   manageModelPlan: Model service plan
   addBikeOverride: Add a task for this vehicle
+  addToPlan: Add to the plan
   back_to_list: Back to list
   showOnMap: Show on the map
   cancel: Cancel
@@ -476,6 +490,8 @@ body:
     howToChange: Tap a task to change how often it is due on this vehicle.
     model: What is due how often on this model. Every vehicle of this model follows it unless its owner changes a line for that vehicle.
     override: Follow a task that the model's plan does not have, on this vehicle only.
+    doneBefore: "Add what should come round regularly to the plan. The suggested interval is the average so far."
+    doneOnce: "This was done only once on this vehicle, so no interval can be suggested yet."
     empty: This plan has no tasks yet.
     emptyNoModel: This vehicle has no model, so it has no service plan. Add tasks of its own here, or keep it for the fuel log only.
     addLine: Pick a task and say how often it is due.
@@ -513,6 +529,7 @@ body:
     notConfigured: This server is not set up to send email yet, so nothing is sent whatever you choose here.
     notConfiguredAdmin: Set MAILER_DSN in .env.local and add the daily cron job; the README describes both.
     daily: Email is sent once a day. What is due by distance is as fresh as your last odometer entry.
+    test: Sends one message to your address right away, whatever you chose above.
   phone:
     app: Refuellings, services and costs of your vehicles
     intro: BikeLog gets an icon on the home screen and opens in a window of its own, like any other app.
@@ -561,8 +578,8 @@ body:
     notes: "From Excel, save as CSV. A date can be 31. 12. 2026 or 2026-12-31. What is recorded already for the same day and odometer is skipped, so the same file can be imported more than once."
     ignored: "These columns are not imported: %columns%"
     wrong: You can import the rest now. Correct these rows in the file and import it once more.
-    tasks: "These names are not on the list of tasks. Choose the task each one stands for, or keep it as a comment. Its cost then counts as other costs."
-    moreTasks: "%count% more name is kept as a comment.|%count% more names are kept as comments."
+    tasks: "These names are not on the list of tasks. Choose the task each one stands for, or keep it as it is written."
+    moreTasks: "%count% more name is kept as it is written.|%count% more names are kept as they are written."
     workshops: The name in the file is kept in the comment.
     oneWorkshop: "The services are recorded at the workshop %workshop%. Any other name in the file is kept in the comment."
     nothingNew: There is nothing in this file to add.
@@ -621,6 +638,17 @@ flash:
     vehicleFirst: Add a vehicle first; a reminder belongs to one.
   notifications:
     saved: Your email settings are saved.
+    test:
+      accepted: "The mail server accepted the test email to %address%. Check your inbox and the spam folder: accepted does not yet mean delivered."
+      tooMany: You have sent several test emails already. Try again in %minutes% min.
+      login: "The test email was not sent: the mail server refused the username or password this server signs in with."
+      secure: "The test email was not sent: there was no secure connection to the mail server."
+      unreachable: "The test email was not sent: the mail server cannot be reached."
+      refused: "The test email was not sent: the mail server refused it. It may not allow the address it is sent from, or yours."
+      address: "The test email was not sent: the address it is sent from, or yours, is not valid."
+      other: "The test email was not sent: something went wrong on this server."
+      tellAdmin: Let the administrator know.
+      detail: "Details: %detail%"
   user:
     created: User added.
     updated: Changes saved.
@@ -803,6 +831,7 @@ csv:
     longitude: Longitude
     service: Service
     task: Task
+    taskNote: Note on the task
     cost: Cost (EUR)
     otherCosts: Other costs (EUR)
     workshop: Workshop

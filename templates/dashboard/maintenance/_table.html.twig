@@ -41,7 +41,7 @@
                 <td class="service-log__vehicle">{{ maintenance.bike.name }}</td>
                 {% endif %}
                 <td class="service-log__tasks">
-                    {{- maintenance.description(0, app.request.locale) -}}
+                    {{- include('dashboard/maintenance/_jobs.html.twig', {service: maintenance}, with_context = false) -}}
                     {%- if maintenance.comment is not empty %}<span class="service-log__comment">{{ maintenance.comment }}</span>{% endif -%}
                 </td>
                 <td class="service-log__amount service-log__odometer">{{ maintenance.odometer|number_format }} km</td>

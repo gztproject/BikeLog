@@ -19,7 +19,8 @@ maintenance:
   odometer_non_negative: Odometer cannot be negative.
   spent_time_non_negative: Time spent cannot be negative.
   unspecified_costs_non_negative: Additional costs cannot be negative.
-  task_required: Choose the task.
+  task_required: Choose a task, or write what you did.
+  note_too_long: The note is too long.
   task_cost_non_negative: Task cost cannot be negative.
 catalogue:
   component_exists: A part with this name already exists.

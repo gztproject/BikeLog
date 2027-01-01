@@ -1,0 +1,7 @@
+{#
+    When a task was last done on a vehicle and how far apart the times were, on one line.
+    Expects history (App\Log\TaskHistory) and odometer, what the vehicle has now.
+#}
+{{- 'label.lastTime'|trans({'%date%': history.lastDate|date}) -}}
+{%- if odometer > history.lastOdometer %}, {{ 'label.job.ago'|trans({'%km%': (odometer - history.lastOdometer)|number_format}) }}{% endif -%}
+{%- if history.averageDistance %}, {{ 'label.job.usually'|trans({'%km%': history.averageDistance|number_format}) }}{% endif -%}

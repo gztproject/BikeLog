@@ -26,6 +26,10 @@ There is one list of parts and tasks for all models, kept under **Administration
 - **Model plans** (**Administration → Service plans**) apply to every vehicle of the model. A new model starts empty, from a template (chain, belt or shaft drive) or from a copy of another model's plan. Template intervals are typical values, not the manufacturer's: check them against the owner's manual.
 - **A vehicle** follows its model's plan. Its owner can change an interval for that vehicle, switch off a task it does not have, or add tasks of its own. A vehicle without a model has no plan and works as a fuel log.
 
+A service can also have jobs that are in no plan. Each job can have a note (brand, size, side), and what is no task at all is written down in its own words, with its own cost. Such a job is not followed: to have it come round regularly, make it a task. Tasks that were done on a vehicle without being in its plan are offered on its plan page, with the average distance between them so far as the interval.
+
+Updating turns jobs recorded under a hand-made task called "Miscellaneous" (or "Razno", "Other") into jobs called by their note, and removes that task unless a plan or a job without a note still uses it. This cannot be undone by a migration either.
+
 The standard parts and tasks live in `src/Catalogue/catalogue.yaml`, with their Slovenian names. **Add standard parts and tasks** on the catalogue page adds the ones an install does not have yet and never renames or removes anything. Entries are matched by their key in that file, so do not rename a key once it has been released.
 
 Updating from 0.0.15 or older moves the existing parts, tasks and service intervals into this model and merges the per-model copies of each task into one. The move cannot be undone by a migration, so back up the database before that update.
@@ -80,7 +84,7 @@ What was sent is recorded, so running the command more than once a day sends not
 - The columns are recognised by their names, in Slovenian or English and in any order. Commas or tabs, decimal points, `2026-12-31` and the Windows encoding are read too. A day like `1/2/2026` is not, because it can mean two things.
 - The import first shows what would be added and what is wrong with the other rows. Nothing is saved until that is confirmed, and then it is all or nothing.
 - What is recorded already for the same day and odometer reading is left as it is, so a file can be corrected and imported again.
-- Tasks and workshops are matched by name. For a task that is not on the list, choose which one it is, or keep its name as a comment.
+- Tasks and workshops are matched by name. For a task that is not on the list, choose which one it is, or keep it as a job in its own words.
 
 **Receipts** (photos or PDF files) are kept with a service. The files are in `data/receipts`, which the web server does not serve. Only the owner of the vehicle can open them, and the workshop that recorded the service while the vehicle is shared with it. The web user has to be able to write to the project folder or to `data/`. Large photos are made smaller in the browser before they are sent; for larger PDF files raise `upload_max_filesize` (2 MB unless it is set) and `post_max_size` in `php.ini`. The app takes up to 8 MB a file.
 

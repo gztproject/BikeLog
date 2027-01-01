@@ -19,7 +19,7 @@ final class EntryColumns
     /** In the order they are written. */
     public const OF = [
         self::REFUELINGS => ['date', 'odometer', 'fuel', 'price', 'full', 'follows', 'consumption', 'comment', 'latitude', 'longitude'],
-        self::SERVICES => ['service', 'date', 'odometer', 'task', 'cost', 'otherCosts', 'workshop', 'time', 'comment'],
+        self::SERVICES => ['service', 'date', 'odometer', 'task', 'taskNote', 'cost', 'otherCosts', 'workshop', 'time', 'comment'],
     ];
 
     /** Without these there is nothing to take over. */

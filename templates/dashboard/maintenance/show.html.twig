@@ -15,8 +15,8 @@
                     <tr><th scope="col">{{ 'label.task'|trans }}</th><th scope="col">{{ 'label.cost'|trans }}</th></tr>
                 </thead>
                 <tbody>
-                    {% for done in maintenance.maintenanceTasks %}
-                    <tr><th scope="row">{{ done.task|localized }}</th><td>{{ done.cost|euros }}</td></tr>
+                    {% for done in maintenance.tasksInOrder %}
+                    <tr><th scope="row">{{ done.description(app.request.locale) }}{% if done.note is not empty %}<small class="bill__note">{{ done.note }}</small>{% endif %}</th><td>{{ done.cost|euros }}</td></tr>
                     {% endfor %}
                     {% if maintenance.unspecifiedCosts > 0 %}
                     <tr><th scope="row">{{ 'label.unspecifiedCosts'|trans }}</th><td>{{ maintenance.unspecifiedCosts|euros }}</td></tr>

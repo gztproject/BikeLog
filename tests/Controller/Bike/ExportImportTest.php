@@ -52,12 +52,12 @@ class ExportImportTest extends CatalogueWebTestCase
         $rider->request('GET', '/dashboard/bike/'.$bike->getId().'/export/services');
 
         $table = CsvTable::read($rider->getResponse()->getContent());
-        self::assertSame(['Servis', 'Datum', 'Števec (km)', 'Opravilo', 'Strošek (EUR)', 'Drugi stroški (EUR)', 'Delavnica', 'Porabljen čas (h)', 'Komentar'], $table->header);
+        self::assertSame(['Servis', 'Datum', 'Števec (km)', 'Opravilo', 'Opomba k opravilu', 'Strošek (EUR)', 'Drugi stroški (EUR)', 'Delavnica', 'Porabljen čas (h)', 'Komentar'], $table->header);
         self::assertCount(2, $table->rows);
         self::assertSame(['1', $service->getDateString(), '11000'], array_slice($table->rows[2], 0, 3));
         self::assertEqualsCanonicalizing(['Menjava olja', 'Zavorne ploščice'], array_column($table->rows, 3));
-        self::assertSame(['10,00', '7,50', 'Home garage', '1,00', 'Before the trip'], array_slice($table->rows[2], 4));
-        self::assertSame(['10,00', '', 'Home garage', '', ''], array_slice($table->rows[3], 4), 'So that a column can be added up.');
+        self::assertSame(['10,00', '7,50', 'Home garage', '1,00', 'Before the trip'], array_slice($table->rows[2], 5));
+        self::assertSame(['10,00', '', 'Home garage', '', ''], array_slice($table->rows[3], 5), 'So that a column can be added up.');
     }
 
     public function testWhatIsExportedCanBeImportedIntoAnotherVehicle(): void
@@ -69,6 +69,12 @@ class ExportImportTest extends CatalogueWebTestCase
         $this->addRefueling($from, 'today -10 days', 12000, 2.2, true, false);
         $this->addRefueling($from, 'today -9 days', 12100, 9.8);
         $this->addService($from, 'today -8 days', 12100, [$this->addTask('Oil change', null, ['sl' => 'Menjava olja']), $this->addTask('Brake pads')]);
+        // A note, and a job in words of its own that a spreadsheet must not work out.
+        $jobs = $this->entityManager()->getRepository(Maintenance::class)->findOneBy([])->getTasksInOrder();
+        (new \ReflectionProperty($jobs[0], 'comment'))->setValue($jobs[0], 'Brembo sinter');
+        (new \ReflectionProperty($jobs[1], 'comment'))->setValue($jobs[1], '-0.3 bar on the left');
+        (new \ReflectionProperty($jobs[1], 'task'))->setValue($jobs[1], null);
+        $this->entityManager()->flush();
         $to = $this->addBike('rider', null, 'New');
         $rider = $this->browserInEnglish('rider');
 
@@ -191,7 +197,7 @@ class ExportImportTest extends CatalogueWebTestCase
         self::assertSame([2, 68.5, 1.5, 'Before the trip', 'Home garage'], [$service->getMaintenanceTasks()->count(), $service->getTotalCost(), $service->getSpentTime(), $service->getComment(), $service->getWorkshop()->getName()]);
     }
 
-    public function testUnknownNamesAreChosenOrKeptAsAComment(): void
+    public function testUnknownNamesAreChosenOrKeptInTheirWords(): void
     {
         $bike = $this->addBike('rider', null);
         $oil = $this->addTask('Oil change');
@@ -204,10 +210,11 @@ class ExportImportTest extends CatalogueWebTestCase
         $rider = $this->browserInEnglish('rider');
 
         $page = $this->send($rider, $bike, implode("\n", [
-            'Date;Odometer;Task;Cost;Workshop',
-            "{$this->day(-10)};11000;Fresh oil;25;At Novak's",
-            "{$this->day(-10)};11000;Washed;5;At Novak's",
-            "{$this->day(-5)};11200;Fresh oil;26;Moto Novak",
+            'Date;Odometer;Task;Note on the task;Cost;Workshop',
+            "{$this->day(-10)};11000;Fresh oil;10W40;25;At Novak's",
+            "{$this->day(-10)};11000;Washed;by hand;5;At Novak's",
+            "{$this->day(-10)};11000;;;3;At Novak's",
+            "{$this->day(-5)};11200;Fresh oil;;26;Moto Novak",
         ])."\n");
 
         self::assertSame(['Fresh oil', 'Washed'], $page->filter('input[name^="tasks"]')->each(static fn (Crawler $field): string => $field->attr('value')), 'The one that is used most comes first.');
@@ -219,9 +226,10 @@ class ExportImportTest extends CatalogueWebTestCase
         self::assertSame(['2 services added.'], $this->flashes($rider));
 
         $service = $this->entityManager()->getRepository(Maintenance::class)->findOneBy(['odometer' => 11000]);
-        self::assertSame(['Oil change'], $service->getMaintenanceTasks()->map(static fn ($done): string => $done->getTask()->getName())->toArray());
-        self::assertSame([30.0, 5.0], [$service->getTotalCost(), $service->getUnspecifiedCosts()], 'The cost of what is only a comment is not lost.');
-        self::assertSame("Washed; Workshop: At Novak's", $service->getComment());
+        $jobs = $service->getMaintenanceTasks()->map(static fn ($done): array => [$done->getTask()?->getName(), $done->getComment(), $done->getCost()])->toArray();
+        self::assertEqualsCanonicalizing([['Oil change', '10W40', 25.0], [null, 'Washed; by hand', 5.0]], $jobs);
+        self::assertSame([33.0, 3.0], [$service->getTotalCost(), $service->getUnspecifiedCosts()], 'What was paid for nothing in particular is not lost.');
+        self::assertSame("Workshop: At Novak's", $service->getComment());
         self::assertSame('Moto Novak', $service->getWorkshop()->getName());
     }
 

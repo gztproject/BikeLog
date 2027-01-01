@@ -24,6 +24,32 @@
         </ul>
         {% endif %}
 
+        {% if doneBefore is not empty %}
+        <div class="list-head">
+            <h2>{{ 'title.doneBefore'|trans }}</h2>
+        </div>
+        <p class="fine-print">{{ 'body.servicePlan.doneBefore'|trans }}</p>
+        <ul class="ledger">
+            {% for history in doneBefore %}
+            <li>
+                <details class="fold">
+                    <summary class="fold__head">
+                        <b>{{ history.task|localized }}</b>
+                        <span class="fold__more">{{ include('dashboard/maintenance/_last_time.html.twig', {history: history, odometer: bike.odometer}, with_context = false) }}</span>
+                    </summary>
+                    <form method="post" action="{{ path('bike_plan_line_add', {id: bike.id}) }}" class="fold__body">
+                        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                        <input type="hidden" name="task" value="{{ history.task.id }}">
+                        {% if history.times < 2 %}<p>{{ 'body.servicePlan.doneOnce'|trans }}</p>{% endif %}
+                        {{ include('dashboard/bike/_plan_fields.html.twig', {id: 'done-' ~ history.task.id, line: {distance: history.suggestedDistance}}, with_context = false) }}
+                        <button type="submit" class="btn btn-vehicle">{{ 'action.addToPlan'|trans }}</button>
+                    </form>
+                </details>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
         {% if switchedOff is not empty %}
         <div class="list-head">
             <h2>{{ 'title.notFollowed'|trans }}</h2>

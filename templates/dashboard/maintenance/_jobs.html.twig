@@ -1,0 +1,10 @@
+{#
+    What was done on a service, on one line, each job with its note. Expects service. Nothing when it has no jobs.
+    Where a job has a comma of its own, semicolons tell one from the next.
+#}
+{%- set between = service.tasksInOrder|filter(done => ',' in done.description(app.request.locale)) is empty ? ', ' : '; ' -%}
+{%- for done in service.tasksInOrder -%}
+{{- done.description(app.request.locale) -}}
+{%- if done.note is not empty %} <span class="job-note">({{ done.note }})</span>{% endif -%}
+{{- loop.last ? '' : between -}}
+{%- endfor -%}

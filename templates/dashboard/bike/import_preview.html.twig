@@ -48,7 +48,7 @@
                 <label for="task-{{ loop.index }}">{{ name }}</label>
                 <input type="hidden" name="tasks[{{ loop.index }}][name]" value="{{ name }}">
                 <select class="form-control" id="task-{{ loop.index }}" name="tasks[{{ loop.index }}][is]">
-                    <option value="">{{ 'label.import.asNote'|trans }}</option>
+                    <option value="">{{ 'label.import.asWritten'|trans }}</option>
                     {% for task in tasks %}
                     <option value="{{ task.id }}">{{ task|localized }}</option>
                     {% endfor %}

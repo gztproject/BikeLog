@@ -1,16 +1,17 @@
 {#
-    One task on the form of a service: ticked when it was done, and then what it cost.
-    Expects row, of App\Log\TaskChecklist, and name, of the list of tasks in the form.
+    One task on the form of a service: ticked when it was done, and then what it cost and a note about it.
+    Expects row, of App\Log\TaskChecklist, name, of the list of tasks in the form, and odometer of the vehicle.
 #}
 {% set field = row.field %}
 {% set base = name ~ '[' ~ row.place ~ ']' %}
-{% set wrong = field and field.cost.vars.errors|length > 0 %}
+{% set wrong = field and (field.cost.vars.errors|length > 0 or field.comment.vars.errors|length > 0) %}
 <li class="job{{ wrong ? ' job--wrong' }}">
     <label class="job__what">
         <input type="checkbox" class="tick" data-job name="{{ base }}[task]" value="{{ row.task.id }}"{% if field %} checked{% endif %}>
         <span class="job__name">
             <b>{{ row.task|localized }}</b>
             {% if row.due %}{{ include('due/_plate.html.twig', {item: row.due}, with_context = false) }}{% endif %}
+            {% if row.last %}<small class="job__last">{{ include('dashboard/maintenance/_last_time.html.twig', {history: row.last, odometer: odometer}, with_context = false) }}</small>{% endif %}
         </span>
     </label>
     <div class="job__cost">
@@ -21,5 +22,9 @@
             <span class="field__unit">€</span>
         </div>
     </div>
-    {% if wrong %}<div class="form-error-list">{{ form_errors(field.cost) }}</div>{% endif %}
+    <div class="job__note">
+        <input type="text" class="form-control" data-note maxlength="2048" autocomplete="off" placeholder="{{ 'label.job.noteExample'|trans }}"
+            name="{{ base }}[comment]" value="{{ field ? field.comment.vars.value }}" aria-label="{{ 'label.job.note'|trans }}, {{ row.task|localized }}"{% if not field %} disabled{% endif %}>
+    </div>
+    {% if wrong %}<div class="form-error-list">{{ form_errors(field.cost) }}{{ form_errors(field.comment) }}</div>{% endif %}
 </li>

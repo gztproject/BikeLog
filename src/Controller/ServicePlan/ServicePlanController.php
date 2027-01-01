@@ -14,6 +14,7 @@ use App\Entity\ServicePlan\PlanLineCommand;
 use App\Entity\Task\Task;
 use App\Form\Model\NewModelData;
 use App\Form\Model\NewModelType;
+use App\Log\TaskHistory;
 use App\Repository\Manufacturer\ManufacturerRepository;
 use App\Repository\Model\ModelRepository;
 use App\Repository\Task\TaskRepository;
@@ -68,12 +69,15 @@ class ServicePlanController extends AbstractController
             }
         }
         $rest = array_diff_key($entries, $followed);
+        // What was done without being in the plan can be added to it, as often as it was needed so far.
+        $doneBefore = array_diff_key(TaskHistory::allOf($bike), $entries);
 
         return $this->render('dashboard/bike/plan.html.twig', [
             'bike' => $bike,
             'followed' => $followed,
             'withoutInterval' => array_filter($rest, static fn (array $entry): bool => $entry['enabled']),
             'switchedOff' => array_filter($rest, static fn (array $entry): bool => ! $entry['enabled']),
+            'doneBefore' => $doneBefore,
             'availableTaskGroups' => $this->getAvailableTaskGroups(array_fill_keys(array_keys($entries), true)),
             'availableModels' => $this->getSortedModels($models),
             'kinds' => Bike::KINDS,

@@ -4,6 +4,7 @@ namespace App\Entity\Maintenance;
 
 use App\Entity\Bike\OdometerRange;
 use App\Entity\MaintenanceTask\CreateMaintenanceTaskCommand;
+use App\Entity\MaintenanceTask\MaintenanceTask;
 use DateTimeInterface;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -36,6 +37,7 @@ class UpdateMaintenanceCommand extends CreateMaintenanceCommand
 			$taskCommand = new CreateMaintenanceTaskCommand();
 			$taskCommand->task = $maintenanceTask->getTask();
 			$taskCommand->cost = $maintenanceTask->getCost();
+			$taskCommand->comment = MaintenanceTask::plain($maintenanceTask->getComment());
 			$command->maintenanceTaskCommands[] = $taskCommand;
 		}
 

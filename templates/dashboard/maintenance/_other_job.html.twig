@@ -1,5 +1,10 @@
-{# A task that is chosen from all there are. Expects field, one of maintenanceTaskCommands or its prototype. #}
-<li class="job job--other">
+{#
+    A job that is not among those to tick: a task chosen from all there are, or words for what is no task. The script puts
+    one field in front of both (assets/js/maintenance/jobField.js); without it they are a list and a line of text.
+    Expects field, one of maintenanceTaskCommands or its prototype.
+#}
+{% set wrong = field.task.vars.errors|length > 0 or field.cost.vars.errors|length > 0 or field.comment.vars.errors|length > 0 %}
+<li class="job job--other{{ wrong ? ' job--wrong' }}" data-other-job data-what="{{ 'label.job.what'|trans }}" data-example="{{ 'label.job.example'|trans }}" data-as-written="{{ 'label.job.asWritten'|trans({'%text%': '%text%'}) }}">
     <div class="job__what">
         {{ form_widget(field.task, {attr: {class: 'form-control', 'data-job': '', 'aria-label': 'label.task'|trans}}) }}
     </div>
@@ -9,8 +14,11 @@
             <span class="field__unit">€</span>
         </div>
     </div>
+    <div class="job__note">
+        {{ form_widget(field.comment, {attr: {class: 'form-control', 'data-note': '', autocomplete: 'off', placeholder: 'label.job.noteExample'|trans, 'aria-label': 'label.job.note'|trans}}) }}
+    </div>
     <button type="button" class="btn btn-link job__remove" data-remove-job>{{ 'action.remove'|trans }}</button>
-    {% if field.task.vars.errors|length > 0 or field.cost.vars.errors|length > 0 %}
-    <div class="form-error-list">{{ form_errors(field.task) }}{{ form_errors(field.cost) }}</div>
+    {% if wrong %}
+    <div class="form-error-list">{{ form_errors(field.task) }}{{ form_errors(field.cost) }}{{ form_errors(field.comment) }}</div>
     {% endif %}
 </li>

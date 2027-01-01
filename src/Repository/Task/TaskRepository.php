@@ -63,6 +63,7 @@ class TaskRepository extends ServiceEntityRepository
         $rows = $this->getEntityManager()->createQueryBuilder()
             ->select('IDENTITY(mt.task) AS task, COUNT(mt.id) AS uses')
             ->from(MaintenanceTask::class, 'mt')
+            ->where('mt.task IS NOT NULL')
             ->groupBy('mt.task')
             ->getQuery()
             ->getArrayResult();

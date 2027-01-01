@@ -90,6 +90,7 @@ final class SharedBookTest extends CatalogueWebTestCase
         $this->addService($tracer, 'today -40 days', 11000, [$this->entityManager()->find(Task::class, $this->tasks['Oil change'])]);
         $service = $this->onlyService();
         (function (): void { $this->comment = 'Torn gasket'; })->call($service);
+        (function (): void { $this->comment = '10W40 semi-synthetic'; })->call($service->getTasksInOrder()[0]);
         $this->save($service);
         $this->addRefueling($this->reload(Bike::class, $this->tracer), 'today -1 day', 12100, 13.37);
         $this->addReminder($this->reload(Bike::class, $this->tracer), 'Insurance at Acme', 'today +3 days');
@@ -98,7 +99,7 @@ final class SharedBookTest extends CatalogueWebTestCase
         $mechanic = $this->browserInEnglish('other-rider');
         $page = $mechanic->request('GET', $this->vehiclePage($this->tracer))->filter('main');
         $text = $page->text();
-        foreach (['Oil change', 'Torn gasket', 'Home garage', '11,000 km', '12,100 km', 'Maker Tracer 900', 'Rider Tester', 'overdue'] as $seen) {
+        foreach (['Oil change (10W40 semi-synthetic)', 'Torn gasket', 'Home garage', '11,000 km', '12,100 km', 'Maker Tracer 900', 'Rider Tester', 'overdue'] as $seen) {
             self::assertStringContainsStringIgnoringCase($seen, $text);
         }
         foreach (['€', '13.37', 'Insurance', 'Acme', '1,000.00', 'example.test'] as $hidden) {

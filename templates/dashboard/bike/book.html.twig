@@ -80,7 +80,7 @@
                         <th scope="row">{{ service.dateString }}</th>
                         <td class="logbook__amount">{{ service.odometer|number_format }} km</td>
                         <td>
-                            {%- for done in service.tasksInOrder %}<span class="logbook__line">{{ done.task|localized }}</span>{% endfor -%}
+                            {%- for done in service.tasksInOrder %}<span class="logbook__line">{{ done.description(app.request.locale) }}{% if parts.comments and done.note is not empty %} <small class="logbook__note">({{ done.note }})</small>{% endif %}</span>{% endfor -%}
                             {%- if parts.comments and service.comment is not empty %}<small class="logbook__line">{{ service.comment }}</small>{% endif -%}
                             {%- if service.receipts is not empty %}<small class="logbook__line">{{ 'label.book.receiptsKept'|trans({'%count%': service.receipts|length}) }}</small>{% endif -%}
                         </td>

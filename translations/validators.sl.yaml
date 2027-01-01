@@ -19,7 +19,8 @@ maintenance:
   odometer_non_negative: Stanje števca ne sme biti negativno.
   spent_time_non_negative: Porabljen čas ne sme biti negativen.
   unspecified_costs_non_negative: Neopredeljeni stroški ne smejo biti negativni.
-  task_required: Izberite opravilo.
+  task_required: Izberite opravilo ali napišite, kaj ste naredili.
+  note_too_long: Opomba je predolga.
   task_cost_non_negative: Cena opravila ne sme biti negativna.
 catalogue:
   component_exists: Del s tem imenom že obstaja.

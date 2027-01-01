@@ -24,7 +24,7 @@
                 {% set ours = service.recordedBy and service.recordedBy.id.equals(workshop.id) %}
                 <li class="leads">
                     <div>
-                        {% set tasks = service.description(0, app.request.locale) ?: 'label.service'|trans %}
+                        {% set tasks = service.maintenanceTasks is empty ? 'label.service'|trans : include('dashboard/maintenance/_jobs.html.twig', {service: service}, with_context = false) %}
                         {% if ours %}
                         <a class="leads__open" href="{{ path('maintenance_show', {id: service.id}) }}">{{ tasks }}</a>
                         {% else %}

@@ -1273,7 +1273,7 @@ class Bike extends AggregateBase
         foreach ($this->maintenances as $maintenance) {
             foreach ($maintenance->getMaintenanceTasks() as $maintenanceTask) {
                 $task = $maintenanceTask->getTask();
-                if ($task->getComponent() == null) {
+                if ($task?->getComponent() == null) {
                     continue;
                 }
 
@@ -1382,7 +1382,7 @@ class Bike extends AggregateBase
 
             foreach ($maintenance->getMaintenanceTasks() as $maintenanceTask) {
                 $task = $maintenanceTask->getTask();
-                if ($task->getComponent() != $component) {
+                if ($task?->getComponent() != $component) {
                     continue;
                 }
 

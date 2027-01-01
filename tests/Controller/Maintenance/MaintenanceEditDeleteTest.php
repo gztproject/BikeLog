@@ -137,6 +137,45 @@ class MaintenanceEditDeleteTest extends CatalogueWebTestCase
         self::assertCount(1, $this->reload(Maintenance::class, $this->later)->getMaintenanceTasks());
     }
 
+    public function testNotesAndWordsAreCorrectedAndWhatIsLeftAloneStaysAsItWas(): void
+    {
+        $oilRow = $this->taskRow($this->earlier, $this->oil);
+        $chainRow = $this->taskRow($this->earlier, $this->chain);
+        (new \ReflectionProperty(MaintenanceTask::class, 'comment'))->setValue($chainRow, 'DID 525');
+        $this->entityManager()->flush();
+        $rider = $this->browserInEnglish('rider');
+
+        $crawler = $rider->request('GET', $this->editUrl($this->earlier));
+        $commands = $this->values($crawler)['maintenanceTaskCommands'];
+        $places = array_flip(array_column($commands, 'task'));
+        self::assertSame('DID 525', $commands[$places[(string) $this->chain->getId()]]['comment']);
+        // The oil change turns out to have been something else, which is no task.
+        $commands[$places[(string) $this->oil->getId()]] = ['task' => '', 'cost' => '10', 'comment' => 'Topped up the oil'];
+        $this->post($rider, $crawler, ['maintenanceTaskCommands' => $commands]);
+        self::assertSame(['Service updated.'], $this->flashes($rider));
+
+        $this->entityManager()->clear();
+        $rows = $this->entityManager()->getRepository(MaintenanceTask::class);
+        $oil = $rows->find($oilRow->getId());
+        self::assertSame([null, 'Topped up the oil'], [$oil->getTask(), $oil->getDescription()]);
+        self::assertNotNull($oil->getUpdatedBy());
+        $chain = $rows->find($chainRow->getId());
+        self::assertSame(['Chain', 'DID 525', null], [$chain->getTask()->getName(), $chain->getNote(), $chain->getUpdatedBy()]);
+
+        // On the next correction the words are there to be changed, and a note can be taken away.
+        $crawler = $rider->request('GET', $this->editUrl($this->earlier));
+        $values = $this->values($crawler);
+        self::assertSame('Topped up the oil', $crawler->filter('.job--other [data-note]')->attr('value'));
+        foreach ($values['maintenanceTaskCommands'] as $place => $command) {
+            $values['maintenanceTaskCommands'][$place]['comment'] = '' === $command['task'] ? 'Changed the oil' : '';
+        }
+        $this->post($rider, $crawler, ['maintenanceTaskCommands' => $values['maintenanceTaskCommands']]);
+        self::assertSame(['Service updated.'], $this->flashes($rider));
+        $this->entityManager()->clear();
+        self::assertSame('Changed the oil', $rows->find($oilRow->getId())->getDescription());
+        self::assertSame('', $rows->find($chainRow->getId())->getNote());
+    }
+
     public function testAnOdometerThatDoesNotFitBetweenTheOtherEntriesIsRefused(): void
     {
         // A refuelling between the two entries counts as well.

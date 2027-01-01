@@ -134,7 +134,8 @@
     overflow-wrap: anywhere;
 }
 
-small.logbook__line {
+small.logbook__line,
+.logbook__note {
     font-size: var(--text-small);
     color: var(--theme-soft);
 }

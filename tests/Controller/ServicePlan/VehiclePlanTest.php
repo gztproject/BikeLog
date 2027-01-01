@@ -73,6 +73,32 @@ class VehiclePlanTest extends CatalogueWebTestCase
         self::assertCount(0, $this->reload(Bike::class, $bike)->getPlanLines());
     }
 
+    public function testWhatWasDoneOutsideThePlanCanBeAddedAsOftenAsItWasNeeded(): void
+    {
+        [$model, $oil] = $this->modelWithOilAndChain();
+        $tyre = $this->addTask('Replace front tyre');
+        $fork = $this->addTask('Replace fork oil');
+        $bike = $this->addBike('rider', $model);
+        $this->addService($bike, 'today -50 days', 10000, [$tyre, $oil]);
+        $this->addService($bike, 'today -30 days', 23430, [$tyre, $fork]);
+        $this->addService($bike, 'today -10 days', 36180, [$tyre]);
+        $base = '/dashboard/bike/'.$bike->getId();
+
+        $rider = $this->browser('rider');
+        $forms = $rider->request('GET', $base.'/service-plan?_locale=en')->filter('form[action$="/service-plan/line"]');
+        self::assertSame(['Replace front tyre', 'Replace fork oil'], array_slice($forms->each(static fn ($form): string => $form->closest('.fold')->filter('.fold__head > b')->text()), 0, 2), 'what is done most comes first');
+        self::assertStringContainsString('on average every 13,090 km', $forms->first()->closest('.fold')->filter('.fold__more')->text());
+        self::assertSame('13000', $forms->first()->filter('input[name="distance"]')->attr('value'));
+        self::assertSame('', $forms->eq(1)->filter('input[name="distance"]')->attr('value'));
+        self::assertStringContainsString('only once', $forms->eq(1)->text());
+
+        $rider->submit($forms->first()->form());
+        self::assertSame(['Saved for this vehicle.'], $this->flashes($rider));
+        self::assertSame([13000, null, 'bike'], $this->followed($bike)['Replace front tyre']);
+        $forms = $rider->request('GET', $base.'/service-plan')->filter('form[action$="/service-plan/line"] input[type="hidden"][name="task"]');
+        self::assertSame([(string) $fork->getId()], $forms->each(static fn ($field): string => $field->attr('value')), 'what is in the plan is not offered again');
+    }
+
     public function testOwnerAddsAndRemovesATaskOfTheVehiclesOwn(): void
     {
         [$model, $oil] = $this->modelWithOilAndChain();

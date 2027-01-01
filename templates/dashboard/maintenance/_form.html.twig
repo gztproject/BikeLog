@@ -17,7 +17,10 @@
             </div>
             <ul class="ledger" data-jobs data-prototype="{{ include('dashboard/maintenance/_other_job.html.twig', {field: tasks.vars.prototype}, with_context = false)|e('html_attr') }}">
                 {% for row in checklist.shown %}
-                {{ include('dashboard/maintenance/_job.html.twig', {row: row, name: tasks.vars.full_name}, with_context = false) }}
+                {{ include('dashboard/maintenance/_job.html.twig', {row: row, name: tasks.vars.full_name, odometer: bike.odometer}, with_context = false) }}
+                {% endfor %}
+                {% for field in checklist.open %}
+                {{ include('dashboard/maintenance/_other_job.html.twig', {field: field}, with_context = false) }}
                 {% endfor %}
                 {% if checklist.more is not empty %}
                 <li>
@@ -25,15 +28,25 @@
                         <summary class="fold__head"><b>{{ 'label.moreFromPlan'|trans({'%count%': checklist.more|length}) }}</b></summary>
                         <ul class="ledger ledger--inside">
                             {% for row in checklist.more %}
-                            {{ include('dashboard/maintenance/_job.html.twig', {row: row, name: tasks.vars.full_name}, with_context = false) }}
+                            {{ include('dashboard/maintenance/_job.html.twig', {row: row, name: tasks.vars.full_name, odometer: bike.odometer}, with_context = false) }}
                             {% endfor %}
                         </ul>
                     </details>
                 </li>
                 {% endif %}
-                {% for field in checklist.open %}
-                {{ include('dashboard/maintenance/_other_job.html.twig', {field: field}, with_context = false) }}
-                {% endfor %}
+                {% if checklist.before is not empty %}
+                <li>
+                    {# Without a plan this is all there is to tick. #}
+                    <details class="fold"{{ checklist.shown is empty and checklist.more is empty ? ' open' }}>
+                        <summary class="fold__head"><b>{{ 'label.job.doneBefore'|trans({'%count%': checklist.before|length}) }}</b></summary>
+                        <ul class="ledger ledger--inside">
+                            {% for row in checklist.before %}
+                            {{ include('dashboard/maintenance/_job.html.twig', {row: row, name: tasks.vars.full_name, odometer: bike.odometer}, with_context = false) }}
+                            {% endfor %}
+                        </ul>
+                    </details>
+                </li>
+                {% endif %}
                 <li class="job__add" data-add-before>
                     <button type="button" class="btn btn-outline-secondary" data-add-job>{{ 'action.anotherTask'|trans }}</button>
                 </li>

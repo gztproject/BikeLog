@@ -9,6 +9,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use App\Catalogue\LocalizedCatalogue;
 
 class MaintenanceTaskType extends AbstractType {
@@ -23,7 +24,9 @@ class MaintenanceTaskType extends AbstractType {
 				'choice_label' => fn (Task $task): string => $this->catalogue->name ( $task ),
 				'group_by' => fn (Task $task): string => $this->catalogue->groupName ( $task ),
 				'choice_translation_domain' => false,
-				'placeholder' => 'label.selectTask',
+				// Without one, the comment says in words what was done.
+				'required' => false,
+				'placeholder' => 'label.job.notOnList',
 				'label' => false
 		] )->add ( 'cost', NumberType::class, [
 				'label' => false,
@@ -34,6 +37,12 @@ class MaintenanceTaskType extends AbstractType {
 						'step' => '0.01',
 						'inputmode' => 'decimal',
 						'placeholder' => '0.00'
+				]
+		] )->add ( 'comment', TextType::class, [
+				'label' => false,
+				'required' => false,
+				'attr' => [
+						'maxlength' => 2048
 				]
 		] );
 	}

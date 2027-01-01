@@ -20,6 +20,7 @@ title:
   costsSincePurchase: Stroški od nakupa
   changePlan: Sprememba plana
   notFollowed: Ne velja za to vozilo
+  doneBefore: Že narejeno, a ni v planu
   new:
     workshop: Nova delavnica
     bike: Novo vozilo
@@ -61,6 +62,7 @@ title:
   reminderDone: Opravljeno
   nextTime: Naslednjič
   notifications: E-poštna obvestila
+  testEmail: Ali e-pošta prispe?
   phone:
     page: BikeLog na telefonu
     install: Namestite aplikacijo
@@ -102,6 +104,16 @@ label:
   lastTime: zadnjič %date%
   neverRecorded: še ni zabeleženo
   moreFromPlan: Še %count% iz plana
+  job:
+    what: Kaj ste naredili?
+    example: npr. menjava pnevmatike ali varjenje izpuha
+    notOnList: Ni na seznamu
+    asWritten: "Zapiši »%text%«"
+    note: Opomba
+    noteExample: Opomba, npr. znamka, mera ali stran
+    doneBefore: Že narejeno na tem vozilu (%count%)
+    ago: pred %km% km
+    usually: v povprečju na %km% km
   onAverageEvery: V povprečju na
   planned: Po planu na
   actually: dejansko na
@@ -294,7 +306,7 @@ label:
   book:
     shows: Kaj naj knjiga pokaže
     costs: Stroški
-    comments: Komentarji
+    comments: Komentarji in opombe
     records: Pregledi in registracija
     fuel: Točenja
     receipts: Računi
@@ -313,9 +325,10 @@ label:
     gap: prejšnje točenje manjka
     more: "Pokaži še %count%"
     all: "Pokaži vse (%count%)"
-    asNote: Ohrani kot komentar
+    asWritten: Ohrani, kot je zapisano
 
 action:
+  sendTestEmail: Pošlji preizkusno sporočilo
   saveSharing: Shrani deljenje
   leaveWorkshop: Odstrani delavnico
   giveBack: Ne skrbim več za to vozilo
@@ -366,6 +379,7 @@ action:
   locate: Osveži lokacijo
   manageModelPlan: Servisni plan modela
   addBikeOverride: Dodaj opravilo za to vozilo
+  addToPlan: Dodaj v plan
   cancel: Prekliči
   back_to_list: Nazaj na seznam
   showOnMap: Pokaži na zemljevidu
@@ -476,6 +490,8 @@ body:
     howToChange: Tapnite opravilo, da spremenite, kako pogosto je na vrsti za to vozilo.
     model: Kaj je na tem modelu na vrsti in kako pogosto. Velja za vsa vozila tega modela, razen kjer lastnik vrstico spremeni za svoje vozilo.
     override: Spremljajte opravilo, ki ga plan modela nima, samo za to vozilo.
+    doneBefore: "Dodajte v plan, kar želite imeti na vrsti redno. Predlagani razmik je tolikšen, kot je bil v povprečju do zdaj."
+    doneOnce: "Na tem vozilu je bilo to narejeno samo enkrat, zato razmika še ni mogoče predlagati."
     empty: Ta plan še nima opravil.
     emptyNoModel: To vozilo nima modela, zato nima servisnega plana. Tukaj dodajte njegova lastna opravila ali ga uporabljajte samo za evidenco goriva.
     addLine: Izberite opravilo in določite, kako pogosto je na vrsti.
@@ -513,6 +529,7 @@ body:
     notConfigured: Ta strežnik še ni nastavljen za pošiljanje e-pošte, zato se ne pošlje nič, ne glede na vašo izbiro.
     notConfiguredAdmin: Nastavite MAILER_DSN v .env.local in dodajte dnevno opravilo cron; oboje je opisano v README.
     daily: E-pošta se pošilja enkrat na dan. Kar zapade po razdalji, je tako sveže kot vaš zadnji vnos števca.
+    test: Na vaš naslov takoj pošlje eno sporočilo, ne glede na izbiro zgoraj.
   phone:
     app: Točenja, servisi in stroški vaših vozil
     intro: BikeLog dobi ikono na začetnem zaslonu in se odpre v svojem oknu, tako kot druge aplikacije.
@@ -561,8 +578,8 @@ body:
     notes: "Iz Excela shranite kot CSV. Datum je lahko 31. 12. 2026 ali 2026-12-31. Kar je na isti dan pri istem stanju števca že zabeleženo, se preskoči, zato lahko isto datoteko uvozite večkrat."
     ignored: "Ti stolpci se ne uvozijo: %columns%"
     wrong: Ostalo lahko uvozite že zdaj. Te vrstice popravite v datoteki in jo uvozite še enkrat.
-    tasks: "Teh imen ni na seznamu opravil. Izberite, katero opravilo pomenijo, ali pa jih ohranite kot komentar. Strošek se v tem primeru prišteje k drugim stroškom."
-    moreTasks: "Še %count% ime ostane kot komentar.|Še %count% imeni ostaneta kot komentar.|Še %count% imena ostanejo kot komentar.|Še %count% imen ostane kot komentar."
+    tasks: "Teh imen ni na seznamu opravil. Izberite, katero opravilo pomenijo, ali pa jih ohranite, kot so zapisana."
+    moreTasks: "Še %count% ime ostane, kot je zapisano.|Še %count% imeni ostaneta, kot sta zapisani.|Še %count% imena ostanejo, kot so zapisana.|Še %count% imen ostane, kot so zapisana."
     workshops: Ime iz datoteke ostane v komentarju.
     oneWorkshop: "Servisi se zabeležijo pri delavnici %workshop%. Drugačno ime iz datoteke ostane v komentarju."
     nothingNew: "V tej datoteki ni nič, kar bi bilo mogoče dodati."
@@ -621,6 +638,17 @@ flash:
     vehicleFirst: Najprej dodajte vozilo; opomnik pripada vozilu.
   notifications:
     saved: Nastavitve e-pošte so shranjene.
+    test:
+      accepted: "Poštni strežnik je sprejel preizkusno sporočilo za %address%. Preverite prejeto in neželeno pošto: sprejeto še ne pomeni dostavljeno."
+      tooMany: Poslali ste že več preizkusnih sporočil. Poskusite znova čez %minutes% min.
+      login: "Preizkusno sporočilo ni bilo poslano: poštni strežnik je zavrnil uporabniško ime ali geslo, s katerim se prijavlja ta strežnik."
+      secure: "Preizkusno sporočilo ni bilo poslano: varne povezave s poštnim strežnikom ni bilo mogoče vzpostaviti."
+      unreachable: "Preizkusno sporočilo ni bilo poslano: poštni strežnik ni dosegljiv."
+      refused: "Preizkusno sporočilo ni bilo poslano: poštni strežnik ga je zavrnil. Morda ne dovoli naslova pošiljatelja ali vašega naslova."
+      address: "Preizkusno sporočilo ni bilo poslano: naslov pošiljatelja ali vaš naslov ni veljaven."
+      other: "Preizkusno sporočilo ni bilo poslano: na tem strežniku je šlo nekaj narobe."
+      tellAdmin: Obvestite administratorja.
+      detail: "Podrobnosti: %detail%"
   user:
     created: Uporabnik dodan.
     updated: Spremembe shranjene.
@@ -802,6 +830,7 @@ csv:
     longitude: Zemljepisna dolžina
     service: Servis
     task: Opravilo
+    taskNote: Opomba k opravilu
     cost: Strošek (EUR)
     otherCosts: Drugi stroški (EUR)
     workshop: Delavnica

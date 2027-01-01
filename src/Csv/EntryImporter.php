@@ -5,6 +5,7 @@ namespace App\Csv;
 use App\Entity\Bike\Bike;
 use App\Entity\Maintenance\CreateMaintenanceCommand;
 use App\Entity\MaintenanceTask\CreateMaintenanceTaskCommand;
+use App\Entity\MaintenanceTask\MaintenanceTask;
 use App\Entity\Refueling\CreateRefuelingCommand;
 use App\Entity\Task\Task;
 use App\Entity\User\User;
@@ -185,7 +186,7 @@ final class EntryImporter
             $key = self::key($service->getDate(), $service->getOdometer());
             $recorded[$key] ??= [];
             foreach ($service->getMaintenanceTasks() as $done) {
-                $recorded[$key][] = $done->getTask();
+                $recorded[$key][] = self::what($done->getTask(), $done->getComment());
             }
         }
 
@@ -203,36 +204,37 @@ final class EntryImporter
             $command->spentTime = $this->decimal($entry, 'time', $whole['time'], $mark, 0, self::MAX_HOURS, false) ?? 0.0;
             $command->unspecifiedCosts = $this->decimal($entry, 'otherCosts', $whole['otherCosts'], $mark, 0, self::MAX_AMOUNT, false) ?? 0.0;
             $command->maintenanceTaskCommands = [];
-            $notes = [];
             $newTasks = [];
 
             foreach ($group as $cells) {
                 $name = CsvTable::typed($cells['task']);
+                $note = CsvTable::typed($cells['taskNote']);
                 $cost = $this->decimal($entry, 'cost', $cells['cost'], $mark, 0, self::MAX_AMOUNT, false) ?? 0.0;
                 $task = $name === '' ? null : ($this->taskNames->find($name) ?? $this->chosen(Task::class, $taskChoices[$name] ?? ''));
                 if ($name !== '' && $this->taskNames->find($name) === null) {
                     $newTasks[] = $name;
                 }
-                if ($task !== null) {
-                    $done = new CreateMaintenanceTaskCommand();
-                    $done->task = $task;
-                    $done->cost = $cost;
-                    $command->maintenanceTaskCommands[] = $done;
-                } else {
-                    // What is not among the tasks is written down in words, and its cost is not lost.
+                if ($task === null && $name === '' && $note === '') {
+                    // It was paid for, and the file does not say what it was.
                     $command->unspecifiedCosts = round($command->unspecifiedCosts + $cost, 2);
-                    $notes[] = $name;
+                    continue;
                 }
+                // What is not among the tasks stays a job in the words of the file.
+                $done = new CreateMaintenanceTaskCommand();
+                $done->task = $task;
+                $done->cost = $cost;
+                $done->comment = $this->comment($entry, $task === null ? [$name, $note] : [$note]);
+                $command->maintenanceTaskCommands[] = $done;
             }
 
             $place = CsvTable::typed($whole['workshop']);
             $workshop = self::named($workshops, $place);
             $command->workshop = $workshop ?? self::withId($workshops, $workshopChoices[$place] ?? '') ?? $workshops[0];
-            if ($workshop === null && $place !== '') {
-                $notes[] = $this->say('atWorkshop', ['%name%' => $place]);
-            }
             $comments = array_map(static fn (array $cells): string => CsvTable::typed($cells['comment']), $group);
-            $command->comment = $this->comment($entry, [...$comments, ...$notes]);
+            if ($workshop === null && $place !== '') {
+                $comments[] = $this->say('atWorkshop', ['%name%' => $place]);
+            }
+            $command->comment = $this->comment($entry, $comments);
 
             if ($entry->state === ImportedEntry::WRONG) {
                 continue;
@@ -247,8 +249,8 @@ final class EntryImporter
                 $entry->state = ImportedEntry::RECORDED;
                 $without = [];
                 foreach ($command->maintenanceTaskCommands as $done) {
-                    if (! in_array($done->task, $there, true)) {
-                        $without[] = $done->task->getLocalizedName($this->translator->getLocale());
+                    if (! in_array(self::what($done->task, $done->comment), $there, true)) {
+                        $without[] = $done->task?->getLocalizedName($this->translator->getLocale()) ?? $done->comment;
                     }
                 }
                 if ($without !== []) {
@@ -265,6 +267,14 @@ final class EntryImporter
         $this->checkOrder($bike, $entries);
 
         return new Import(EntryColumns::SERVICES, $entries, $ignored, self::mostUsed($unknownTasks), self::mostUsed($unknownWorkshops));
+    }
+
+    /**
+     * What was done, to compare: the task, or the words when there is none.
+     */
+    private static function what(?Task $task, string $words): string
+    {
+        return $task === null ? 'in words: '.mb_strtolower(MaintenanceTask::plain($words)) : $task->getId()->toString();
     }
 
     /**
