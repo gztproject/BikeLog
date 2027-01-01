@@ -8,7 +8,7 @@
         <h1>{{ 'title.notifications'|trans }}</h1>
     </div>
     {% if not mailConfigured %}
-    <p class="alert alert-warning notifications-page__not-configured">
+    <p class="alert alert-warning notifications-page__not-configured" id="not-configured">
         {{ 'body.notifications.notConfigured'|trans }}
         {% if is_granted('ROLE_ADMIN') %}{{ 'body.notifications.notConfiguredAdmin'|trans }}{% endif %}
     </p>
@@ -31,5 +31,14 @@
         <p class="fine-print">{{ 'body.notifications.daily'|trans }}</p>
         <button type="submit" class="btn btn-primary">{{ 'action.save'|trans }}</button>
     {{ form_end(form) }}
+
+    <div class="list-head">
+        <h2>{{ 'title.testEmail'|trans }}</h2>
+    </div>
+    <p>{{ 'body.notifications.test'|trans }}</p>
+    <form method="post" action="{{ path('user_notifications_test') }}" class="notifications-test">
+        <input type="hidden" name="_token" value="{{ csrf_token(testToken) }}">
+        <button type="submit" class="btn btn-outline-secondary"{% if not mailConfigured %} disabled aria-describedby="not-configured"{% endif %}>{{ 'action.sendTestEmail'|trans }}</button>
+    </form>
 </div>
 {% endblock %}

@@ -66,7 +66,7 @@ DEFAULT_URI=https://bikelog.example.com
 
 `DEFAULT_URI` is the address of this BikeLog; the links in the emails start with it. If the install keeps its settings in `.env.local.php`, run `composer dump-env prod` after changing `.env.local`. Until `MAILER_DSN` is set, the command sends nothing and says so, and the settings page tells users that email is not set up.
 
-To check the setup, send one test message, or see what today's run would send:
+To check the setup, press **Send a test email** on the Email notifications page: it goes to your own address, and an administrator also sees what the mail server answered. Or send one from a shell, and see what today's run would send:
 
 ```
 php bin/console app:notifications:send --env=prod --test=<username>
