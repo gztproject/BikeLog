@@ -50,7 +50,6 @@ class ReminderType extends AbstractType
             'attr' => ['list' => 'reminder-titles', 'autocomplete' => 'off', 'maxlength' => 255],
         ])->add('dueDate', DayType::class, [
             'label' => 'label.dueOn',
-            'invalid_message' => 'reminder.date_invalid',
             'input' => 'datetime_immutable',
             'required' => false,
         ])->add('dueOdometer', IntegerType::class, [

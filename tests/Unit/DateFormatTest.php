@@ -2,7 +2,7 @@
 
 namespace App\Tests\Unit;
 
-use App\Form\Type\DayType;
+use App\Form\DataTransformer\DayTransformer;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Yaml;
@@ -44,7 +44,7 @@ class DateFormatTest extends TestCase
      */
     public function testEveryDateInAFormIsADayField(): void
     {
-        self::assertSame('d. M. yyyy', DayType::FORMAT);
+        self::assertSame('j. n. Y', DayTransformer::FORMAT);
 
         $own = [];
         $checked = 0;

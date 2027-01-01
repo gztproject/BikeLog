@@ -2,6 +2,7 @@
 
 namespace App\Entity\Bike;
 
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
@@ -10,6 +11,17 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  */
 final class OdometerRange
 {
+    /**
+     * Whether the day of the entry was understood. When it was not, the command still has the day from before, and
+     * the odometer would be judged by that one: a second message about something that is not wrong.
+     */
+    public static function isDayKnown(ExecutionContextInterface $context, string $field): bool
+    {
+        $form = $context->getRoot();
+
+        return ! $form instanceof FormInterface || ! $form->has($field) || $form->get($field)->isSynchronized();
+    }
+
     /**
      * @param array{min: int, minDate: ?\DateTimeInterface, max: ?int, maxDate: ?\DateTimeInterface} $bounds from Bike::getOdometerBoundsOn()
      */

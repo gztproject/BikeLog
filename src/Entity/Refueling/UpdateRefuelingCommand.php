@@ -43,7 +43,7 @@ class UpdateRefuelingCommand extends CreateRefuelingCommand
 	 * again: an entry from before this rule has to stay correctable.
 	 */
 	public function validateOdometer(ExecutionContextInterface $context): void {
-		if (! $this->refueling instanceof Refueling || ! is_numeric ( $this->odometer ) || ! $this->datetime instanceof DateTimeInterface) {
+		if (! $this->refueling instanceof Refueling || ! is_numeric ( $this->odometer ) || ! $this->datetime instanceof DateTimeInterface || ! OdometerRange::isDayKnown ( $context, 'datetime' )) {
 			return;
 		}
 

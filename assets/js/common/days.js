@@ -1,15 +1,23 @@
 // Days are compared, and given to the calendar of the browser, as 2026-12-31. They are typed and shown as 31. 12. 2026,
-// the same as App\Form\Type\DayType::FORMAT.
+// and read the same way as in App\Form\DataTransformer\DayTransformer.
 
 const twoDigits = (number) => String(number).padStart(2, '0');
 
+// 1. 5. 35 is 2035. What would be further than this many years ahead is in the past century.
+const YEARS_AHEAD = 10;
+
 // Null when it is not a day.
 function parseDay(text) {
-    const [, day, month, year] = /^\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\s*$/.exec(text ?? '') ?? [];
-    if (!year) {
+    const [, day, month, written] = /^\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4}|\d{2})\.?\s*$/.exec(text ?? '') ?? [];
+    if (!written) {
         return null;
     }
-    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    let year = Number(written);
+    if (written.length === 2) {
+        year += 2000;
+        year -= year > new Date().getFullYear() + YEARS_AHEAD ? 100 : 0;
+    }
+    const date = new Date(Date.UTC(year, Number(month) - 1, Number(day)));
 
     return date.getUTCMonth() === Number(month) - 1 ? date.toISOString().slice(0, 10) : null;
 }

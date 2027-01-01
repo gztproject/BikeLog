@@ -66,7 +66,7 @@ class CreateRefuelingCommand
 
 	public function validateOdometer(ExecutionContextInterface $context): void
 	{
-		if ($this->bike == null || ! is_numeric($this->odometer)) {
+		if ($this->bike == null || ! is_numeric($this->odometer) || ! OdometerRange::isDayKnown($context, 'datetime')) {
 			return;
 		}
 

@@ -17,7 +17,6 @@ maintenance:
   odometer_required: Vnesite stanje števca.
   odometer_numeric: Stanje števca mora biti število.
   odometer_non_negative: Stanje števca ne sme biti negativno.
-  odometer_below_recorded: Stanje števca mora biti vsaj %minimum% km, kolikor je bilo do tega datuma že zabeleženo.
   spent_time_non_negative: Porabljen čas ne sme biti negativen.
   unspecified_costs_non_negative: Neopredeljeni stroški ne smejo biti negativni.
   task_required: Izberite opravilo.
@@ -41,12 +40,12 @@ reminder:
   repeat_too_long: Razmik med ponovitvama je predolg.
   done_date_required: Vpišite, kdaj je bilo opravljeno.
   next_before_done: Naslednji rok mora biti po dnevu, ko je bilo opravljeno.
-  date_invalid: Vnesite datum kot dan. mesec. leto, na primer 31. 12. 2026.
 
 message:
   invalid_image: Izberite sliko JPEG ali PNG.
 
 entry:
+  date_invalid: Vnesite datum kot dan. mesec. leto, na primer 31. 12. 2026.
   odometer_below: Stanje števca mora biti vsaj %minimum% km, kolikor je bilo zabeleženo %date%.
   odometer_below_purchase: Stanje števca mora biti vsaj %minimum% km, kolikor je bilo ob nakupu.
   odometer_above: Stanje števca je lahko največ %maximum% km, kolikor je bilo zabeleženo %date%.

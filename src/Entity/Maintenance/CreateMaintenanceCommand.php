@@ -2,6 +2,7 @@
 
 namespace App\Entity\Maintenance;
 
+use App\Entity\Bike\OdometerRange;
 use App\Entity\MaintenanceTask\CreateMaintenanceTaskCommand;
 use DateTimeInterface;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -68,18 +69,11 @@ class CreateMaintenanceCommand
 
 	public function validateOdometer(ExecutionContextInterface $context): void
 	{
-		if ($this->bike == null || ! is_numeric($this->odometer) || ! $this->date instanceof DateTimeInterface) {
+		if ($this->bike == null || ! is_numeric($this->odometer) || ! $this->date instanceof DateTimeInterface || ! OdometerRange::isDayKnown($context, 'date')) {
 			return;
 		}
 
-		$minimumOdometer = $this->bike->getHighestOdometerUntil($this->date);
-		if ((int) $this->odometer >= $minimumOdometer) {
-			return;
-		}
-
-		$context->buildViolation('maintenance.odometer_below_recorded')
-			->setParameter('%minimum%', (string) $minimumOdometer)
-			->atPath('odometer')
-			->addViolation();
+		// It lies between what was recorded on the days before and after. Within a day the order is not known.
+		OdometerRange::check($context, $this->bike->getOdometerBoundsOn($this->date), (int) $this->odometer);
 	}
 }

@@ -5,8 +5,11 @@ const { dayOf, endOfDay, formatDay, parseDay, startOfDay } = require('../../../a
 
 test('reads a day the way it is written, and nothing that is not a day', () => {
     assert.equal(parseDay('31. 12. 2026'), '2026-12-31');
-    assert.equal(parseDay('05.01.2026'), '2026-01-05');
-    for (const text of ['', null, '31. 2. 2026', '1. 13. 2026', '2026-12-31', '31. 12.']) {
+    for (const text of ['05.01.2026', '5.1.2026', '5.1. 2026', ' 5. 1. 2026 ', '5. 1. 2026.', '5. 1. 26', '05.01.26']) {
+        assert.equal(parseDay(text), '2026-01-05', text);
+    }
+    assert.equal(parseDay('5. 1. 98'), '1998-01-05');
+    for (const text of ['', null, '31. 2. 2026', '1. 13. 2026', '2026-12-31', '31. 12.', '1. 5. 202', '5/1/2026']) {
         assert.equal(parseDay(text), null, String(text));
     }
 });

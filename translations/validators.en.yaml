@@ -17,7 +17,6 @@ maintenance:
   odometer_required: Enter the odometer reading.
   odometer_numeric: Odometer must be a number.
   odometer_non_negative: Odometer cannot be negative.
-  odometer_below_recorded: Odometer must be at least %minimum% km, the reading already recorded by this date.
   spent_time_non_negative: Time spent cannot be negative.
   unspecified_costs_non_negative: Additional costs cannot be negative.
   task_required: Choose the task.
@@ -41,12 +40,12 @@ reminder:
   repeat_too_long: That is too long between two reminders.
   done_date_required: Say on which day it was done.
   next_before_done: The next date has to be after the day it was done.
-  date_invalid: Enter the date as day. month. year, for example 31. 12. 2026.
 
 message:
   invalid_image: Choose a JPEG or PNG image.
 
 entry:
+  date_invalid: Enter the date as day. month. year, for example 31. 12. 2026.
   odometer_below: Odometer must be at least %minimum% km, the reading recorded on %date%.
   odometer_below_purchase: Odometer must be at least %minimum% km, the reading at purchase.
   odometer_above: Odometer can be at most %maximum% km, the reading recorded on %date%.

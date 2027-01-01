@@ -49,7 +49,7 @@ class UpdateMaintenanceCommand extends CreateMaintenanceCommand
 	 */
 	public function validateOdometer(ExecutionContextInterface $context): void
 	{
-		if (! $this->maintenance instanceof Maintenance || ! is_numeric($this->odometer) || ! $this->date instanceof DateTimeInterface) {
+		if (! $this->maintenance instanceof Maintenance || ! is_numeric($this->odometer) || ! $this->date instanceof DateTimeInterface || ! OdometerRange::isDayKnown($context, 'date')) {
 			return;
 		}
 

@@ -27,7 +27,6 @@ class ReminderDoneType extends AbstractType
     {
         $builder->add('date', DayType::class, [
             'label' => 'label.doneOn',
-            'invalid_message' => 'reminder.date_invalid',
             'input' => 'datetime_immutable',
             'constraints' => [new NotNull(['message' => 'reminder.done_date_required'])],
         ])->add('cost', NumberType::class, [
@@ -50,7 +49,6 @@ class ReminderDoneType extends AbstractType
             'attr' => ['rows' => 2, 'maxlength' => Reminder::MAX_NOTES],
         ])->add('nextDueDate', DayType::class, [
             'label' => 'label.nextDueOn',
-            'invalid_message' => 'reminder.date_invalid',
             'input' => 'datetime_immutable',
             'required' => false,
             'help' => 'help.reminder.next',

@@ -2,8 +2,10 @@
 
 namespace App\Form\Type;
 
+use App\Form\DataTransformer\DayTransformer;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -15,10 +17,13 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class DayType extends AbstractType
 {
-    /** "05. 01. 2026" is read as well. */
-    public const FORMAT = 'd. M. yyyy';
-
     public const PLACEHOLDER = 'D. M. YYYY';
+
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        // The one of DateType insists on the spaces, and takes 1. 5. 26 for the year 26.
+        $builder->resetViewTransformers()->addViewTransformer(new DayTransformer());
+    }
 
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
@@ -30,7 +35,7 @@ class DayType extends AbstractType
         $resolver->setDefaults([
             'widget' => 'single_text',
             'html5' => false,
-            'format' => self::FORMAT,
+            'invalid_message' => 'entry.date_invalid',
         ]);
     }
 

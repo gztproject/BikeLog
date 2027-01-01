@@ -8,7 +8,7 @@
         {{ 'label.period'|trans }}
         {{ include('common/_icon.html.twig', {name: 'down', size: 18}, with_context = false) }}
     </summary>
-    <form class="filter-panel__fields" data-invalid="{{ 'reminder.date_invalid'|trans({}, 'validators') }}">
+    <form class="filter-panel__fields" data-invalid="{{ 'entry.date_invalid'|trans({}, 'validators') }}">
         <div class="filter-panel__field">
             <label for="dateFieldYear">{{ 'label.year'|trans }}</label>
             <select id="dateFieldYear" class="form-control" autocomplete="off">

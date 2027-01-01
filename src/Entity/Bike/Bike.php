@@ -352,15 +352,15 @@ class Bike extends AggregateBase
         if (! $c->date instanceof DateTimeInterface)
             throw new \Exception("Can't create a maintenance without a date.");
 
-        $minimumOdometer = $this->getHighestOdometerUntil($c->date);
+        $minimumOdometer = $this->getOdometerBoundsOn($c->date)['min'];
         if ((int) ($c->odometer ?? 0) < $minimumOdometer)
             throw new \Exception("Maintenance odometer state (" . (int) ($c->odometer ?? 0) . ") is smaller 
-											than the odometer state already recorded by that date (" . $minimumOdometer . ").");
+											than the odometer state already recorded before that date (" . $minimumOdometer . ").");
 
         $maintenance = new Maintenance($c, $this, $user, $recordedBy);
         $this->maintenances->add($maintenance);
         $this->sortMaintenances();
-        $this->lastMaintenance = $this->maintenances->last();
+        $this->maintenancesChanged();
         return $maintenance;
     }
 
@@ -378,9 +378,8 @@ class Bike extends AggregateBase
 
     /**
      * Records a service from a file. The caller has checked it against the
-     * days around it. Within its day it can come before a refuelling with a
-     * higher reading, which createMaintenance() would refuse. After the last
-     * one the caller calls maintenancesChanged().
+     * days around it. After the last one the caller calls
+     * maintenancesChanged().
      */
     public function importMaintenance(CreateMaintenanceCommand $c, User $user): Maintenance
     {
